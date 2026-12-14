@@ -49,7 +49,7 @@ Cada seção com tasks vira uma **Fase** nos gráficos, filtros e visão de Road
 Cada task raiz é um checkbox Markdown padrão (`- [ ]` ou `- [x]`), enriquecido com tags inline entre crases `` `@chave:valor` ``:
 
 ```markdown
-- [ ] **0.3 Harness de Diagnóstico** `@sub:Integração Opa!` `@status:doing` `@prio:critica` `@area:backend` `@owner:equipe` `@due:2026-12-20` `@est:2d`
+- [ ] **0.3 Harness de Diagnóstico** `@sub:Integração Opa!` `@status:doing` `@prio:critica` `@area:backend` `@agent:Gemini 4 Neon` `@due:2026-12-20` `@est:2d`
   > Descrição breve da entrega (opcional).
   - [x] Sub-task concluída
   - [ ] Sub-task pendente
@@ -63,7 +63,7 @@ Cada task raiz é um checkbox Markdown padrão (`- [ ]` ou `- [x]`), enriquecido
 | `@status:` | `backlog`, `todo`, `doing`, `review`, `blocked`, `done` | Se omitida e o checkbox for `[x]`, vira `done`. Se `[ ]`, infere pelo nome da seção (`Em Andamento` → `doing`, `Backlog`/`Inbox` → `backlog`, `Bloqueado` → `blocked`, `Revisão` → `review`, padrão → `todo`). |
 | `@prio:` | `critica`, `alta`, `media`, `baixa` | Padrão: `media`. |
 | `@area:` | Livre (ex.: `backend`, `frontend`, `infra`, `ia`, `dados`, `ux`, `fiscal`, `comercial`) | Padrão: `default_area` ou `geral`. |
-| `@owner:` | Nome/handle curto (ex.: `equipe`, `equipe`) | Exibido como `@owner` nos cards e filtros. |
+| `@agent:` (ou `@owner:`) | Nome legível do modelo de IA ou humano (ex.: `Gemini 4 Neon`, `Claude Opus 4.5`, `Claude Sonnet 4.5`, `GPT-5`) | Identifica qual agente de IA (ou pessoa) está executando ou entregou a task. O viewer colore automaticamente o indicador por família de modelo (Gemini, Claude, GPT) e permite filtrar/graficar por agente. |
 | `@due:` | Data ISO `YYYY-MM-DD` | Exibida na tabela e nos cards do Kanban. |
 | `@blocker:` | Texto livre dentro de crases: `` `@blocker:Aguardando API` `` | Destaca o card em vermelho e lista em **Atenção Imediata**. |
 | `@est:` | Estimativa livre (ex.: `4h`, `2d`, `5pts`) | Exibida no modal de detalhes da task. |

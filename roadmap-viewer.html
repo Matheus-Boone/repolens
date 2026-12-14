@@ -1109,7 +1109,7 @@
           <option value="baixa">Baixa</option>
         </select>
         <select id="filterArea" class="select"><option value="">Todas as áreas</option></select>
-        <select id="filterOwner" class="select"><option value="">Todos resp.</option></select>
+        <select id="filterOwner" class="select"><option value="">Todos agentes</option></select>
         <button class="btn btn-ghost btn-sm" id="btnClearFilters">Limpar</button>
         <span class="result-meta" id="resultCount">0 / 0</span>
       </div>
@@ -1178,6 +1178,7 @@
                   </div>
                   <div class="seg-toggle">
                     <button class="seg-btn active" id="btnChart4Sub">Submódulos</button>
+                    <button class="seg-btn" id="btnChart4Agent">Agentes</button>
                     <button class="seg-btn" id="btnChart4Area">Áreas</button>
                   </div>
                 </div>
@@ -1242,7 +1243,7 @@
                     <th data-sort="title">Tarefa</th>
                     <th data-sort="module">Módulo / Fase</th>
                     <th data-sort="area">Área</th>
-                    <th data-sort="owner">Resp.</th>
+                    <th data-sort="owner">Agente / Resp.</th>
                     <th data-sort="progress">Progresso</th>
                     <th data-sort="due">Prazo</th>
                   </tr>
@@ -1343,8 +1344,15 @@
             </datalist>
           </div>
           <div class="field" style="margin-bottom:0;">
-            <label for="newTaskOwner">Responsável</label>
-            <input type="text" id="newTaskOwner" class="input" placeholder="Ex.: equipe" />
+            <label for="newTaskOwner">Agente IA / Responsável (@agent:)</label>
+            <input type="text" id="newTaskOwner" class="input" list="agentSuggestions" placeholder="Ex.: Gemini 4 Neon, Claude Opus 4.5..." />
+            <datalist id="agentSuggestions">
+              <option value="Gemini 4 Neon"></option>
+              <option value="Gemini 2.5 Pro"></option>
+              <option value="Claude Opus 4.5"></option>
+              <option value="Claude Sonnet 4.5"></option>
+              <option value="GPT-5"></option>
+            </datalist>
           </div>
         </div>
 
@@ -1621,7 +1629,7 @@
             status,
             prio: normalizePrio(tags.prio || tags.priority),
             area: (tags.area || meta.default_area || 'geral').toLowerCase(),
-            owner: tags.owner || meta.owner || '',
+            owner: tags.agent || tags.owner || meta.agent || meta.owner || '',
             due: tags.due || '',
             est: tags.est || '',
             blocker: tags.blocker || '',
@@ -1799,8 +1807,8 @@
 
       const owners = [...new Set(state.tasks.map(t => t.owner).filter(Boolean))].sort();
       const ownerSel = document.getElementById('filterOwner');
-      ownerSel.innerHTML = '<option value="">Todos resp.</option>' +
-        owners.map(o => `<option value="${escapeAttr(o)}">@${escapeHtml(o)}</option>`).join('');
+      ownerSel.innerHTML = '<option value="">Todos agentes</option>' +
+        owners.map(o => `<option value="${escapeAttr(o)}">${escapeHtml(o)}</option>`).join('');
       ownerSel.value = owners.includes(state.filters.owner) ? state.filters.owner : '';
     }
 
@@ -1998,15 +2006,24 @@
         }
       });
 
-      // 4. Submodules or Areas
+      // 4. Submodules, Agents or Areas
       destroyChart('areas');
-      const isSubMode = state.chart4Mode === 'submodule';
-      document.getElementById('chart4Title').textContent = isSubMode ? 'Entregas por Submódulo' : 'Frentes Técnicas (Área)';
-      document.getElementById('chart4Desc').textContent = isSubMode ? 'Concluídas vs pendentes em cada submódulo' : 'Concluídas vs pendentes por área';
+      const mode4 = state.chart4Mode;
+      const titles4 = {
+        submodule: ['Entregas por Submódulo', 'Concluídas vs pendentes em cada submódulo'],
+        agent: ['Entregas por Agente / Modelo IA', 'Concluídas vs pendentes por agente responsável'],
+        area: ['Frentes Técnicas (Área)', 'Concluídas vs pendentes por área'],
+      };
+      document.getElementById('chart4Title').textContent = titles4[mode4][0];
+      document.getElementById('chart4Desc').textContent = titles4[mode4][1];
 
       const groupMap = new Map();
       tasks.forEach(t => {
-        const key = isSubMode ? (t.submodule || 'Geral') : capitalize(t.area || 'geral');
+        const key = mode4 === 'submodule'
+          ? (t.submodule || 'Geral')
+          : mode4 === 'agent'
+            ? (t.owner || 'Não atribuído')
+            : capitalize(t.area || 'geral');
         if (!groupMap.has(key)) groupMap.set(key, { done: 0, pending: 0 });
         if (t.status === 'done') groupMap.get(key).done++;
         else groupMap.get(key).pending++;
@@ -2142,7 +2159,7 @@
                   ` : ''}
                   <div class="k-footer">
                     <span class="chip">${escapeHtml(capitalize(t.area))}</span>
-                    ${t.owner ? `<span class="chip mono">@${escapeHtml(t.owner)}</span>` : ''}
+                    ${t.owner ? renderAgentChip(t.owner) : ''}
                     ${t.due ? `<span class="chip mono">${escapeHtml(t.due)}</span>` : ''}
                   </div>
                 </article>
@@ -2240,7 +2257,7 @@
             <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(t.module)} · ${escapeHtml(t.phaseName)}</div>
           </td>
           <td><span class="chip">${escapeHtml(capitalize(t.area))}</span></td>
-          <td class="mono" style="font-size:11.5px; color:var(--text-secondary);">${t.owner ? '@' + escapeHtml(t.owner) : '—'}</td>
+          <td>${t.owner ? renderAgentChip(t.owner) : '<span style="color:var(--text-muted)">—</span>'}</td>
           <td style="min-width:105px;">
             <div class="mono" style="font-size:11px; margin-bottom:4px;">${t.progress}%${t.subtasks.length ? ` · ${t.subtasks.filter(s=>s.done).length}/${t.subtasks.length}` : ''}</div>
             <div class="mini-bar"><div class="mini-bar-fill" style="width:${t.progress}%; background:var(--st-done);"></div></div>
@@ -2369,7 +2386,7 @@
         `\`@status:${data.status}\``,
         `\`@prio:${data.prio}\``,
         data.area ? `\`@area:${data.area}\`` : '',
-        data.owner ? `\`@owner:${data.owner}\`` : '',
+        data.owner ? `\`@agent:${data.owner}\`` : '',
         data.due ? `\`@due:${data.due}\`` : '',
         data.blocker ? `\`@blocker:${data.blocker}\`` : '',
       ].filter(Boolean).join(' ');
@@ -2483,7 +2500,7 @@
           ${renderStatusBadge(t.status)}
           ${renderPrioBadge(t.prio)}
           <span class="chip">${escapeHtml(capitalize(t.area))}</span>
-          ${t.owner ? `<span class="chip mono">@${escapeHtml(t.owner)}</span>` : ''}
+          ${t.owner ? renderAgentChip(t.owner) : ''}
           ${t.due ? `<span class="chip mono">${escapeHtml(t.due)}</span>` : ''}
           ${t.est ? `<span class="chip mono">${escapeHtml(t.est)}</span>` : ''}
         </div>
@@ -2687,6 +2704,18 @@ color: "#6366f1"
       const m = PRIO_META[p] || PRIO_META.media;
       return `<span class="prio-pill prio-${p}">${m.label}</span>`;
     }
+    function getAgentColor(name) {
+      const n = String(name || '').toLowerCase();
+      if (n.includes('gemini')) return '#6366f1';
+      if (n.includes('claude')) return '#d97706';
+      if (n.includes('gpt') || n.includes('openai') || /\bo[134]\b/.test(n)) return '#10b981';
+      if (n.includes('deepseek') || n.includes('llama') || n.includes('kimi')) return '#06b6d4';
+      return '#71717a';
+    }
+    function renderAgentChip(name) {
+      const c = getAgentColor(name);
+      return `<span class="chip" style="display:inline-flex; align-items:center; gap:5px;"><span class="badge-dot" style="background:${c}"></span>${escapeHtml(name)}</span>`;
+    }
     function escapeHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     function escapeAttr(s) { return escapeHtml(s).replace(/'/g, '&#39;'); }
     function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
@@ -2799,19 +2828,17 @@ color: "#6366f1"
         renderAll();
       };
 
-      // Chart 4 mode toggle (Submodules vs Areas)
-      document.getElementById('btnChart4Sub').onclick = () => {
-        state.chart4Mode = 'submodule';
-        document.getElementById('btnChart4Sub').classList.add('active');
-        document.getElementById('btnChart4Area').classList.remove('active');
+      // Chart 4 mode toggle (Submodules | Agents | Areas)
+      const setChart4Mode = (mode, activeId) => {
+        state.chart4Mode = mode;
+        ['btnChart4Sub', 'btnChart4Agent', 'btnChart4Area'].forEach(id => {
+          document.getElementById(id).classList.toggle('active', id === activeId);
+        });
         renderCharts(getFilteredTasks());
       };
-      document.getElementById('btnChart4Area').onclick = () => {
-        state.chart4Mode = 'area';
-        document.getElementById('btnChart4Area').classList.add('active');
-        document.getElementById('btnChart4Sub').classList.remove('active');
-        renderCharts(getFilteredTasks());
-      };
+      document.getElementById('btnChart4Sub').onclick = () => setChart4Mode('submodule', 'btnChart4Sub');
+      document.getElementById('btnChart4Agent').onclick = () => setChart4Mode('agent', 'btnChart4Agent');
+      document.getElementById('btnChart4Area').onclick = () => setChart4Mode('area', 'btnChart4Area');
 
       // Table
       document.getElementById('btnOnlyPending').onclick = e => {
