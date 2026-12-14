@@ -1,0 +1,72 @@
+# Especificação do Padrão `RoadmapDB` (`ROADMAP_SPEC.md`)
+
+O **Roadmap Visual** trata arquivos Markdown (`ROADMAP*.md`) como um banco de dados estruturado, legível por humanos, versionável no Git e facilmente editável por agentes de IA.
+
+---
+
+## 1. Cabeçalho Frontmatter (YAML)
+
+No topo de cada arquivo `ROADMAP*.md`:
+
+```yaml
+---
+project: Nome do Projeto
+module: Nome do Módulo (ex: Core Hub, API, Mobile)
+color: "#6366f1"
+owner: responsavel-padrao
+default_area: backend
+---
+```
+
+- `project`: título exibido no topo do painel.
+- `module`: nome da pílula de filtro e legenda do módulo.
+- `color`: cor hexadecimal do módulo nos gráficos, barras e cards.
+- `owner` / `default_area` *(opcionais)*: valores padrão quando a task não declara `@owner:` ou `@area:`.
+
+---
+
+## 2. Fases (`##` ou `###`)
+
+Cada seção com tasks vira uma **Fase** nos gráficos, filtros e visão de Roadmap:
+
+```markdown
+## Fase 1 — Fundação [id:fase-1]
+**Objetivo:** Descrever o resultado esperado da fase.
+
+- [ ] ...
+
+**Critério de Conclusão:** Condição objetiva para dar a fase como entregue.
+```
+
+> Seções puramente conceituais sem checkboxes (`- [ ]` / `- [x]`) são ignoradas automaticamente pelo parser para não poluir os gráficos.
+
+---
+
+## 3. Tasks e Tags Inline
+
+Cada task raiz é um checkbox Markdown padrão (`- [ ]` ou `- [x]`), enriquecido com tags inline entre crases `` `@chave:valor` ``:
+
+```markdown
+- [ ] **0.3 Harness de Diagnóstico** `@status:doing` `@prio:critica` `@area:backend` `@owner:equipe` `@due:2026-12-20` `@est:2d`
+  > Descrição breve da entrega (opcional).
+  - [x] Sub-task concluída
+  - [ ] Sub-task pendente
+```
+
+### Tabela de Tags Suportadas
+
+| Tag | Valores aceitos | Comportamento |
+| :--- | :--- | :--- |
+| `@status:` | `backlog`, `todo`, `doing`, `review`, `blocked`, `done` | Se omitida e o checkbox for `[x]`, vira `done`. Se `[ ]`, infere pelo nome da seção (`Em Andamento` → `doing`, `Backlog`/`Inbox` → `backlog`, `Bloqueado` → `blocked`, `Revisão` → `review`, padrão → `todo`). |
+| `@prio:` | `critica`, `alta`, `media`, `baixa` | Padrão: `media`. |
+| `@area:` | Livre (ex.: `backend`, `frontend`, `infra`, `ia`, `dados`, `ux`, `fiscal`, `comercial`) | Padrão: `default_area` ou `geral`. |
+| `@owner:` | Nome/handle curto (ex.: `equipe`, `equipe`) | Exibido como `@owner` nos cards e filtros. |
+| `@due:` | Data ISO `YYYY-MM-DD` | Exibida na tabela e nos cards do Kanban. |
+| `@blocker:` | Texto livre dentro de crases: `` `@blocker:Aguardando API` `` | Destaca o card em vermelho e lista em **Atenção Imediata**. |
+| `@est:` | Estimativa livre (ex.: `4h`, `2d`, `5pts`) | Exibida no modal de detalhes da task. |
+
+---
+
+## 4. Progresso Automático por Sub-tasks
+
+Checkboxes indentados abaixo de uma task raiz (`  - [x]` / `  - [ ]`) calculam automaticamente o percentual de conclusão da task nos cards do Kanban e na Tabela.
