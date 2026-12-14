@@ -11,7 +11,8 @@ No topo de cada arquivo `ROADMAP*.md`:
 ```yaml
 ---
 project: Nome do Projeto
-module: Nome do Módulo (ex: Core Hub, API, Mobile)
+module: Nome do Módulo Principal (ex: Plataforma, Atendimento)
+submodule: Submódulo Padrão (opcional — ex: Orçamentos, Pipelines, Segurança)
 color: "#6366f1"
 owner: responsavel-padrao
 default_area: backend
@@ -19,7 +20,8 @@ default_area: backend
 ```
 
 - `project`: título exibido no topo do painel.
-- `module`: nome da pílula de filtro e legenda do módulo.
+- `module`: **Módulo Principal** (nível 1 da árvore na sidebar).
+- `submodule` *(opcional)*: **Submódulo** padrão das tasks deste arquivo (quando omitido, use `@sub:` inline por task).
 - `color`: cor hexadecimal do módulo nos gráficos, barras e cards.
 - `owner` / `default_area` *(opcionais)*: valores padrão quando a task não declara `@owner:` ou `@area:`.
 
@@ -47,7 +49,7 @@ Cada seção com tasks vira uma **Fase** nos gráficos, filtros e visão de Road
 Cada task raiz é um checkbox Markdown padrão (`- [ ]` ou `- [x]`), enriquecido com tags inline entre crases `` `@chave:valor` ``:
 
 ```markdown
-- [ ] **0.3 Harness de Diagnóstico** `@status:doing` `@prio:critica` `@area:backend` `@owner:equipe` `@due:2026-12-20` `@est:2d`
+- [ ] **0.3 Harness de Diagnóstico** `@sub:Integração Opa!` `@status:doing` `@prio:critica` `@area:backend` `@owner:equipe` `@due:2026-12-20` `@est:2d`
   > Descrição breve da entrega (opcional).
   - [x] Sub-task concluída
   - [ ] Sub-task pendente
@@ -57,6 +59,7 @@ Cada task raiz é um checkbox Markdown padrão (`- [ ]` ou `- [x]`), enriquecido
 
 | Tag | Valores aceitos | Comportamento |
 | :--- | :--- | :--- |
+| `@sub:` (ou `@submodule:`) | Livre (ex.: `Orçamentos`, `Pipelines`, `Segurança`, `Fiscal`, `Campanhas`) | Define o **Submódulo** dentro do Módulo Principal (nível 2 na árvore da sidebar, filtros e gráficos). Padrão: `submodule` do frontmatter ou `Geral`. |
 | `@status:` | `backlog`, `todo`, `doing`, `review`, `blocked`, `done` | Se omitida e o checkbox for `[x]`, vira `done`. Se `[ ]`, infere pelo nome da seção (`Em Andamento` → `doing`, `Backlog`/`Inbox` → `backlog`, `Bloqueado` → `blocked`, `Revisão` → `review`, padrão → `todo`). |
 | `@prio:` | `critica`, `alta`, `media`, `baixa` | Padrão: `media`. |
 | `@area:` | Livre (ex.: `backend`, `frontend`, `infra`, `ia`, `dados`, `ux`, `fiscal`, `comercial`) | Padrão: `default_area` ou `geral`. |

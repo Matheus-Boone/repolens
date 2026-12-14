@@ -269,6 +269,91 @@
     }
     .mini-bar-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
 
+    /* Submodule Tree in Sidebar */
+    .sub-tree {
+      margin: 2px 0 8px 11px;
+      padding-left: 10px;
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .sub-nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .sub-nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .sub-nav-item.active {
+      background: var(--bg-surface-2);
+      border-color: var(--border);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .sub-nav-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .seg-toggle {
+      display: inline-flex;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .seg-btn.active {
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+    .sub-pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .sub-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: border-color 0.12s ease, color 0.12s ease;
+    }
+    .sub-pill:hover { border-color: var(--border-strong); color: var(--text-primary); }
+
     .sidebar-footer {
       margin-top: auto;
       padding: 10px 10px 14px;
@@ -962,7 +1047,7 @@
 
       <div class="sidebar-section" style="flex:1;">
         <div class="sidebar-label">
-          <span>Módulos (.md)</span>
+          <span>Módulos & Submódulos</span>
           <span id="modCountLabel" class="mono">0</span>
         </div>
         <div id="sidebarModules"></div>
@@ -1004,6 +1089,7 @@
           <span id="searchIconSlot"></span>
           <input type="text" id="searchInput" class="input search-input" placeholder="Buscar task, ID, tag ou sub-task...  ( / )" />
         </div>
+        <select id="filterSubmodule" class="select"><option value="">Todos submódulos</option></select>
         <select id="filterPhase" class="select"><option value="">Todas as fases</option></select>
         <select id="filterStatus" class="select">
           <option value="">Todos os status</option>
@@ -1087,8 +1173,12 @@
               <div class="panel">
                 <div class="panel-head">
                   <div>
-                    <div class="panel-title">Frentes Técnicas (Área)</div>
-                    <div class="panel-desc">Concluídas vs pendentes por área</div>
+                    <div class="panel-title" id="chart4Title">Entregas por Submódulo</div>
+                    <div class="panel-desc" id="chart4Desc">Concluídas vs pendentes em cada submódulo</div>
+                  </div>
+                  <div class="seg-toggle">
+                    <button class="seg-btn active" id="btnChart4Sub">Submódulos</button>
+                    <button class="seg-btn" id="btnChart4Area">Áreas</button>
                   </div>
                 </div>
                 <div class="chart-wrap"><canvas id="chartAreas"></canvas></div>
@@ -1202,6 +1292,12 @@
         <div class="field" id="newPhaseNameWrap" style="display:none; margin-top:10px;">
           <label for="newPhaseName">Nome da nova fase</label>
           <input type="text" id="newPhaseName" class="input" placeholder="Ex.: Fase 5 — Observabilidade & Escala" />
+        </div>
+
+        <div class="field" style="margin-top:12px;">
+          <label for="newTaskSubmodule">Submódulo (@sub:)</label>
+          <input type="text" id="newTaskSubmodule" class="input" list="submoduleSuggestions" placeholder="Ex.: Orçamentos, Pipelines, Segurança, Fiscal..." />
+          <datalist id="submoduleSuggestions"></datalist>
         </div>
 
         <div class="field" style="margin-top:12px;">
@@ -1344,7 +1440,8 @@
       syncTimer: null,
       lastHash: '',
       activeView: 'charts',
-      filters: { search: '', module: '', phase: '', status: '', prio: '', area: '', owner: '' },
+      chart4Mode: 'submodule',
+      filters: { search: '', module: '', submodule: '', phase: '', status: '', prio: '', area: '', owner: '' },
       sort: { key: 'status', dir: 1 },
       onlyPendingTable: false,
       hideEmptyCols: false,
@@ -1514,6 +1611,7 @@
             lineNumber,
             project: projectName,
             module: moduleName,
+            submodule: tags.sub || tags.submodule || meta.submodule || 'Geral',
             moduleColor,
             phaseId: currentPhase.id,
             phaseName: currentPhase.name,
@@ -1606,7 +1704,7 @@
 
       const el = document.getElementById('sidebarModules');
       el.innerHTML = `
-        <button class="mod-nav-item ${state.filters.module === '' ? 'active' : ''}" data-mod="">
+        <button class="mod-nav-item ${state.filters.module === '' && state.filters.submodule === '' ? 'active' : ''}" data-mod="" data-sub="">
           <div class="mod-nav-top">
             <span>Todos os módulos</span>
             <span class="mono" style="font-size:11px; color:var(--text-muted);">${totalDone}/${state.tasks.length}</span>
@@ -1616,8 +1714,19 @@
         ${state.docs.map(d => {
           const done = d.tasks.filter(t => t.status === 'done').length;
           const pct = d.tasks.length ? Math.round((done / d.tasks.length) * 100) : 0;
+          const isModActive = state.filters.module === d.meta.module && state.filters.submodule === '';
+
+          const subMap = new Map();
+          d.tasks.forEach(t => {
+            if (!subMap.has(t.submodule)) subMap.set(t.submodule, { done: 0, total: 0 });
+            const entry = subMap.get(t.submodule);
+            entry.total++;
+            if (t.status === 'done') entry.done++;
+          });
+          const subEntries = [...subMap.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+
           return `
-            <button class="mod-nav-item ${state.filters.module === d.meta.module ? 'active' : ''}" data-mod="${escapeAttr(d.meta.module)}">
+            <button class="mod-nav-item ${isModActive ? 'active' : ''}" data-mod="${escapeAttr(d.meta.module)}" data-sub="">
               <div class="mod-nav-top">
                 <span style="display:flex; align-items:center; gap:7px; min-width:0;">
                   <span class="mod-dot" style="background:${d.meta.color}"></span>
@@ -1627,13 +1736,28 @@
               </div>
               <div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%; background:${d.meta.color};"></div></div>
             </button>
+            ${subEntries.length > 0 ? `
+              <div class="sub-tree">
+                ${subEntries.map(([subName, counts]) => {
+                  const isSubActive = state.filters.module === d.meta.module && state.filters.submodule === subName;
+                  return `
+                    <button class="sub-nav-item ${isSubActive ? 'active' : ''}" data-mod="${escapeAttr(d.meta.module)}" data-sub="${escapeAttr(subName)}">
+                      <span class="sub-nav-label">${escapeHtml(subName)}</span>
+                      <span class="mono" style="font-size:10.5px; opacity:0.8;">${counts.done}/${counts.total}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
           `;
         }).join('')}
       `;
 
-      el.querySelectorAll('.mod-nav-item').forEach(btn => {
+      el.querySelectorAll('[data-mod]').forEach(btn => {
         btn.onclick = () => {
           state.filters.module = btn.dataset.mod;
+          state.filters.submodule = btn.dataset.sub || '';
+          updateBreadcrumb();
           renderSidebarModules();
           populateFilterOptions();
           renderAll();
@@ -1641,7 +1765,24 @@
       });
     }
 
+    function updateBreadcrumb() {
+      const project = state.docs.find(d => d.meta.project)?.meta.project || 'Workspace';
+      let ctx = project;
+      if (state.filters.module && state.filters.submodule) ctx = `${state.filters.module} / ${state.filters.submodule}`;
+      else if (state.filters.module) ctx = state.filters.module;
+      else if (state.filters.submodule) ctx = `${project} / ${state.filters.submodule}`;
+      document.getElementById('crumbProject').textContent = ctx;
+    }
+
     function populateFilterOptions() {
+      const subSel = document.getElementById('filterSubmodule');
+      const scopedTasks = state.tasks.filter(t => !state.filters.module || t.module === state.filters.module);
+      const subs = [...new Set(scopedTasks.map(t => t.submodule).filter(Boolean))].sort();
+      subSel.innerHTML = '<option value="">Todos submódulos</option>' +
+        subs.map(s => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`).join('');
+      subSel.value = subs.includes(state.filters.submodule) ? state.filters.submodule : '';
+      state.filters.submodule = subSel.value;
+
       const phaseSel = document.getElementById('filterPhase');
       const curPhase = state.filters.phase;
       const visiblePhases = state.phases.filter(p => !state.filters.module || p.module === state.filters.module);
@@ -1668,6 +1809,7 @@
       const q = f.search.trim().toLowerCase();
       return state.tasks.filter(t => {
         if (f.module && t.module !== f.module) return false;
+        if (f.submodule && t.submodule !== f.submodule) return false;
         if (f.phase && t.phaseId !== f.phase) return false;
         if (f.status === 'pending_all' && t.status === 'done') return false;
         if (f.status && f.status !== 'pending_all' && t.status !== f.status) return false;
@@ -1675,7 +1817,7 @@
         if (f.area && t.area !== f.area) return false;
         if (f.owner && t.owner !== f.owner) return false;
         if (q) {
-          const hay = [t.title, t.description, t.module, t.phaseName, t.area, t.owner, t.blocker, ...t.subtasks.map(s => s.text)].join(' ').toLowerCase();
+          const hay = [t.title, t.description, t.module, t.submodule, t.phaseName, t.area, t.owner, t.blocker, ...t.subtasks.map(s => s.text)].join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -1856,23 +1998,27 @@
         }
       });
 
-      // 4. Areas
+      // 4. Submodules or Areas
       destroyChart('areas');
-      const areaMap = new Map();
+      const isSubMode = state.chart4Mode === 'submodule';
+      document.getElementById('chart4Title').textContent = isSubMode ? 'Entregas por Submódulo' : 'Frentes Técnicas (Área)';
+      document.getElementById('chart4Desc').textContent = isSubMode ? 'Concluídas vs pendentes em cada submódulo' : 'Concluídas vs pendentes por área';
+
+      const groupMap = new Map();
       tasks.forEach(t => {
-        const a = capitalize(t.area || 'geral');
-        if (!areaMap.has(a)) areaMap.set(a, { done: 0, pending: 0 });
-        if (t.status === 'done') areaMap.get(a).done++;
-        else areaMap.get(a).pending++;
+        const key = isSubMode ? (t.submodule || 'Geral') : capitalize(t.area || 'geral');
+        if (!groupMap.has(key)) groupMap.set(key, { done: 0, pending: 0 });
+        if (t.status === 'done') groupMap.get(key).done++;
+        else groupMap.get(key).pending++;
       });
-      const areaEntries = [...areaMap.entries()].sort((a, b) => (b[1].done + b[1].pending) - (a[1].done + a[1].pending));
+      const groupEntries = [...groupMap.entries()].sort((a, b) => (b[1].done + b[1].pending) - (a[1].done + a[1].pending));
       state.charts.areas = new Chart(document.getElementById('chartAreas'), {
         type: 'bar',
         data: {
-          labels: areaEntries.map(e => e[0]),
+          labels: groupEntries.map(e => e[0]),
           datasets: [
-            { label: 'Concluídas', data: areaEntries.map(e => e[1].done), backgroundColor: '#10b981', borderRadius: 4, maxBarThickness: 28 },
-            { label: 'Pendentes', data: areaEntries.map(e => e[1].pending), backgroundColor: isLight ? '#3f3f46' : '#52525b', borderRadius: 4, maxBarThickness: 28 },
+            { label: 'Concluídas', data: groupEntries.map(e => e[1].done), backgroundColor: '#10b981', borderRadius: 4, maxBarThickness: 28 },
+            { label: 'Pendentes', data: groupEntries.map(e => e[1].pending), backgroundColor: isLight ? '#3f3f46' : '#52525b', borderRadius: 4, maxBarThickness: 28 },
           ]
         },
         options: {
@@ -1909,13 +2055,21 @@
         `).join('')
         : '<div style="padding:18px 0; color:var(--text-muted); font-size:12.5px;">Nenhuma task bloqueada ou crítica em aberto neste filtro.</div>';
 
-      // Module Breakdown
+      // Module Breakdown with Submodule Pills
       document.getElementById('moduleBreakdown').innerHTML = state.docs.map(doc => {
         const modTasks = tasks.filter(t => t.module === doc.meta.module);
         const total = modTasks.length;
         const done = modTasks.filter(t => t.status === 'done').length;
         const doing = modTasks.filter(t => t.status === 'doing').length;
         const pct = total ? Math.round((done / total) * 100) : 0;
+
+        const subMap = new Map();
+        modTasks.forEach(t => {
+          if (!subMap.has(t.submodule)) subMap.set(t.submodule, { done: 0, total: 0 });
+          subMap.get(t.submodule).total++;
+          if (t.status === 'done') subMap.get(t.submodule).done++;
+        });
+
         return `
           <div class="module-card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
@@ -1932,6 +2086,14 @@
               <span class="mono">${escapeHtml(doc.fileName)}</span>
               <span>${doing} em andamento</span>
               <span>${total - done} pendentes</span>
+            </div>
+            <div class="sub-pills-wrap">
+              ${[...subMap.entries()].sort((a,b) => a[0].localeCompare(b[0])).map(([sub, c]) => `
+                <button class="sub-pill" onclick="selectSubmoduleFilter('${escapeAttr(doc.meta.module)}', '${escapeAttr(sub)}')">
+                  <span>${escapeHtml(sub)}</span>
+                  <span class="mono" style="color:${c.done === c.total ? 'var(--st-done)' : 'var(--text-muted)'}">${c.done}/${c.total}</span>
+                </button>
+              `).join('')}
             </div>
           </div>
         `;
@@ -1963,12 +2125,12 @@
                   <div class="k-top">
                     <span class="k-mod">
                       <span class="mod-dot" style="background:${t.moduleColor}"></span>
-                      ${escapeHtml(t.module)}
+                      ${escapeHtml(t.submodule)}
                     </span>
                     ${renderPrioBadge(t.prio)}
                   </div>
                   <div class="k-title">${escapeHtml(t.title)}</div>
-                  <div class="k-phase">${escapeHtml(t.phaseName)}</div>
+                  <div class="k-phase">${escapeHtml(t.module)} · ${escapeHtml(t.phaseName)}</div>
                   ${t.blocker ? `<div class="k-blocker">${escapeHtml(t.blocker)}</div>` : ''}
                   ${t.subtasks.length ? `
                     <div style="margin-bottom:8px;">
@@ -2068,14 +2230,14 @@
           <td>${renderPrioBadge(t.prio)}</td>
           <td>
             <div style="font-weight:600; color:var(--text-primary);">${escapeHtml(t.title)}</div>
-            ${t.description ? `<div style="font-size:11.5px; color:var(--text-muted); max-width:440px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(t.description)}</div>` : ''}
+            ${t.description ? `<div style="font-size:11.5px; color:var(--text-muted); max-width:340px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(t.description)}</div>` : ''}
             ${t.blocker ? `<div style="font-size:11px; color:#f87171; margin-top:2px;">Bloqueio: ${escapeHtml(t.blocker)}</div>` : ''}
           </td>
           <td>
-            <div style="display:flex; align-items:center; gap:6px; font-weight:500; font-size:12px;">
-              <span class="mod-dot" style="background:${t.moduleColor}"></span>${escapeHtml(t.module)}
+            <div style="display:flex; align-items:center; gap:6px; font-weight:600; font-size:12px;">
+              <span class="mod-dot" style="background:${t.moduleColor}"></span>${escapeHtml(t.submodule)}
             </div>
-            <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(t.phaseName)}</div>
+            <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(t.module)} · ${escapeHtml(t.phaseName)}</div>
           </td>
           <td><span class="chip">${escapeHtml(capitalize(t.area))}</span></td>
           <td class="mono" style="font-size:11.5px; color:var(--text-secondary);">${t.owner ? '@' + escapeHtml(t.owner) : '—'}</td>
@@ -2132,6 +2294,7 @@
                     </div>
                   </div>
                   <div style="display:flex; gap:6px; align-items:center; flex-shrink:0;">
+                    <span class="chip">${escapeHtml(t.submodule)}</span>
                     <span class="chip">${escapeHtml(capitalize(t.area))}</span>
                     ${renderPrioBadge(t.prio)}
                     ${renderStatusBadge(t.status)}
@@ -2186,6 +2349,13 @@
       phaseSel.innerHTML = phases.map(p => `<option value="${escapeAttr(p.id)}">${escapeHtml(p.name)}</option>`).join('') +
         '<option value="__NEW_PHASE__">+ Criar nova fase...</option>';
       document.getElementById('newPhaseNameWrap').style.display = phaseSel.value === '__NEW_PHASE__' ? 'flex' : 'none';
+
+      // Populate submodule suggestions for selected module
+      const subs = doc ? [...new Set(doc.tasks.map(t => t.submodule).filter(Boolean))].sort() : [];
+      document.getElementById('submoduleSuggestions').innerHTML = subs.map(s => `<option value="${escapeAttr(s)}"></option>`).join('');
+      const subInput = document.getElementById('newTaskSubmodule');
+      if (state.filters.submodule && subs.includes(state.filters.submodule)) subInput.value = state.filters.submodule;
+      else subInput.value = subs[0] || '';
     }
 
     function closeCreateModal() {
@@ -2195,6 +2365,7 @@
     function buildMarkdownSnippet(data) {
       const check = data.status === 'done' ? 'x' : ' ';
       const tags = [
+        data.submodule ? `\`@sub:${data.submodule}\`` : '',
         `\`@status:${data.status}\``,
         `\`@prio:${data.prio}\``,
         data.area ? `\`@area:${data.area}\`` : '',
@@ -2243,6 +2414,7 @@
 
       const data = {
         title,
+        submodule: document.getElementById('newTaskSubmodule').value.trim() || 'Geral',
         status: document.getElementById('newTaskStatus').value,
         prio: document.getElementById('newTaskPrio').value,
         area: document.getElementById('newTaskArea').value.trim().toLowerCase() || 'geral',
@@ -2300,7 +2472,7 @@
           <div>
             <div style="display:flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; color:${t.moduleColor}; margin-bottom:4px;">
               <span class="mod-dot" style="background:${t.moduleColor}"></span>
-              ${escapeHtml(t.module)} · ${escapeHtml(t.phaseName)}
+              ${escapeHtml(t.module)} / ${escapeHtml(t.submodule)} · ${escapeHtml(t.phaseName)}
             </div>
             <h2 style="font-size:16.5px; font-weight:600; line-height:1.35;">${escapeHtml(t.title)}</h2>
           </div>
@@ -2482,10 +2654,19 @@ color: "#6366f1"
     /* ---------------- EXPORTS & HELPERS ---------------- */
     function exportCSV() {
       const tasks = (state.onlyPendingTable ? getFilteredTasks().filter(t => t.status !== 'done') : getFilteredTasks());
-      const headers = ['Status', 'Prioridade', 'Modulo', 'Fase', 'Titulo', 'Area', 'Responsavel', 'Progresso%', 'Prazo', 'Bloqueio'];
-      const rows = tasks.map(t => [STATUS_META[t.status].label, PRIO_META[t.prio].label, t.module, t.phaseName, t.title, t.area, t.owner, t.progress, t.due, t.blocker]
+      const headers = ['Status', 'Prioridade', 'Modulo', 'Submodulo', 'Fase', 'Titulo', 'Area', 'Responsavel', 'Progresso%', 'Prazo', 'Bloqueio'];
+      const rows = tasks.map(t => [STATUS_META[t.status].label, PRIO_META[t.prio].label, t.module, t.submodule, t.phaseName, t.title, t.area, t.owner, t.progress, t.due, t.blocker]
         .map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
       downloadBlob([headers.join(','), ...rows].join('\n'), 'roadmap-pendencias.csv', 'text/csv;charset=utf-8;');
+    }
+
+    function selectSubmoduleFilter(mod, sub) {
+      state.filters.module = mod;
+      state.filters.submodule = sub;
+      updateBreadcrumb();
+      renderSidebarModules();
+      populateFilterOptions();
+      renderAll();
     }
     function exportJSON() {
       const tasks = (state.onlyPendingTable ? getFilteredTasks().filter(t => t.status !== 'done') : getFilteredTasks());
@@ -2553,6 +2734,7 @@ color: "#6366f1"
       document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === `view-${view}`));
       document.getElementById('crumbView').textContent = VIEW_LABELS[view] || view;
       document.getElementById('sidebar').classList.remove('open');
+      window.scrollTo({ top: 0 });
       renderAll();
     }
 
@@ -2596,18 +2778,39 @@ color: "#6366f1"
 
       // Filters
       document.getElementById('searchInput').oninput = e => { state.filters.search = e.target.value; renderAll(); };
+      document.getElementById('filterSubmodule').onchange = e => {
+        state.filters.submodule = e.target.value;
+        updateBreadcrumb();
+        renderSidebarModules();
+        renderAll();
+      };
       document.getElementById('filterPhase').onchange = e => { state.filters.phase = e.target.value; renderAll(); };
       document.getElementById('filterStatus').onchange = e => { state.filters.status = e.target.value; renderAll(); };
       document.getElementById('filterPrio').onchange = e => { state.filters.prio = e.target.value; renderAll(); };
       document.getElementById('filterArea').onchange = e => { state.filters.area = e.target.value; renderAll(); };
       document.getElementById('filterOwner').onchange = e => { state.filters.owner = e.target.value; renderAll(); };
       document.getElementById('btnClearFilters').onclick = () => {
-        state.filters = { search: '', module: '', phase: '', status: '', prio: '', area: '', owner: '' };
+        state.filters = { search: '', module: '', submodule: '', phase: '', status: '', prio: '', area: '', owner: '' };
         document.getElementById('searchInput').value = '';
-        ['filterPhase', 'filterStatus', 'filterPrio', 'filterArea', 'filterOwner'].forEach(id => document.getElementById(id).value = '');
+        ['filterSubmodule', 'filterPhase', 'filterStatus', 'filterPrio', 'filterArea', 'filterOwner'].forEach(id => document.getElementById(id).value = '');
+        updateBreadcrumb();
         renderSidebarModules();
         populateFilterOptions();
         renderAll();
+      };
+
+      // Chart 4 mode toggle (Submodules vs Areas)
+      document.getElementById('btnChart4Sub').onclick = () => {
+        state.chart4Mode = 'submodule';
+        document.getElementById('btnChart4Sub').classList.add('active');
+        document.getElementById('btnChart4Area').classList.remove('active');
+        renderCharts(getFilteredTasks());
+      };
+      document.getElementById('btnChart4Area').onclick = () => {
+        state.chart4Mode = 'area';
+        document.getElementById('btnChart4Area').classList.add('active');
+        document.getElementById('btnChart4Sub').classList.remove('active');
+        renderCharts(getFilteredTasks());
       };
 
       // Table
