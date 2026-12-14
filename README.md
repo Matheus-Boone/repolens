@@ -4,13 +4,14 @@ Um visualizador **em arquivo único (`roadmap-viewer.html`)**, zero-dependência
 
 ---
 
-## Visualizações Incluídas
+## Visualizações e Recursos
 
-- **📊 Dashboard & Gráficos (Chart.js):** Rosca por Status, Barras Empilhadas por Fase, Pendências por Prioridade, Tasks por Área, painel de **Atenção Imediata** (bloqueios/críticas) e **Progresso por Módulo**.
-- **🗂️ Kanban Interativo:** 6 colunas (`Backlog`, `A Fazer`, `Em Andamento`, `Em Revisão`, `Bloqueado`, `Concluído`) com **drag-and-drop**. No modo Pasta Local, arrastar um card **grava o novo `@status:` direto no arquivo `.md`**!
-- **📋 Tabela de Pendências:** Toggle **Apenas Pendentes**, ordenação por qualquer coluna, modal com sub-tasks e exportação **CSV / JSON**.
-- **🗺️ Roadmap por Fases:** Visão executiva por módulo e fase com objetivo, critério de conclusão e barra de progresso.
-- **🌙 Tema Escuro & Claro** + **Filtros combináveis** + **Auto-sync a cada 3s**.
+- **Design System Linear / Vercel Precision:** Grafite neutro (`#09090B`), bordas hairline `1px`, sidebar fixa com progresso por módulo, ícones SVG limpos (zero emojis) e alternância Dark/Light.
+- **Criar Novas Tarefas (`C`):** Modal completo para adicionar tarefas diretamente pela interface (escolhendo módulo `.md`, fase ou criando nova fase, status, prioridade, área, responsável, prazo, bloqueio e sub-tasks). No modo Pasta Local, grava direto no arquivo `.md`; no modo HTTP, atualiza na hora e oferece cópia/download do `.md`.
+- **Visão Geral (Chart.js):** Progresso por Fase, Distribuição por Status com donut central, Pendências por Prioridade, Frentes Técnicas (Área), Atenção Imediata e Saúde por Módulo.
+- **Kanban Interativo:** 6 colunas com drag-and-drop bidirecional e botão `+ Adicionar` em cada coluna.
+- **Tabela de Pendências:** Toggle `Apenas Pendentes`, ordenação por coluna e exportação CSV/JSON.
+- **Roadmap por Fases:** Visão executiva com objetivo, critério de conclusão e barra de progresso.
 
 ---
 
