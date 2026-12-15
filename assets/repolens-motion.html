@@ -52,15 +52,13 @@
       box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8);
     }
 
-    /* Subtle Tech Grid + Procedural Glows */
+    /* Subtle Tech Dot Grid + Procedural Glows (matching real Orbital View) */
     .bg-grid {
       position: absolute;
       inset: 0;
-      background-image:
-        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
-      background-size: 40px 40px;
-      mask-image: radial-gradient(circle at 50% 50%, black 35%, transparent 85%);
+      background-image: radial-gradient(rgba(255,255,255,0.075) 1px, transparent 1px);
+      background-size: 20px 20px;
+      mask-image: radial-gradient(circle at 50% 50%, black 45%, transparent 92%);
     }
     .glow {
       position: absolute;
@@ -328,171 +326,70 @@
     .t-ag  { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
 
     /* ============================================================
-     * ACT 3: HERO ORBITAL DASHBOARD (Visão Orbital Detalhada)
+     * ACT 3: HERO ORBITAL DASHBOARD (100% fiel ao SVG real)
      * ============================================================ */
-    .orbital-showcase {
-      display: grid;
-      grid-template-columns: 1.25fr 0.95fr;
-      gap: 24px;
-      align-items: center;
+    .orbital-hero-wrap {
       width: 100%;
-      max-width: 870px;
-    }
-    .orbital-canvas {
+      max-width: 896px;
+      height: 360px;
+      border-radius: 14px;
+      background:
+        radial-gradient(rgba(255,255,255,0.065) 1px, transparent 1px),
+        radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.05), #09090b 72%);
+      background-size: 18px 18px, 100% 100%;
+      border: 1px solid var(--border-strong);
       position: relative;
-      width: 410px;
-      height: 320px;
-      margin: 0 auto;
-      background: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.11), rgba(17, 17, 20, 0.85) 68%);
-      border: 1px solid var(--border-strong);
-      border-radius: 16px;
       overflow: hidden;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
     }
-    .orbit-track {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      border-radius: 50%;
-      border: 1px dashed rgba(255, 255, 255, 0.11);
-      transform: translate(-50%, -50%);
+    .orbital-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
-    .track-1 { width: 156px; height: 156px; }
-    .track-2 { width: 256px; height: 256px; border-style: solid; border-color: rgba(255,255,255,0.07); }
-
-    /* Central Core Ring */
-    .orbit-core {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 92px;
-      height: 92px;
-      transform: translate(-50%, -50%);
-      border-radius: 50%;
-      background: var(--bg);
-      border: 1px solid var(--border-strong);
-      display: grid;
-      place-items: center;
-      z-index: 5;
-      box-shadow: 0 0 36px rgba(16, 185, 129, 0.25);
+    .orb-float-1 { animation: orbFloatA 5.5s ease-in-out infinite; }
+    .orb-float-2 { animation: orbFloatB 6.2s ease-in-out infinite; }
+    .orb-float-3 { animation: orbFloatA 4.8s ease-in-out infinite reverse; }
+    @keyframes orbFloatA {
+      0%, 100% { transform: translate(0px, 0px); }
+      50% { transform: translate(0px, -3px); }
     }
-    .orbit-core::before {
-      content: "";
-      position: absolute;
-      inset: -4px;
-      border-radius: 50%;
-      border: 3px solid transparent;
-      border-top-color: var(--emerald);
-      border-right-color: var(--indigo);
-      border-bottom-color: var(--cyan);
-      animation: spinSlow 7s linear infinite;
+    @keyframes orbFloatB {
+      0%, 100% { transform: translate(0px, 0px); }
+      50% { transform: translate(2px, 3px); }
     }
-    .core-pct { font-size: 21px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
-    .core-lbl { font-size: 8.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
-
-    /* Orbiting Module Rotors */
-    .rotor {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 0;
-      height: 0;
+    .pulse-ring {
+      animation: amberPulse 2.4s ease-in-out infinite;
     }
-    .rotor-1 { animation: spinSlow 16s linear infinite; }
-    .rotor-2 { animation: spinReverse 22s linear infinite; }
-
-    .orb-node {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 9px;
-      border-radius: 999px;
-      background: rgba(17, 17, 20, 0.94);
-      border: 1px solid var(--border-strong);
-      font-size: 10.5px;
-      font-weight: 600;
-      white-space: nowrap;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+    @keyframes amberPulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
     }
-    /* Counter-rotate labels so they stay upright */
-    .rotor-1 .orb-node { animation: spinReverse 16s linear infinite; }
-    .rotor-2 .orb-node { animation: spinSlow 22s linear infinite; }
-
-    .node-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-    .orb-node.active-node {
-      border-color: rgba(16, 185, 129, 0.65);
-      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.14), 0 10px 24px rgba(0,0,0,0.6);
+    .signal-line {
+      stroke-dasharray: 4 10;
+      animation: flowDash 3.2s linear infinite;
     }
-
-    /* Orbital Legend Bar inside canvas */
+    @keyframes flowDash {
+      from { stroke-dashoffset: 28; }
+      to { stroke-dashoffset: 0; }
+    }
     .orbit-legend {
       position: absolute;
-      bottom: 10px;
-      left: 12px;
-      right: 12px;
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      font-size: 9.5px;
-      color: var(--muted);
-      background: rgba(9, 9, 11, 0.78);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 5px 8px;
-      backdrop-filter: blur(8px);
-    }
-
-    /* Right Inspector Panel in Act 3 */
-    .orbit-inspector {
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-    }
-    .insp-card {
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      padding: 14px 16px;
-    }
-    .insp-kicker {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--cyan);
-      margin-bottom: 6px;
-    }
-    .insp-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
-    .insp-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-    .insp-row {
-      display: flex;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      font-size: 11.5px;
-      padding: 6px 8px;
-      border-radius: 6px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-    }
-    .feat-bullets {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .feat-chip {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 11px;
-      font-size: 11px;
+      gap: 14px;
+      font-size: 10px;
       color: var(--muted);
+      background: rgba(9, 9, 11, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 14px;
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
     }
-    .feat-chip strong { display: block; color: var(--text); font-size: 11.5px; margin-bottom: 2px; }
-
-    @keyframes spinSlow { to { transform: rotate(360deg); } }
-    @keyframes spinReverse { to { transform: rotate(-360deg); } }
 
     /* Act 4: Kanban + Agents + Governance */
     .panels-3d {
@@ -653,70 +550,223 @@
       </div>
     </section>
 
-    <!-- ACT 3: HERO ORBITAL DASHBOARD -->
+    <!-- ACT 3: HERO ORBITAL DASHBOARD (Fiel ao RepoLens Real) -->
     <section class="scene act-3">
       <div class="eyebrow cyan">Dashboard Inicial · Visão Orbital Interativa</div>
-      <h1 style="margin-bottom:18px;">Bata o olho e enxergue o ecossistema inteiro.</h1>
-      <div class="orbital-showcase">
-        <div class="orbital-canvas">
-          <div class="orbit-track track-1"></div>
-          <div class="orbit-track track-2"></div>
+      <h1 style="font-size:26px; margin-bottom:14px;">Bata o olho e enxergue o ecossistema inteiro.</h1>
+      <div class="orbital-hero-wrap">
+        <svg class="orbital-svg" viewBox="0 0 896 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="glowIndigo" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="10" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="glowCyan" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="10" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="glowEmerald" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="7" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="glowAmber" x="-80%" y="-80%" width="260%" height="260%">
+              <feGaussianBlur stdDeviation="9" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
 
-          <div class="orbit-core">
-            <div style="text-align:center;">
-              <div class="core-pct mono">74%</div>
-              <div class="core-lbl">Concluído</div>
-            </div>
-          </div>
+          <!-- Concentric Orbital Rings — Left Cluster (Core App @ 224,172) -->
+          <circle cx="224" cy="172" r="76" stroke="rgba(255,255,255,0.065)" stroke-width="1"/>
+          <circle cx="224" cy="172" r="118" stroke="rgba(255,255,255,0.055)" stroke-width="1"/>
+          <circle cx="224" cy="172" r="158" stroke="rgba(255,255,255,0.045)" stroke-width="1"/>
 
-          <!-- Inner orbit: Main Modules -->
-          <div class="rotor rotor-1">
-            <div class="orb-node active-node" style="left:78px; top:0px;">
-              <span class="node-dot" style="background:var(--indigo)"></span>Core App
-            </div>
-            <div class="orb-node" style="left:-78px; top:0px;">
-              <span class="node-dot" style="background:var(--cyan)"></span>Automação IA
-            </div>
-          </div>
+          <!-- Concentric Orbital Rings — Right Cluster (AI Agents @ 672,172) -->
+          <circle cx="672" cy="172" r="76" stroke="rgba(255,255,255,0.065)" stroke-width="1"/>
+          <circle cx="672" cy="172" r="118" stroke="rgba(255,255,255,0.055)" stroke-width="1"/>
+          <circle cx="672" cy="172" r="158" stroke="rgba(255,255,255,0.045)" stroke-width="1"/>
 
-          <!-- Outer orbit: Submodules & Live Nodes -->
-          <div class="rotor rotor-2">
-            <div class="orb-node" style="left:0px; top:-128px;">
-              <span class="node-dot" style="background:var(--emerald)"></span>Segurança · 100%
-            </div>
-            <div class="orb-node" style="left:118px; top:48px;">
-              <span class="node-dot" style="background:var(--amber)"></span>Pipelines · Doing
-            </div>
-            <div class="orb-node" style="left:-112px; top:60px;">
-              <span class="node-dot" style="background:var(--red)"></span>Webhooks · Blocked
-            </div>
-            <div class="orb-node" style="left:82px; top:-96px;">
-              <span class="node-dot" style="background:var(--purple)"></span>API · Review
-            </div>
-          </div>
+          <!-- Main Horizontal Spine Connections (Core <-> Center <-> AI Agents) -->
+          <line x1="264" y1="172" x2="386" y2="172" stroke="rgba(99,102,241,0.45)" stroke-width="1.4"/>
+          <line x1="264" y1="172" x2="386" y2="172" stroke="#818cf8" stroke-width="1.4" class="signal-line"/>
+          <line x1="510" y1="172" x2="632" y2="172" stroke="rgba(6,182,212,0.45)" stroke-width="1.4"/>
+          <line x1="510" y1="172" x2="632" y2="172" stroke="#22d3ee" stroke-width="1.4" class="signal-line"/>
 
-          <div class="orbit-legend mono">
-            <span><span class="dot" style="background:var(--emerald)"></span>Concluído</span>
-            <span><span class="dot" style="background:var(--amber)"></span>Andamento</span>
-            <span><span class="dot" style="background:var(--red)"></span>Bloqueado</span>
-            <span>Duplo clique → Kanban</span>
-          </div>
-        </div>
+          <!-- Spokes — Left Submodules -->
+          <g stroke="rgba(99,102,241,0.28)" stroke-width="1">
+            <line x1="224" y1="172" x2="108" y2="78"/>
+            <line x1="224" y1="172" x2="256" y2="70"/>
+            <line x1="224" y1="172" x2="318" y2="62"/>
+            <line x1="224" y1="172" x2="146" y2="172"/>
+            <line x1="224" y1="172" x2="174" y2="232"/>
+            <line x1="224" y1="172" x2="224" y2="246"/>
+            <line x1="224" y1="172" x2="102" y2="262"/>
+            <line x1="224" y1="172" x2="264" y2="278"/>
+            <line x1="224" y1="172" x2="318" y2="296"/>
+          </g>
 
-        <div class="orbit-inspector">
-          <div class="insp-card">
-            <div class="insp-kicker mono">Nó Selecionado · Core App</div>
-            <div class="insp-title">Módulos & Submódulos ao Vivo</div>
-            <div class="insp-list">
-              <div class="insp-row"><span>Segurança (RBAC)</span><span class="mono" style="color:var(--emerald)">3/3 · 100%</span></div>
-              <div class="insp-row"><span>Pipelines & Funis</span><span class="mono" style="color:var(--amber)">2/3 · Doing</span></div>
-              <div class="insp-row"><span>Webhooks Externos</span><span class="mono" style="color:#f87171">Bloqueado</span></div>
-            </div>
-          </div>
-          <div class="feat-bullets">
-            <div class="feat-chip"><strong>Física & Zoom</strong>Clique em qualquer órbita para inspecionar</div>
-            <div class="feat-chip"><strong>Drill-down 1 Clique</strong>Duplo clique filtra direto no Kanban</div>
-          </div>
+          <!-- Spokes — Right Submodules -->
+          <g stroke="rgba(6,182,212,0.28)" stroke-width="1">
+            <line x1="672" y1="172" x2="584" y2="76"/>
+            <line x1="672" y1="172" x2="718" y2="54"/>
+            <line x1="672" y1="172" x2="816" y2="122"/>
+            <line x1="672" y1="172" x2="814" y2="226"/>
+            <line x1="672" y1="172" x2="718" y2="294"/>
+            <line x1="672" y1="172" x2="646" y2="266"/>
+            <line x1="672" y1="172" x2="582" y2="282"/>
+          </g>
+
+          <!-- CENTER DONUT RING (32% CONCLUÍDO · 12/37 — segmented like real app) -->
+          <g transform="translate(448, 172)">
+            <circle r="58" fill="#111114"/>
+            <!-- Background track -->
+            <circle r="53" fill="none" stroke="#3f3f46" stroke-width="10"/>
+            <!-- Emerald done arc (~33%) -->
+            <circle r="53" fill="none" stroke="#10b981" stroke-width="10" stroke-dasharray="110 223" stroke-dashoffset="0" transform="rotate(-90)"/>
+            <!-- Amber doing arc (~6%) -->
+            <circle r="53" fill="none" stroke="#f59e0b" stroke-width="10" stroke-dasharray="19 314" stroke-dashoffset="-112" transform="rotate(-90)"/>
+            <!-- Blue todo arc (~22%) -->
+            <circle r="53" fill="none" stroke="#3b82f6" stroke-width="10" stroke-dasharray="73 260" stroke-dashoffset="-133" transform="rotate(-90)"/>
+            <!-- Gray backlog arc (~37%) -->
+            <circle r="53" fill="none" stroke="#64748b" stroke-width="10" stroke-dasharray="124 209" stroke-dashoffset="-208" transform="rotate(-90)"/>
+            <!-- Inner core disc -->
+            <circle r="46" fill="#0d0d11" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <text y="-2" text-anchor="middle" fill="#fafafa" font-size="25" font-weight="800" font-family="'Plus Jakarta Sans', sans-serif">32%</text>
+            <text y="14" text-anchor="middle" fill="#10b981" font-size="8.5" font-weight="700" letter-spacing="1.2" font-family="'Plus Jakarta Sans', sans-serif">CONCLUÍDO</text>
+            <text y="28" text-anchor="middle" fill="#71717a" font-size="9.5" font-family="'JetBrains Mono', monospace">12/37</text>
+          </g>
+
+          <!-- LEFT MODULE PLANET: Core App -->
+          <g transform="translate(224, 172)">
+            <circle r="40" fill="#13131b" stroke="rgba(99,102,241,0.35)" stroke-width="2" filter="url(#glowIndigo)"/>
+            <circle r="38" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="4"/>
+            <circle r="38" fill="none" stroke="#6366f1" stroke-width="4" stroke-dasharray="119 120" transform="rotate(-90)"/>
+            <text y="-2" text-anchor="middle" fill="#fafafa" font-size="11.5" font-weight="700">Core App</text>
+            <text y="12" text-anchor="middle" fill="#a1a1aa" font-size="9" font-family="'JetBrains Mono', monospace">50% · 10/20</text>
+          </g>
+
+          <!-- RIGHT MODULE PLANET: AI Agents -->
+          <g transform="translate(672, 172)">
+            <circle r="40" fill="#10171b" stroke="rgba(6,182,212,0.35)" stroke-width="2" filter="url(#glowCyan)"/>
+            <circle r="38" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="4"/>
+            <circle r="38" fill="none" stroke="#06b6d4" stroke-width="4" stroke-dasharray="32 207" transform="rotate(-90)"/>
+            <text y="-2" text-anchor="middle" fill="#fafafa" font-size="11.5" font-weight="700">AI Agents</text>
+            <text y="12" text-anchor="middle" fill="#a1a1aa" font-size="9" font-family="'JetBrains Mono', monospace">12% · 2/17</text>
+          </g>
+
+          <!-- LEFT SUBMODULES (mini segmented donuts + crisp horizontal labels) -->
+          <!-- Orçamentos (100% Emerald Glow) -->
+          <g class="orb-float-1" transform="translate(146, 172)">
+            <circle r="13" fill="#0d1714" stroke="#10b981" stroke-width="3.5" filter="url(#glowEmerald)"/>
+            <text y="25" text-anchor="middle" fill="#f4f4f5" font-size="10" font-weight="600">Orçamentos</text>
+            <text y="36" text-anchor="middle" fill="#71717a" font-size="8.5" font-family="'JetBrains Mono', monospace">1/1</text>
+          </g>
+          <!-- Infra & Core (100% Emerald) -->
+          <g class="orb-float-2" transform="translate(174, 232)">
+            <circle r="15" fill="#0d1714" stroke="#10b981" stroke-width="3.5" filter="url(#glowEmerald)"/>
+            <text y="27" text-anchor="middle" fill="#f4f4f5" font-size="10" font-weight="600">Infra &amp; Core</text>
+            <text y="38" text-anchor="middle" fill="#71717a" font-size="8.5" font-family="'JetBrains Mono', monospace">5/5</text>
+          </g>
+          <!-- Fiscal (100% Emerald) -->
+          <g class="orb-float-3" transform="translate(224, 246)">
+            <circle r="13" fill="#0d1714" stroke="#10b981" stroke-width="3.5" filter="url(#glowEmerald)"/>
+            <text y="25" text-anchor="middle" fill="#f4f4f5" font-size="10" font-weight="600">Fiscal</text>
+            <text y="36" text-anchor="middle" fill="#71717a" font-size="8.5" font-family="'JetBrains Mono', monospace">1/1</text>
+          </g>
+          <!-- Pipelines (2/3 Emerald + Gray) -->
+          <g class="orb-float-1" transform="translate(256, 70)">
+            <circle r="14" fill="#111114" stroke="#52525b" stroke-width="3.5"/>
+            <circle r="14" fill="none" stroke="#10b981" stroke-width="3.5" stroke-dasharray="58 30" transform="rotate(-90)"/>
+            <text y="26" text-anchor="middle" fill="#f4f4f5" font-size="10" font-weight="600">Pipelines</text>
+            <text y="37" text-anchor="middle" fill="#71717a" font-size="8.5" font-family="'JetBrains Mono', monospace">2/3</text>
+          </g>
+          <!-- Segurança (1/3 Emerald + Blue) -->
+          <g class="orb-float-2" transform="translate(264, 278)">
+            <circle r="14" fill="#111114" stroke="#3b82f6" stroke-width="3.5"/>
+            <circle r="14" fill="none" stroke="#10b981" stroke-width="3.5" stroke-dasharray="29 59" transform="rotate(-90)"/>
+            <text y="26" text-anchor="middle" fill="#f4f4f5" font-size="10" font-weight="600">Segurança</text>
+            <text y="37" text-anchor="middle" fill="#71717a" font-size="8.5" font-family="'JetBrains Mono', monospace">1/3</text>
+          </g>
+          <!-- Campanhas (Doing — Warm Amber Glow!) -->
+          <g class="orb-float-3" transform="translate(318, 296)">
+            <circle r="14" fill="#1a140b" stroke="#f59e0b" stroke-width="3.5" filter="url(#glowAmber)" class="pulse-ring"/>
+            <circle r="14" fill="none" stroke="#52525b" stroke-width="3.5" stroke-dasharray="40 48" transform="rotate(90)"/>
+            <text y="26" text-anchor="middle" fill="#fafafa" font-size="10" font-weight="700">Campanhas</text>
+            <text y="37" text-anchor="middle" fill="#fbbf24" font-size="8.5" font-family="'JetBrains Mono', monospace">0/2 · doing</text>
+          </g>
+          <!-- Suporte Proativo (Blue/Gray) -->
+          <g class="orb-float-2" transform="translate(108, 78)">
+            <circle r="12" fill="#111114" stroke="#52525b" stroke-width="3"/>
+            <circle r="12" fill="none" stroke="#3b82f6" stroke-width="3" stroke-dasharray="36 40" transform="rotate(-90)"/>
+            <text y="24" text-anchor="middle" fill="#d4d4d8" font-size="9.5" font-weight="600">Suporte Proativo</text>
+            <text y="35" text-anchor="middle" fill="#71717a" font-size="8.5" font-family="'JetBrains Mono', monospace">0/2</text>
+          </g>
+          <!-- Enriquecimento (Backlog Gray) -->
+          <g class="orb-float-1" transform="translate(318, 62)">
+            <circle r="11" fill="#111114" stroke="#64748b" stroke-width="3"/>
+            <text y="23" text-anchor="middle" fill="#d4d4d8" font-size="9.5" font-weight="600">Enriquecimento</text>
+            <text y="34" text-anchor="middle" fill="#71717a" font-size="8.5" font-family="'JetBrains Mono', monospace">0/1</text>
+          </g>
+          <!-- Copiloto IA (Blue/Gray) -->
+          <g class="orb-float-3" transform="translate(102, 262)">
+            <circle r="12" fill="#111114" stroke="#52525b" stroke-width="3"/>
+            <circle r="12" fill="none" stroke="#3b82f6" stroke-width="3" stroke-dasharray="36 40" transform="rotate(-90)"/>
+            <text y="24" text-anchor="middle" fill="#d4d4d8" font-size="9.5" font-weight="600">Copiloto IA</text>
+            <text y="35" text-anchor="middle" fill="#71717a" font-size="8.5" font-family="'JetBrains Mono', monospace">0/2</text>
+          </g>
+
+          <!-- RIGHT SUBMODULES (AI Agents) -->
+          <!-- Integração API (Doing Amber + Emerald + Blue Glow!) -->
+          <g class="orb-float-1" transform="translate(646, 266)">
+            <circle r="14" fill="#17140d" stroke="#3b82f6" stroke-width="3.5" filter="url(#glowAmber)" class="pulse-ring"/>
+            <circle r="14" fill="none" stroke="#10b981" stroke-width="3.5" stroke-dasharray="34 54" transform="rotate(-90)"/>
+            <circle r="14" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-dasharray="18 70" stroke-dashoffset="-35" transform="rotate(-90)"/>
+            <text y="26" text-anchor="middle" fill="#fafafa" font-size="10" font-weight="700">Integração API</text>
+            <text y="37" text-anchor="middle" fill="#fbbf24" font-size="8.5" font-family="'JetBrains Mono', monospace">2/5 · doing</text>
+          </g>
+          <!-- Orquestrador (Blue) -->
+          <g class="orb-float-2" transform="translate(584, 76)">
+            <circle r="12" fill="#111114" stroke="#3b82f6" stroke-width="3"/>
+            <text y="24" text-anchor="middle" fill="#d4d4d8" font-size="9.5" font-weight="600">Orquestrador</text>
+            <text y="35" text-anchor="middle" fill="#71717a" font-size="8.5" font-family="'JetBrains Mono', monospace">0/1</text>
+          </g>
+          <!-- Agente Financeiro (Blue) -->
+          <g class="orb-float-3" transform="translate(718, 54)">
+            <circle r="12" fill="#111114" stroke="#3b82f6" stroke-width="3"/>
+            <text y="24" text-anchor="middle" fill="#d4d4d8" font-size="9.5" font-weight="600">Agente Financeiro</text>
+            <text y="35" text-anchor="middle" fill="#71717a" font-size="8.5" font-family="'JetBrains Mono', monospace">0/2</text>
+          </g>
+          <!-- Agente Suporte N1 (Gray) -->
+          <g class="orb-float-1" transform="translate(816, 122)">
+            <circle r="12" fill="#111114" stroke="#64748b" stroke-width="3"/>
+            <text y="24" text-anchor="middle" fill="#d4d4d8" font-size="9.5" font-weight="600">Suporte N1</text>
+            <text y="35" text-anchor="middle" fill="#71717a" font-size="8.5" font-family="'JetBrains Mono', monospace">0/2</text>
+          </g>
+          <!-- Agente Cobrança (Gray) -->
+          <g class="orb-float-2" transform="translate(814, 226)">
+            <circle r="12" fill="#111114" stroke="#64748b" stroke-width="3"/>
+            <text y="24" text-anchor="middle" fill="#d4d4d8" font-size="9.5" font-weight="600">Cobrança</text>
+            <text y="35" text-anchor="middle" fill="#71717a" font-size="8.5" font-family="'JetBrains Mono', monospace">0/2</text>
+          </g>
+          <!-- Agente Vendas (Gray) -->
+          <g class="orb-float-3" transform="translate(718, 294)">
+            <circle r="12" fill="#111114" stroke="#64748b" stroke-width="3"/>
+            <text y="24" text-anchor="middle" fill="#d4d4d8" font-size="9.5" font-weight="600">Agente Vendas</text>
+            <text y="35" text-anchor="middle" fill="#71717a" font-size="8.5" font-family="'JetBrains Mono', monospace">0/3</text>
+          </g>
+          <!-- Camada Visual (Gray) -->
+          <g class="orb-float-2" transform="translate(582, 282)">
+            <circle r="12" fill="#111114" stroke="#64748b" stroke-width="3"/>
+            <text y="24" text-anchor="middle" fill="#d4d4d8" font-size="9.5" font-weight="600">Camada Visual</text>
+            <text y="35" text-anchor="middle" fill="#71717a" font-size="8.5" font-family="'JetBrains Mono', monospace">0/2</text>
+          </g>
+        </svg>
+
+        <div class="orbit-legend mono">
+          <span><span class="dot" style="background:var(--emerald)"></span>Concluído</span>
+          <span><span class="dot" style="background:var(--amber)"></span>Em Andamento</span>
+          <span><span class="dot" style="background:#3b82f6"></span>A Fazer</span>
+          <span><span class="dot" style="background:#64748b"></span>Backlog</span>
+          <span style="color:var(--text)">· Duplo clique no nó → Filtra no Kanban</span>
         </div>
       </div>
     </section>
