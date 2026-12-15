@@ -1,6 +1,6 @@
-# Especificação do Padrão `RoadmapDB` (`ROADMAP_SPEC.md`)
+# Especificação do Padrão RepoLens (`ROADMAP_SPEC.md`)
 
-O **Roadmap Visual** trata arquivos Markdown (`ROADMAP*.md`) como um banco de dados estruturado, legível por humanos, versionável no Git e facilmente editável por agentes de IA.
+O **RepoLens** trata arquivos Markdown (`ROADMAP*.md`) como um banco de dados estruturado (*Docs-as-a-Database*), legível por humanos, versionável no Git e facilmente editável por agentes de IA.
 
 ---
 
