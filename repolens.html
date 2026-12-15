@@ -1754,10 +1754,23 @@
       const h = heading.toLowerCase();
       if (/conclu[ií]d|entregue|finalizad|done/.test(h)) return 'done';
       if (/bloquead|impedid|blocked/.test(h)) return 'blocked';
-      if (/revis[aã]o|review|homolog/.test(h)) return 'review';
+      if (/revis[aã]o|review|homolog|valida[cç]/.test(h)) return 'review';
       if (/andamento|em progresso|doing|prioridade atual|fase atual/.test(h)) return 'doing';
-      if (/backlog|inbox|futur|ideia|conceito/.test(h)) return 'backlog';
+      if (/backlog|inbox|futur|ideia|conceito|retirad|adiad/.test(h)) return 'backlog';
       return 'todo';
+    }
+
+    function isStructuralSubheading(heading) {
+      const clean = stripEmojis(heading).toLowerCase().trim();
+      return /^(entregas|objetivo|crit[eé]rios?\s+de\s+(pronto|conclus[aã]o|aceite)|tasks?|tarefas|sub-?tasks?|notas?|observa[cç][oõ]es|pr[eé]-?requisitos)$/.test(clean);
+    }
+
+    function extractHashtags(line) {
+      const tags = [];
+      const re = /(?:^|\s)#([a-zA-Z0-9À-ÿ_-]{2,})/g;
+      let m;
+      while ((m = re.exec(line)) !== null) tags.push(m[1].toLowerCase());
+      return tags;
     }
 
     function stripEmojis(str) {
@@ -1769,6 +1782,8 @@
         raw
           .replace(/`@[a-z]+:[^`]+`/gi, '')
           .replace(/@[a-z]+:(?:"[^"]+"|\S+)/gi, '')
+          .replace(/(?:^|\s)#[a-zA-Z0-9À-ÿ_-]{2,}/g, '')
+          .replace(/\s*·\s*\[Roadmap\]\([^)]+\)/gi, '')
           .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1')
           .replace(/\*\*(.*?)\*\*/g, '$1')
           .replace(/\*(.*?)\*/g, '$1')
@@ -1848,8 +1863,13 @@
 
         const headingMatch = line.match(/^(#{2,3})\s+(.+)$/);
         if (headingMatch) {
-          currentTask = null;
+          const level = headingMatch[1].length;
           const rawHeading = headingMatch[2].trim();
+          if (level === 3 && currentPhase && isStructuralSubheading(rawHeading)) {
+            currentTask = null;
+            return;
+          }
+          currentTask = null;
           const idMatch = rawHeading.match(/\[id:([^\]]+)\]/i);
           const cleanHeading = rawHeading.replace(/\[id:[^\]]+\]/i, '').replace(/\*+\(.*?\)\*+/g, '').trim();
           currentPhase = {
@@ -1898,7 +1918,10 @@
           const checked = rootTaskMatch[1].toLowerCase() === 'x';
           const content = rootTaskMatch[2];
           const tags = extractTags(content);
+          const hashtags = extractHashtags(content);
           const status = checked ? 'done' : (normalizeStatus(tags.status) || currentPhase.inferredStatus || 'todo');
+          const taskModule = tags.mod || tags.module || moduleName;
+          const taskSubmodule = tags.sub || tags.submodule || meta.submodule || (hashtags[0] ? capitalize(hashtags[0]) : 'Sem submódulo');
 
           let cleaned = cleanTitle(content);
           let title = cleaned;
@@ -1914,8 +1937,8 @@
             fileName,
             lineNumber,
             project: projectName,
-            module: moduleName,
-            submodule: tags.sub || tags.submodule || meta.submodule || 'Sem submódulo',
+            module: taskModule,
+            submodule: taskSubmodule,
             moduleColor,
             phaseId: currentPhase.id,
             phaseName: currentPhase.name,
@@ -1924,7 +1947,7 @@
             checked,
             status,
             prio: normalizePrio(tags.prio || tags.priority),
-            area: (tags.area || meta.default_area || 'geral').toLowerCase(),
+            area: (tags.area || hashtags[1] || hashtags[0] || meta.default_area || 'geral').toLowerCase(),
             owner: tags.agent || tags.owner || meta.agent || meta.owner || '',
             due: tags.due || '',
             est: tags.est || '',
@@ -2004,9 +2027,27 @@
 
     }
 
+    function getLogicalModules() {
+      const modMap = new Map();
+      const docColors = new Map(state.docs.map(d => [d.meta.module, d.meta.color]));
+      let colorCursor = state.docs.length;
+      state.tasks.forEach(t => {
+        if (!modMap.has(t.module)) {
+          const color = docColors.get(t.module) || MODULE_PALETTE[colorCursor++ % MODULE_PALETTE.length];
+          modMap.set(t.module, { name: t.module, color, files: new Set(), tasks: [] });
+        }
+        const entry = modMap.get(t.module);
+        entry.files.add(t.fileName);
+        entry.tasks.push(t);
+        t.moduleColor = entry.color;
+      });
+      return [...modMap.values()];
+    }
+
     /* ---------------- SIDEBAR & FILTERS ---------------- */
     function renderSidebarModules() {
-      document.getElementById('modCountLabel').textContent = state.docs.length;
+      const logicalMods = getLogicalModules();
+      document.getElementById('modCountLabel').textContent = logicalMods.length;
       document.getElementById('navCountDoing').textContent = state.tasks.filter(t => t.status === 'doing').length;
       document.getElementById('navCountPending').textContent = state.tasks.filter(t => t.status !== 'done').length;
       document.getElementById('navCountPhases').textContent = state.phases.length;
@@ -2023,13 +2064,13 @@
           </div>
           <div class="mini-bar"><div class="mini-bar-fill" style="width:${totalPct}%; background:var(--text-secondary);"></div></div>
         </button>
-        ${state.docs.map(d => {
-          const done = d.tasks.filter(t => t.status === 'done').length;
-          const pct = d.tasks.length ? Math.round((done / d.tasks.length) * 100) : 0;
-          const isModActive = state.filters.module === d.meta.module && state.filters.submodule === '';
+        ${logicalMods.map(m => {
+          const done = m.tasks.filter(t => t.status === 'done').length;
+          const pct = m.tasks.length ? Math.round((done / m.tasks.length) * 100) : 0;
+          const isModActive = state.filters.module === m.name && state.filters.submodule === '';
 
           const subMap = new Map();
-          d.tasks.forEach(t => {
+          m.tasks.forEach(t => {
             if (!subMap.has(t.submodule)) subMap.set(t.submodule, { done: 0, total: 0 });
             const entry = subMap.get(t.submodule);
             entry.total++;
@@ -2037,32 +2078,32 @@
           });
           const subEntries = [...subMap.entries()].sort((a, b) => a[0].localeCompare(b[0]));
 
-          const isCollapsed = state.collapsedModules.has(d.meta.module);
+          const isCollapsed = state.collapsedModules.has(m.name);
 
           return `
             <div class="mod-nav-row">
               ${subEntries.length > 0 ? `
-                <button class="mod-collapse-btn ${isCollapsed ? 'collapsed' : ''}" data-toggle-mod="${escapeAttr(d.meta.module)}" title="${isCollapsed ? 'Expandir submódulos' : 'Colapsar submódulos'}" aria-label="${isCollapsed ? 'Expandir submódulos' : 'Colapsar submódulos'}">
+                <button class="mod-collapse-btn ${isCollapsed ? 'collapsed' : ''}" data-toggle-mod="${escapeAttr(m.name)}" title="${isCollapsed ? 'Expandir submódulos' : 'Colapsar submódulos'}" aria-label="${isCollapsed ? 'Expandir submódulos' : 'Colapsar submódulos'}">
                   ${ICONS.chevronDown}
                 </button>
               ` : ''}
-              <button class="mod-nav-item ${isModActive ? 'active' : ''}" data-mod="${escapeAttr(d.meta.module)}" data-sub="">
+              <button class="mod-nav-item ${isModActive ? 'active' : ''}" data-mod="${escapeAttr(m.name)}" data-sub="">
                 <div class="mod-nav-top">
                   <span style="display:flex; align-items:center; gap:7px; min-width:0;">
-                    <span class="mod-dot" style="background:${d.meta.color}"></span>
-                    <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(d.meta.module)}</span>
+                    <span class="mod-dot" style="background:${m.color}"></span>
+                    <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(m.name)}</span>
                   </span>
-                  <span class="mono" style="font-size:11px; color:var(--text-muted);">${done}/${d.tasks.length}</span>
+                  <span class="mono" style="font-size:11px; color:var(--text-muted);">${done}/${m.tasks.length}</span>
                 </div>
-                <div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%; background:${d.meta.color};"></div></div>
+                <div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%; background:${m.color};"></div></div>
               </button>
             </div>
             ${subEntries.length > 0 ? `
               <div class="sub-tree ${isCollapsed ? 'collapsed' : ''}">
                 ${subEntries.map(([subName, counts]) => {
-                  const isSubActive = state.filters.module === d.meta.module && state.filters.submodule === subName;
+                  const isSubActive = state.filters.module === m.name && state.filters.submodule === subName;
                   return `
-                    <button class="sub-nav-item ${isSubActive ? 'active' : ''}" data-mod="${escapeAttr(d.meta.module)}" data-sub="${escapeAttr(subName)}">
+                    <button class="sub-nav-item ${isSubActive ? 'active' : ''}" data-mod="${escapeAttr(m.name)}" data-sub="${escapeAttr(subName)}">
                       <span class="sub-nav-label">${escapeHtml(subName)}</span>
                       <span class="mono" style="font-size:10.5px; opacity:0.8;">${counts.done}/${counts.total}</span>
                     </button>
@@ -2501,9 +2542,9 @@
         `).join('')
         : '<div style="padding:18px 0; color:var(--text-muted); font-size:12.5px;">Nenhuma task bloqueada ou crítica em aberto neste filtro.</div>';
 
-      // Module Breakdown with Submodule Pills
-      document.getElementById('moduleBreakdown').innerHTML = state.docs.map(doc => {
-        const modTasks = tasks.filter(t => t.module === doc.meta.module);
+      // Module Breakdown with Submodule Pills (supports both multi-file and inline @mod: modules)
+      document.getElementById('moduleBreakdown').innerHTML = getLogicalModules().map(mod => {
+        const modTasks = tasks.filter(t => t.module === mod.name);
         const total = modTasks.length;
         const done = modTasks.filter(t => t.status === 'done').length;
         const doing = modTasks.filter(t => t.status === 'doing').length;
@@ -2520,22 +2561,22 @@
           <div class="module-card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
               <span style="display:flex; align-items:center; gap:7px; font-weight:600; font-size:13px;">
-                <span class="mod-dot" style="background:${doc.meta.color}"></span>
-                ${escapeHtml(doc.meta.module)}
+                <span class="mod-dot" style="background:${mod.color}"></span>
+                ${escapeHtml(mod.name)}
               </span>
               <span class="mono" style="font-size:12px; font-weight:600;">${pct}% <span style="color:var(--text-muted); font-weight:400;">(${done}/${total})</span></span>
             </div>
             <div class="mini-bar" style="height:4px; margin-bottom:8px;">
-              <div class="mini-bar-fill" style="width:${pct}%; background:${doc.meta.color};"></div>
+              <div class="mini-bar-fill" style="width:${pct}%; background:${mod.color};"></div>
             </div>
             <div style="display:flex; gap:12px; font-size:11.5px; color:var(--text-muted); flex-wrap:wrap;">
-              <span class="mono">${escapeHtml(doc.fileName)}</span>
+              <span class="mono">${escapeHtml([...mod.files].join(', '))}</span>
               <span>${doing} em andamento</span>
               <span>${total - done} pendentes</span>
             </div>
             <div class="sub-pills-wrap">
               ${[...subMap.entries()].sort((a,b) => a[0].localeCompare(b[0])).map(([sub, c]) => `
-                <button class="sub-pill" data-module="${escapeAttr(doc.meta.module)}" data-name="${escapeAttr(sub)}" onclick="selectSubmoduleFilter(this.dataset.module, this.dataset.name)">
+                <button class="sub-pill" data-module="${escapeAttr(mod.name)}" data-name="${escapeAttr(sub)}" onclick="selectSubmoduleFilter(this.dataset.module, this.dataset.name)">
                   <span>${escapeHtml(sub)}</span>
                   <span class="mono" style="color:${c.done === c.total ? 'var(--st-done)' : 'var(--text-muted)'}">${c.done}/${c.total}</span>
                 </button>

@@ -1,67 +1,215 @@
+<div align="center">
+
 # RepoLens
 
-Organize os roadmaps de vários repositórios em um painel local. A Visão Orbital mostra o progresso de cada módulo. O Kanban grava as mudanças nos arquivos Markdown quando você conecta uma pasta com permissão de escrita.
+### A lente visual sobre qualquer repositório Git — Roadmap, Kanban e Analytics *Docs-as-a-Database* em 1 arquivo HTML.
 
-## Instalação
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-6366f1?style=for-the-badge)](https://matheus-boone.github.io/repolens/)
+[![Single HTML File](https://img.shields.io/badge/Stack-1%20Arquivo%20HTML-10b981?style=for-the-badge)](#início-rápido-em-3-passos)
+[![AI & Language Agnostic](https://img.shields.io/badge/Agnóstico-IA%20%26%20Linguagem-f59e0b?style=for-the-badge)](#100-agnóstico-de-ia-e-de-linguagem)
+[![License: MIT](https://img.shields.io/badge/License-MIT-71717a?style=for-the-badge)](LICENSE)
 
-1. Baixe o [ZIP da versão mais recente](https://github.com/Matheus-Boone/repolens/releases/latest) e extraia a pasta inteira. Também é possível clonar o repositório com `git clone https://github.com/Matheus-Boone/repolens.git`.
-2. Para usar diretamente, abra `repolens.html` no Chrome ou Edge. Para instalar como aplicativo, siga a seção abaixo.
-3. Abra **Projetos → Adicionar pasta**. Selecione a raiz de um repositório com `docs/ROADMAP*.md` ou a própria pasta que contém os roadmaps. Autorize leitura e escrita para editar pelo painel.
-4. Repita para os outros projetos. O botão **↗** abre outra guia. O lápis renomeia o cadastro e **×** remove a entrada e sua cópia local do navegador, preservando os arquivos de origem.
+<br />
 
-O aplicativo pode ficar em uma única pasta no computador e atender projetos de qualquer linguagem. Para mantê-lo dentro de um repositório, extraia o pacote em `tools/repolens/`. Mantenha `vendor/` e os arquivos do PWA ao lado do HTML.
+![RepoLens — Visão Orbital](assets/screenshots/01-orbital.png)
 
-## Instalar como PWA
+</div>
 
-Use Python 3.9 ou mais recente. No Windows, dê dois cliques em `RepoLens.pyw` para iniciar em segundo plano e abrir o navegador padrão. Se a extensão não estiver associada ao Python, execute `pythonw RepoLens.pyw` na pasta extraída. A cada abertura, o inicializador verifica se o servidor do RepoLens já está ativo e reutiliza a instância.
+---
 
-Para executar pelo terminal em qualquer sistema, use `python serve.py` e abra o endereço exibido. Ctrl+C encerra o servidor iniciado no terminal. A versão em segundo plano encerra ao sair da sessão do Windows.
+## Por que o RepoLens existe?
 
-No Chrome ou Edge, abra **Projetos → Instalar RepoLens** quando disponível ou use a opção de instalação do navegador. Na janela instalada, clique com o botão direito no ícone da barra de tarefas do Windows e escolha **Fixar na barra de tarefas**. Após reiniciar o computador, abra `RepoLens.pyw` para iniciar o servidor novamente.
+Na era do desenvolvimento assistido por **Agentes de IA**, o maior gargalo deixou de ser escrever código — passou a ser **manter visibilidade real do que está pronto, do que está travado e de qual agente está atuando em quê**.
 
-### Como a porta é escolhida
+Ferramentas externas (Jira, Trello, Asana, Notion) criam um **segundo banco de dados desconectado do Git**: o agente altera o código no repositório, mas o board fica desatualizado.
 
-- Na primeira execução o servidor tenta `127.0.0.1:8765`. Se outro aplicativo estiver usando a porta, o sistema escolhe uma livre. A escolha fica salva em `%LOCALAPPDATA%\RepoLens\port.txt` no Windows e em `~/.config/RepoLens/port.txt` nos demais sistemas.
-- Se a porta salva estiver ocupada por outro programa, o RepoLens avisa e preserva o endereço. Libere essa porta e abra novamente para manter o acesso à biblioteca e ao PWA instalados.
-- Para escolher outra porta, execute por exemplo `python serve.py --port 8877`. A porta fica salva após uma abertura bem-sucedida. O navegador mantém os projetos e a instalação do PWA separados por endereço e porta. Retorne à porta anterior pelo mesmo comando para recuperar o acesso à biblioteca original.
+O **RepoLens** inverte essa lógica com a arquitetura **Docs-as-a-Database**:
 
-O servidor escuta em 127.0.0.1 e expõe apenas o aplicativo e os exemplos incluídos. Após o primeiro carregamento, o service worker guarda a interface e os gráficos para uso offline. Os exemplos HTTP precisam do servidor. Para atualizar, substitua os arquivos, inicie o servidor no mesmo endereço e feche todas as janelas do app após carregar a atualização. Também é possível hospedar a pasta em HTTPS.
+- **Fonte única da verdade no Git:** seus arquivos `ROADMAP*.md` continuam versionados ao lado do código.
+- **Zero backend, zero build, zero `node_modules`:** toda a aplicação vive em **um único arquivo (`repolens.html`)**.
+- **Leitura e escrita bidirecional no disco:** no Chrome/Edge (via *File System Access API*), basta conectar a pasta `docs/` — arrastar cards no Kanban ou criar novas tarefas (`C`) grava direto no arquivo `.md`, com auto-sync a cada 3 segundos.
 
-## Projetos e armazenamento
+---
 
-- **Pasta conectada** usa a API de arquivos do navegador. O painel procura primeiro em `docs/` e depois na raiz selecionada. A cada três segundos verifica os roadmaps. Ao mover um cartão ou criar uma tarefa, o app grava no Markdown. Se outra guia mudou o arquivo, atualize antes de tentar a edição novamente.
-- **Importar .md** aceita vários arquivos de um projeto de uma só vez, inclusive por arraste. O navegador guarda a cópia importada. Alterações nesse modo ficam na sessão. Para salvar novas tarefas, use o download oferecido ou conecte a pasta.
-- O IndexedDB guarda referências às pastas e cópias dos roadmaps no perfil do navegador. Ao recarregar, cada guia restaura seu projeto. Ao iniciar sem um projeto indicado, o app tenta abrir o último selecionado. Se a permissão expirar, use **Reconectar**. Se a pasta mudou de lugar, adicione a nova pasta.
-- Use o mesmo perfil e endereço. A abertura por arquivo, por localhost e por HTTPS usa armazenamentos distintos. Limpar os dados do site remove os cadastros. O endereço da guia contém um identificador local e só funciona com a mesma biblioteca.
-- **HTTP** lê `roadmap.manifest.json`. O servidor incluído serve os exemplos. Para servir o próprio manifesto, use um servidor estático com os arquivos acessíveis e abra `repolens.html?manifest=../../docs/roadmap.manifest.json`, ajustando o caminho. O formato é `{"files":["./ROADMAP.md","./ROADMAP_API.md"]}`.
+## 100% Agnóstico de IA e de Linguagem
 
-## Preparar a documentação
+O RepoLens não depende de nenhuma stack, framework ou provedor de IA específico:
 
-Um arquivo `docs/ROADMAP.md` mínimo pode ter este conteúdo.
+- **Funciona com qualquer linguagem ou arquitetura:** Rust (workspaces/crates), Ruby on Rails, Python, Node.js, TypeScript, Go, PHP, Java, C#, monorepos ou microserviços.
+- **Funciona com qualquer agente de IA:** Antigravity (Gemini), Claude Code (Opus/Sonnet), OpenAI Codex / GPT, Cursor, Windsurf, GitHub Copilot — qualquer agente capaz de ler e editar Markdown já opera nativamente com o RepoLens.
+- **Compatível com Obsidian Kanban:** reconhece automaticamente checkboxes `- [ ]` / `- [x]`, colunas (`Inbox`, `Backlog`, `Em Andamento`, `Homologação`, `Concluído`) e `#hashtags` existentes sem quebrar o plugin do Obsidian.
 
+---
+
+## Arquitetura & Estrutura de Dados (*Docs-as-a-Database*)
+
+O diagrama abaixo mostra como o RepoLens conecta seu repositório Git, seus agentes de IA e as 5 visualizações sem precisar de banco de dados externo:
+
+```mermaid
+flowchart LR
+  subgraph GIT["Repositório Git (Fonte Única da Verdade)"]
+    MD["docs/ROADMAP*.md<br/>(Frontmatter + Checkboxes + Tags)"]
+    SK["skills/repolens/SKILL.md<br/>(Skill Padrão Agnóstica de IA)"]
+  end
+
+  subgraph AI["Qualquer Agente de IA"]
+    AG["Gemini / Claude / Codex / Cursor<br/>Lê contexto, executa entregas<br/>e registra @agent: e @status:"]
+  end
+
+  subgraph LENS["repolens.html (1 Arquivo HTML — Zero Backend)"]
+    PR["Parser RoadmapDB<br/>Projeto → @mod → @sub → Fase → Task"]
+    V1["Visão Orbital"]
+    V2["Gráficos & Analytics"]
+    V3["Kanban Bidirecional"]
+    V4["Tabela de Pendências"]
+    V5["Roadmap por Fases"]
+  end
+
+  SK -. orienta .-> AG
+  AG <-- "lê e atualiza .md" --> MD
+  MD <-- "auto-sync 3s + gravação direta" --> PR
+  PR --> V1 & V2 & V3 & V4 & V5
+```
+
+### Hierarquia suportada pelo parser
+
+```text
+Projeto (frontmatter: project)
+ └── Módulo Principal (frontmatter: module  OU  inline: @mod:API)
+      └── Submódulo (inline: @sub:vms_recording  OU  #hashtag)
+           └── Fase (heading ## Fase 1 — Fundação)
+                └── Task (- [ ] / - [x] com @status, @prio, @area, @agent, @due, @blocker)
+                     └── Sub-tasks (- [x] / - [ ] calculam % de progresso automaticamente)
+```
+
+> **Monorepos & Workspaces (1 arquivo com vários módulos):** use `@mod:` + `@sub:` na mesma task para criar múltiplos módulos principais dentro de um único `ROADMAP.md` ou `ROADMAP-KANBAN.md` (ex.: `@mod:Motor Gráfico` `@sub:nvdec`, `@mod:API` `@sub:vms_recording`).
+
+---
+
+## Tour Visual (5 Visualizações Sincronizadas)
+
+### 1. Visão Geral & Analytics
+Sidebar fixa com árvore colapsável de **Módulos & Submódulos**, faixa contínua de métricas, progresso empilhado por fase e distribuição proporcional por status.
+
+![RepoLens — Visão Geral](assets/screenshots/02-overview.png)
+
+### 2. Rastreabilidade por Agente / Modelo de IA (`@agent:`)
+Alterne o gráfico entre **Submódulos | Agentes | Áreas** para enxergar imediatamente o volume de entregas concluídas e pendentes por modelo de IA (`Gemini 4 Neon`, `Claude Opus 4.5`, `Claude Sonnet 4.5`, `GPT-5`) e a saúde consolidada de cada módulo.
+
+![RepoLens — Gráfico por Agentes IA](assets/screenshots/03-agents.png)
+
+### 3. Kanban Interativo com Scroll Superior & Criação Direta
+6 colunas com **barra de rolagem horizontal alinhada ao topo**, drag-and-drop bidirecional, badges coloridos por família de modelo de IA, barra de progresso das sub-tasks e botão **`+ Adicionar`** em cada coluna (ou atalho de teclado `C`).
+
+![RepoLens — Kanban Interativo](assets/screenshots/04-kanban.png)
+
+### 4. Tabela de Pendências & Roadmap por Fases
+- **Pendências:** toggle de 1 clique **`Apenas Pendentes`**, ordenação por qualquer coluna e exportação **CSV / JSON**.
+- **Fases:** visão executiva sequencial com objetivo, critério de conclusão e percentual de entrega por etapa.
+- **Multi-Projeto & PWA:** gerencie múltiplos repositórios em um único painel, com alternância **Dark / Light Mode**.
+
+---
+
+## Skill Oficial Embarcada (`skills/repolens/SKILL.md`)
+
+O RepoLens já acompanha uma **Skill padrão agnóstica de IA** em [`skills/repolens/SKILL.md`](skills/repolens/SKILL.md) pronta para usar no Antigravity, Claude Code, Codex, Cursor ou qualquer outro agente.
+
+### Como a Skill funciona na prática
+
+1. **Onboarding Inicial (executado 1 única vez ao instalar em um projeto):**
+   - Inspeciona a estrutura real do repositório (pastas, crates, pacotes, engines) para mapear os **Módulos (`@mod:`)** e **Submódulos (`@sub:`)** fiéis à arquitetura do projeto.
+   - Lê os roadmaps e documentações existentes (`ROADMAP*.md`, `ARCHITECTURE.md`, `ADRs`, `plans/`, `deliveries/`) **sem destruir nem reescrever a documentação técnica**.
+   - Cruza com o histórico real do Git (`git log`) para reconciliar o que já está `[x]` concluído versus o que está em andamento, em revisão ou pendente.
+   - Padroniza o frontmatter, aplica as tags e gera `docs/roadmap.manifest.json`.
+2. **Manutenção Contínua (baixo custo de tokens nas sessões seguintes):**
+   - O agente não reescaneia o repositório inteiro: apenas atualiza incrementalmente `- [x]`, `@status:` e assina cada entrega com `` `@agent:<Nome do Modelo>` ``.
+3. **Contrato Automático em Todos os Agentes (`AGENTS.md`, `CLAUDE.md`, `.agent/rules/`, etc.):**
+   - No onboarding inicial, a skill injeta um contrato curto (~8 linhas) nos arquivos de instrução de agentes do repositório (criando `AGENTS.md` se não existir nenhum). Assim, mesmo com o RepoLens instalado **1 única vez no seu HD (PWA / Multi-Projeto)**, **qualquer agente que abrir aquele projeto no futuro** mantém o roadmap atualizado automaticamente antes de encerrar qualquer entrega.
+
+### Prompt Pronto de 1 Clique (copie e cole em qualquer IA)
+
+```text
+Leia skills/repolens/SKILL.md do RepoLens e faça o onboarding inicial deste repositório:
+1. Mapeie os módulos reais (@mod:) e submódulos (@sub:) pela estrutura do código;
+2. Reconcilie os roadmaps existentes com a documentação e o histórico git log (sem alterar ARCHITECTURE.md, ADRs ou specs);
+3. Padronize o frontmatter, tags (@mod:, @sub:, @status:, @prio:, @area:, @agent:) e docs/roadmap.manifest.json;
+4. Instale o contrato de governança contínua do RepoLens nos arquivos de instrução de agentes deste projeto (AGENTS.md, CLAUDE.md, .agent/rules/GEMINI.md, .cursor/rules/ ou .github/copilot-instructions.md).
+```
+
+---
+
+## Início Rápido em 3 Passos
+
+### 1. Adicione o RepoLens ao seu projeto
+```bash
+# Recomendado: Git Submodule (atualize depois com: git submodule update --remote tools/repolens)
+git submodule add https://github.com/Matheus-Boone/repolens.git tools/repolens
+
+# Ou clone simples
+git clone https://github.com/Matheus-Boone/repolens.git tools/repolens
+```
+
+### 2. Estruture seu `docs/ROADMAP.md`
 ```markdown
 ---
-project: Meu projeto
-module: Plataforma
+project: Meu Projeto
+module: Core App
 color: "#6366f1"
 ---
 
 ## Fase 1 — Fundação
-- [ ] Validar cadastro `@sub:Contas` `@status:doing` `@prio:alta`
-  - [x] Desenhar formulário
-  - [ ] Testar envio
+**Objetivo:** Colocar a arquitetura base e autenticação em produção.
+
+- [x] **1.1 Setup inicial e Docker** `@sub:Infra & Core` `@prio:alta` `@area:infra` `@agent:Gemini 4 Neon`
+- [ ] **1.2 Autenticação RBAC** `@sub:Segurança` `@status:doing` `@prio:critica` `@area:backend` `@agent:Claude Opus 4.5` `@due:2026-12-22`
+  > Login, sessões seguras e permissões granulares por perfil.
+  - [x] Tela de login e validação de credenciais
+  - [ ] Middleware de autorização por rota
 ```
 
-Confira a [especificação](ROADMAP_SPEC.md) e os [exemplos](examples/). Para organizar documentos existentes com o Codex, copie a pasta inteira [skills/repolens](skills/repolens/) para `~/.codex/skills/repolens` ou para `.agents/skills/repolens` no projeto. Abra uma nova sessão e peça:
+### 3. Abra no navegador
 
-> Use $repolens para analisar a documentação deste projeto e organizar os roadmaps por módulo, preservando as entregas e os links de origem.
+- **Modo Pasta Local (sem servidor — Chrome/Edge, com gravação direta no `.md`):**
+  1. Abra `tools/repolens/repolens.html` direto no navegador.
+  2. Clique em **Conectar Pasta `docs/`** e selecione a pasta `docs/` do projeto.
+- **Modo Servidor HTTP Local (qualquer navegador):**
+  1. Crie `docs/roadmap.manifest.json`:
+     ```json
+     { "files": ["./ROADMAP.md"] }
+     ```
+  2. Rode `python -m http.server 8765` (ou `npx serve -l 8765`) na raiz e acesse:
+     `http://127.0.0.1:8765/tools/repolens/repolens.html?manifest=../../docs/roadmap.manifest.json`
 
-## Usar o painel
+---
 
-- **Visão Orbital** mostra progresso no núcleo, módulos nos círculos maiores e submódulos nas órbitas. Mais perto do módulo significa maior conclusão. O tamanho considera os roadmaps e arquivos locais referenciados por links, com deduplicação.
-- Clique para ver tarefas, arraste para mover os nós e dê dois cliques para abrir o Kanban filtrado. Use a roda para zoom, arraste o fundo para navegar e pressione Esc para voltar.
-- **Visão Geral**, **Kanban**, **Pendências** e **Fases** compartilham filtros. Use `/` para pesquisar e `C` para criar uma tarefa. Pendências permite exportar CSV e JSON.
+## Referência Rápida de Tags
 
-## Licença
+| Tag | Exemplo | Função |
+| :--- | :--- | :--- |
+| `@mod:` | `` `@mod:API` `` | Sobrescreve o Módulo Principal (permite múltiplos módulos em 1 arquivo `.md`) |
+| `@sub:` | `` `@sub:Segurança` `` | Submódulo / crate / domínio dentro do módulo |
+| `@status:` | `` `@status:doing` `` | `backlog` · `todo` · `doing` · `review` · `blocked` · `done` |
+| `@prio:` | `` `@prio:critica` `` | `critica` · `alta` · `media` · `baixa` |
+| `@area:` | `` `@area:backend` `` | Frente técnica (`backend`, `frontend`, `infra`, `ia`, `dados`, `ux`, etc.) |
+| `@agent:` | `` `@agent:Gemini 4 Neon` `` | Modelo de IA ou responsável (colore o badge por família e alimenta o gráfico de Agentes) |
+| `@due:` | `` `@due:2026-12-22` `` | Prazo no formato `YYYY-MM-DD` |
+| `@blocker:` | `` `@blocker:Aguardando DNS` `` | Destaca o bloqueio em vermelho e envia a task para **Atenção Imediata** |
 
-[MIT](LICENSE). A distribuição inclui [Chart.js 4.4.7](vendor/Chart.LICENSE.md) para gráficos locais. As fontes [Plus Jakarta Sans](vendor/plus-jakarta-sans.LICENSE) e [JetBrains Mono](vendor/jetbrains-mono.LICENSE) acompanham o aplicativo sob licença SIL OFL.
+Especificação completa em [`ROADMAP_SPEC.md`](ROADMAP_SPEC.md).
+
+---
+
+## Atalhos de Teclado
+
+| Tecla | Ação |
+| :---: | :--- |
+| `C` | Abrir modal **Nova Tarefa** |
+| `/` | Focar busca global |
+| `Esc` | Fechar modais |
+
+---
+
+## Live Demo & Licença
+
+- **Teste agora no navegador:** https://matheus-boone.github.io/repolens/
+- **Licença:** [MIT](LICENSE) © [Matheus Boone](https://github.com/Matheus-Boone)
