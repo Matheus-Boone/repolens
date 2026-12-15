@@ -1,5 +1,5 @@
 const prefix = 'repolens-' + self.registration.scope + '-';
-const cacheName = prefix + '1.0.0';
+const cacheName = prefix + '1.0.1';
 const shell = [
   'index.html', 'repolens.html', 'manifest.webmanifest', 'icon-192.png',
   'icon-512.png', 'vendor/chart.umd.js',

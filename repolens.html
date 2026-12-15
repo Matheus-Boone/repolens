@@ -1308,7 +1308,7 @@
       </div>
 
       <div class="sidebar-footer">
-        <button class="btn btn-sm" id="btnConnectFolder" style="width:100%; justify-content:flex-start;" title="Conectar pasta docs/ com leitura ao vivo e gravação direta no .md"></button>
+        <button class="btn btn-sm" id="sidebarProjects" aria-label="Projetos" aria-haspopup="dialog" style="width:100%; justify-content:flex-start;" title="Projetos"></button>
         <div class="sidebar-footer-row">
           <label class="btn btn-sm" style="flex:1;" id="btnOpenFilesLabel">
             <input type="file" id="fileInput" accept=".md,.markdown,.txt" multiple hidden />
@@ -3225,7 +3225,13 @@
           };
         });
       }
-      el('projectButton').onclick = showProjects;
+      for (const button of [el('projectButton'), el('sidebarProjects')]) {
+        button.innerHTML = ICONS.folder + '<span>Projetos</span>';
+        button.onclick = () => {
+          el('sidebar').classList.remove('open');
+          showProjects();
+        };
+      }
       el('addFolder').onclick = connectLocalFolder;
       el('importProject').onclick = () => el('fileInput').click();
       el('resumeProject').onclick = () => activateProject(currentProject,true);
@@ -3455,7 +3461,6 @@ color: "#6366f1"
       document.getElementById('brandMark').innerHTML = ICONS.logo;
       document.getElementById('newTaskBtnLabel').innerHTML = `${ICONS.plus}<span>Nova Tarefa</span>`;
       document.getElementById('btnHeaderNewTask').innerHTML = `${ICONS.plus}<span>Nova Tarefa</span>`;
-      document.getElementById('btnConnectFolder').innerHTML = `${ICONS.folder}<span>Conectar Pasta docs/</span>`;
       document.getElementById('btnOpenFilesLabel').insertAdjacentHTML('afterbegin', `${ICONS.file}<span>.md</span>`);
       document.getElementById('btnRefresh').innerHTML = ICONS.refresh;
       document.getElementById('btnAutoSync').innerHTML = ICONS.activity;
@@ -4022,7 +4027,6 @@ color: "#6366f1"
       };
       document.getElementById('createTaskForm').onsubmit = handleCreateTaskSubmit;
 
-      document.getElementById('btnConnectFolder').onclick = connectLocalFolder;
       document.getElementById('fileInput').onchange = e => loadFileList(e.target.files);
       document.getElementById('btnRefresh').onclick = () => syncProject(false);
       document.getElementById('btnAutoSync').onclick = () => {
@@ -4146,7 +4150,6 @@ color: "#6366f1"
       configureOrbit(true);
       bindEvents();
       startAutoSyncLoop();
-      el('projectButton').innerHTML = ICONS.folder + '<span>Projetos</span>';
       bindProjects();
       const loaded = await restoreProject() || (location.protocol !== 'file:' && await loadFromHttpManifest(true));
       el('loadingOrbit').hidden = true;

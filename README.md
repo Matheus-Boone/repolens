@@ -13,13 +13,17 @@ O aplicativo pode ficar em uma única pasta no computador e atender projetos de 
 
 ## Instalar como PWA
 
-Na pasta extraída, execute com Python 3.9 ou mais recente.
+Use Python 3.9 ou mais recente. No Windows, dê dois cliques em `RepoLens.pyw` para iniciar em segundo plano e abrir o navegador padrão. Se a extensão não estiver associada ao Python, execute `pythonw RepoLens.pyw` na pasta extraída. A cada abertura, o inicializador verifica se o servidor do RepoLens já está ativo e reutiliza a instância.
 
-```sh
-python serve.py
-```
+Para executar pelo terminal em qualquer sistema, use `python serve.py` e abra o endereço exibido. Ctrl+C encerra o servidor iniciado no terminal. A versão em segundo plano encerra ao sair da sessão do Windows.
 
-No Windows, também é possível usar `py serve.py`. Abra [RepoLens local](http://127.0.0.1:8765/repolens.html) no Chrome ou Edge. Em **Projetos**, use **Instalar RepoLens** quando disponível, ou use a opção de instalação do navegador. Na janela instalada, clique com o botão direito no ícone da barra de tarefas do Windows e escolha **Fixar na barra de tarefas**.
+No Chrome ou Edge, abra **Projetos → Instalar RepoLens** quando disponível ou use a opção de instalação do navegador. Na janela instalada, clique com o botão direito no ícone da barra de tarefas do Windows e escolha **Fixar na barra de tarefas**. Após reiniciar o computador, abra `RepoLens.pyw` para iniciar o servidor novamente.
+
+### Como a porta é escolhida
+
+- Na primeira execução o servidor tenta `127.0.0.1:8765`. Se outro aplicativo estiver usando a porta, o sistema escolhe uma livre. A escolha fica salva em `%LOCALAPPDATA%\RepoLens\port.txt` no Windows e em `~/.config/RepoLens/port.txt` nos demais sistemas.
+- Se a porta salva estiver ocupada por outro programa, o RepoLens avisa e preserva o endereço. Libere essa porta e abra novamente para manter o acesso à biblioteca e ao PWA instalados.
+- Para escolher outra porta, execute por exemplo `python serve.py --port 8877`. A porta fica salva após uma abertura bem-sucedida. O navegador mantém os projetos e a instalação do PWA separados por endereço e porta. Retorne à porta anterior pelo mesmo comando para recuperar o acesso à biblioteca original.
 
 O servidor escuta em 127.0.0.1 e expõe apenas o aplicativo e os exemplos incluídos. Após o primeiro carregamento, o service worker guarda a interface e os gráficos para uso offline. Os exemplos HTTP precisam do servidor. Para atualizar, substitua os arquivos, inicie o servidor no mesmo endereço e feche todas as janelas do app após carregar a atualização. Também é possível hospedar a pasta em HTTPS.
 

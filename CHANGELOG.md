@@ -1,3 +1,9 @@
+# RepoLens 1.0.1
+
+- A pastinha lateral abre Projetos. Use Adicionar pasta para conectar um novo repositório.
+- No Windows, abra `RepoLens.pyw` para iniciar o servidor em segundo plano e reutilizar a instância existente.
+- A primeira abertura escolhe uma porta livre. As próximas preservam o endereço, com aviso em caso de conflito. Use `python serve.py --port 8877` para definir outra porta.
+
 # RepoLens 1.0.0
 
 - Biblioteca local para vários projetos, restauração ao recarregar e abertura por guia.
