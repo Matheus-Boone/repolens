@@ -292,14 +292,48 @@
     .mini-bar-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
 
     /* Submodule Tree in Sidebar */
+    .mod-nav-row {
+      display: flex;
+      align-items: stretch;
+      gap: 2px;
+      margin-bottom: 2px;
+    }
+    .mod-nav-row .mod-nav-item {
+      margin-bottom: 0;
+      flex: 1;
+      min-width: 0;
+    }
+    .mod-collapse-btn {
+      width: 22px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .mod-collapse-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+    .mod-collapse-btn svg {
+      transition: transform 0.16s ease;
+    }
+    .mod-collapse-btn.collapsed svg {
+      transform: rotate(-90deg);
+    }
     .sub-tree {
-      margin: 2px 0 8px 11px;
+      margin: 2px 0 8px 25px;
       padding-left: 10px;
       border-left: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 1px;
     }
+    .sub-tree.collapsed { display: none; }
     .sub-nav-item {
       width: 100%;
       display: flex;
@@ -1456,6 +1490,7 @@
       circle: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/></svg>',
       alert: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
       clock: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+      chevronDown: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
     };
 
     const STATUS_META = {
@@ -1499,6 +1534,7 @@
       sort: { key: 'status', dir: 1 },
       onlyPendingTable: false,
       hideEmptyCols: false,
+      collapsedModules: new Set(JSON.parse(localStorage.getItem('rl-collapsed-mods') || '[]')),
       charts: {},
     };
 
@@ -1779,19 +1815,28 @@
           });
           const subEntries = [...subMap.entries()].sort((a, b) => a[0].localeCompare(b[0]));
 
+          const isCollapsed = state.collapsedModules.has(d.meta.module);
+
           return `
-            <button class="mod-nav-item ${isModActive ? 'active' : ''}" data-mod="${escapeAttr(d.meta.module)}" data-sub="">
-              <div class="mod-nav-top">
-                <span style="display:flex; align-items:center; gap:7px; min-width:0;">
-                  <span class="mod-dot" style="background:${d.meta.color}"></span>
-                  <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(d.meta.module)}</span>
-                </span>
-                <span class="mono" style="font-size:11px; color:var(--text-muted);">${done}/${d.tasks.length}</span>
-              </div>
-              <div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%; background:${d.meta.color};"></div></div>
-            </button>
+            <div class="mod-nav-row">
+              ${subEntries.length > 0 ? `
+                <button class="mod-collapse-btn ${isCollapsed ? 'collapsed' : ''}" data-toggle-mod="${escapeAttr(d.meta.module)}" title="${isCollapsed ? 'Expandir submódulos' : 'Colapsar submódulos'}" aria-label="${isCollapsed ? 'Expandir submódulos' : 'Colapsar submódulos'}">
+                  ${ICONS.chevronDown}
+                </button>
+              ` : ''}
+              <button class="mod-nav-item ${isModActive ? 'active' : ''}" data-mod="${escapeAttr(d.meta.module)}" data-sub="">
+                <div class="mod-nav-top">
+                  <span style="display:flex; align-items:center; gap:7px; min-width:0;">
+                    <span class="mod-dot" style="background:${d.meta.color}"></span>
+                    <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(d.meta.module)}</span>
+                  </span>
+                  <span class="mono" style="font-size:11px; color:var(--text-muted);">${done}/${d.tasks.length}</span>
+                </div>
+                <div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%; background:${d.meta.color};"></div></div>
+              </button>
+            </div>
             ${subEntries.length > 0 ? `
-              <div class="sub-tree">
+              <div class="sub-tree ${isCollapsed ? 'collapsed' : ''}">
                 ${subEntries.map(([subName, counts]) => {
                   const isSubActive = state.filters.module === d.meta.module && state.filters.submodule === subName;
                   return `
@@ -1806,6 +1851,17 @@
           `;
         }).join('')}
       `;
+
+      el.querySelectorAll('[data-toggle-mod]').forEach(btn => {
+        btn.onclick = e => {
+          e.stopPropagation();
+          const mod = btn.dataset.toggleMod;
+          if (state.collapsedModules.has(mod)) state.collapsedModules.delete(mod);
+          else state.collapsedModules.add(mod);
+          localStorage.setItem('rl-collapsed-mods', JSON.stringify([...state.collapsedModules]));
+          renderSidebarModules();
+        };
+      });
 
       el.querySelectorAll('[data-mod]').forEach(btn => {
         btn.onclick = () => {
