@@ -5,11 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RepoLens — Visual Roadmap Engine</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2309090b'/%3E%3Crect x='1.5' y='1.5' width='61' height='61' rx='14.5' fill='none' stroke='%2327272a' stroke-width='2'/%3E%3Cg transform='translate(14 14) scale(1.5)' fill='none' stroke='%23fafafa' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='14.31' y1='8' x2='20.05' y2='17.94'/%3E%3Cline x1='9.69' y1='8' x2='21.17' y2='8'/%3E%3Cline x1='7.38' y1='12' x2='13.12' y2='2.06'/%3E%3Cline x1='9.69' y1='16' x2='3.95' y2='6.06'/%3E%3Cline x1='14.31' y1='16' x2='2.83' y2='16'/%3E%3Cline x1='16.62' y1='12' x2='10.88' y2='21.94'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='3.2' fill='%2310b981'/%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <meta name="theme-color" content="#09090b">
+  <script>
+    if (location.protocol !== 'file:') {
+      const manifest = document.createElement('link');
+      manifest.rel = 'manifest';
+      manifest.href = './manifest.webmanifest';
+      document.head.append(manifest);
+    }
+  </script>
+  <script src="./vendor/chart.umd.js"></script>
   <style>
+    @font-face {
+      font-family:'Plus Jakarta Sans';
+      src:url('./vendor/plus-jakarta-sans.woff2') format('woff2');
+      font-weight:200 800;
+      font-display:swap;
+    }
+    @font-face {
+      font-family:'JetBrains Mono';
+      src:url('./vendor/jetbrains-mono.woff2') format('woff2');
+      font-weight:100 800;
+      font-display:swap;
+    }
     /* ============================================================
      * DESIGN SYSTEM: LINEAR / VERCEL PRECISION (ZINC NEUTRAL)
      * Zero emojis, 1px hairline borders, tabular numerals
@@ -1078,9 +1096,163 @@
       .sidebar.open { left: 0; box-shadow: var(--shadow-modal); }
       .mobile-menu-btn { display: inline-flex; }
     }
+    /* Orbital workspace */
+    .orbitOnly, .orbital #metricStrip, .orbital #sourceLabel, .orbital .sidebar-cta,
+    .orbital:not(.filtersOpen) #filterStrip { display:none !important }
+    #mobileTree { display:none }
+    .orbital .orbitOnly:not([hidden]) { display:inline-flex !important }
+    .orbital .main { height:100dvh }
+    .orbital .content { flex:1; min-height:0; max-width:none; padding:0; overflow:auto }
+    .orbital .header { height:auto; min-height:56px; padding:10px 18px }
+    .orbital .breadcrumb { color:var(--text-primary); font-weight:600; gap:10px }
+    .orbital .search-box { width:clamp(210px,20vw,320px); flex:auto }
+    .orbital .sidebar-header { padding:12px 16px }
+    .orbital #btnHeaderNewTask { height:32px }
+    .orbital #clearOrbit { border-radius:30px; color:var(--st-done) }
+    .orbital #dashboardContent { height:100% }
+    .orbital .empty-state { margin:10vh auto; padding:24px }
+    #railToggle { margin:8px 12px; justify-content:center }
+    #summaryToggle { display:none }
+    @media(min-width:921px) {
+      .orbital:not(.expanded) .sidebar { width:64px }
+      .orbital:not(.expanded) :is(.ws-brand>div+div,.sidebar-label,.nav-item-left span,.nav-count,#sidebarModules,.sidebar-footer span) { display:none }
+      .orbital:not(.expanded) :is(.sidebar-section,.sidebar-footer) { padding:8px 11px }
+      .orbital:not(.expanded) .sidebar-footer-row { flex-direction:column }
+      .orbital:not(.expanded) :is(.nav-item,.sidebar-footer .btn) { justify-content:center!important; min-height:36px; padding:8px }
+      .orbital:not(.expanded) .nav-item svg { width:18px; height:18px }
+    }
+    #view-orbit.active {
+      position:relative; display:flex; height:100%; overflow:hidden;
+      background:radial-gradient(circle,var(--border-strong) .8px,transparent 1px) center/18px 18px;
+    }
+    #space { flex:1; min-width:0; position:relative; display:flex; flex-direction:column; align-items:center }
+    #map { width:100%; flex:1; min-height:0; touch-action:none; cursor:grab; user-select:none; margin-top:34px }
+    #map:active { cursor:grabbing }
+    #scene, #mobileTree svg { fill:var(--text-primary); text-anchor:middle; font-size:18px; font-weight:600 }
+    .tracks { fill:none; stroke:var(--border-strong); stroke-width:1.6 }
+    .wire { stroke-width:2; opacity:.34 }
+    #scene :is(path,.tracks) { pointer-events:none }
+    #scene [data-key] { cursor:grab }
+    #scene [data-key]:active { cursor:grabbing }
+    #view-orbit [data-owner] { transition:opacity .18s }
+    #view-orbit .dim { opacity:.16 }
+    #map, #map [tabindex], #mobileTree svg, #mobileTree .nucleus {
+      outline:none; -webkit-tap-highlight-color:transparent; user-select:none;
+    }
+    #map [data-key]:focus-visible, #map .dragged { opacity:1 }
+    #space :is(.sat,.hub,.nucleus):is(:focus-visible,.dragged) > circle:first-child {
+      stroke:var(--text-primary); stroke-width:4;
+    }
+    #projectDialog {
+      margin:auto; padding:0; width:min(460px,94vw); max-height:85dvh; border:1px solid var(--border-strong);
+      background:var(--bg-surface); color:var(--text-primary); border-radius:14px; box-shadow:var(--shadow-modal)
+    }
+    #projectDialog::backdrop { background:#0008 }
+    #projectDialog form { padding:20px }
+    #projectDialog header, .projectRow, .projectActions { display:flex; align-items:center; gap:8px }
+    #projectDialog header { justify-content:space-between; margin-bottom:16px }
+    #projectList { color:var(--text-secondary); font-size:13px }
+    .projectRow { padding:6px 0; border-top:1px solid var(--border) }
+    .projectRow .projectName { flex:1; min-width:0; align-items:flex-start; flex-direction:column; height:auto; padding:10px }
+    .projectName[aria-current=true] { border-color:var(--st-done) }
+    .projectName strong { max-width:100%; overflow:hidden; text-overflow:ellipsis }
+    .projectName small { color:var(--text-secondary) }
+    .projectActions { margin-top:18px; flex-wrap:wrap }
+    .projectRow a { text-decoration:none }
+    .btn[hidden] { display:none!important }
+    #projectButton { max-width:160px }
+    .header-left .breadcrumb { min-width:0 }
+    #crumbProject { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+    #crumbView { white-space:nowrap }
+    @media(max-width:767px) {
+      .header-left { flex-wrap:wrap; width:100% }
+      .header-right { min-width:0; flex-wrap:wrap }
+      .header-left .breadcrumb { flex:1; min-width:168px }
+    }
+    @media(max-width:1200px) { #projectButton span { display:none } }
+    #scene .lit { opacity:1; stroke-width:3 }
+    #scene :is(.lit,.sat:focus-visible,.hub:focus-visible)>circle:first-child { stroke:var(--text-primary); stroke-width:4 }
+    .fraction { fill:var(--text-secondary); font-size:16px; font-weight:500 }
+    .caption text { paint-order:stroke; stroke:var(--bg-canvas); stroke-width:5px; stroke-linejoin:round }
+    .nucleus { filter:drop-shadow(0 0 23px #10b98140) }
+    .hub { filter:drop-shadow(0 0 18px color-mix(in srgb,var(--tint) 50%,transparent)) }
+    .sat.done { filter:drop-shadow(0 0 12px #10b981aa) }
+    .sat.blocked { filter:drop-shadow(0 0 16px #ef4444) }
+    .sat.doing { filter:drop-shadow(0 0 10px #f59e0b); animation:amber 3s ease-in-out infinite alternate }
+    @keyframes amber { to { filter:drop-shadow(0 0 22px #f59e0b) } }
+    #insights,#selection { width:280px; overflow:auto; padding:18px 16px 16px 0; font-size:13px; color:var(--text-secondary) }
+    #selection { position:absolute; inset:0 0 0 auto; width:min(280px,100%); padding:14px; background:var(--bg-canvas); z-index:3 }
+    #scopeKanban { margin-top:12px; width:100% }
+    #space .chosen { opacity:1; cursor:grab }
+    #map:focus, #map [tabindex]:focus { outline:none }
+    #scene .chosen:focus-visible .selectionRing { stroke-width:4 }
+    #space button.chosen { outline:2px solid var(--text-primary) }
+    #space .chosen > circle:first-child { stroke:var(--text-primary); stroke-width:3px }
+    #space .chosen > .selectionRing { animation:selectionPulse 1.8s ease-in-out infinite alternate }
+    .selectionRing { fill:none; stroke:var(--text-primary); stroke-width:2; pointer-events:none; opacity:.85 }
+    @keyframes selectionPulse { to { opacity:.35; transform:scale(1.06) } }
+    #view-orbit :is(section,#legend,#orbitTip) { background:var(--bg-surface); border:1px solid var(--border-strong); border-radius:11px }
+    #view-orbit section { margin-bottom:16px; padding:18px }
+    #view-orbit :is(h3,h4,b) { color:var(--text-primary); font-weight:600 }
+    #view-orbit h3 { margin:0 0 10px; font-size:14px }
+    #view-orbit h4 { margin:18px 0 6px }
+    #view-orbit hr { margin:16px 0; border:none; border-top:1px solid var(--border) }
+    #view-orbit button:not(.btn) {
+      background:none; color:inherit; font:inherit; cursor:pointer; border:none;
+      width:100%; display:flex; align-items:center; text-align:left; padding:7px 0; border-radius:5px;
+    }
+    #view-orbit button:is(:hover,[aria-pressed=true]) { background:var(--bg-hover); color:var(--text-primary) }
+    #view-orbit button[aria-pressed=true] { outline:1px solid var(--border-strong) }
+    #view-orbit b { margin-left:auto }
+    #view-orbit .closeOrbit { float:right; width:24px!important; font-size:20px!important; padding:0!important }
+    #view-orbit i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:9px; flex:none }
+    [data-rule] { flex-wrap:wrap }
+    #view-orbit .track, #view-orbit .track span { display:block; width:100%; height:8px; border-radius:10px; background:var(--border); margin-top:7px }
+    #view-orbit .track span { margin:0 }
+    #insights [data-task] span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:12px; color:var(--text-primary) }
+    #legend { padding:9px 14px; margin:0 8px 18px; display:flex; justify-content:center; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--text-secondary) }
+    #controls { position:absolute; top:14px; left:14px; display:flex; gap:4px }
+    #controls button { height:28px; padding:0 9px; color:var(--text-secondary) }
+    #orbitTip { position:fixed; z-index:35; padding:12px 16px; line-height:1.7; pointer-events:none; box-shadow:var(--shadow-modal); overflow-wrap:anywhere; max-width:260px }
+    #orbitMessage:not(:empty) { position:absolute; top:15%; padding:9px 16px; background:var(--bg-surface); border-radius:8px }
+    @media(max-width:1279px) {
+      #insights { position:absolute; inset:0 0 0 auto; padding:12px; background:var(--bg-canvas); z-index:2 }
+      #insights:not(.open) { display:none }
+      .orbital #summaryToggle { display:inline-flex }
+    }
+    @media(max-width:1100px) {
+      .orbital .header { flex-wrap:wrap; gap:8px }
+      .orbital .header-right { flex-wrap:wrap }
+    }
+    @media(max-width:767px) {
+      #map,#controls { display:none }
+      #mobileTree { display:block; min-height:0; width:100%; overflow:auto; padding:16px; flex:1 }
+      #mobileTree svg { width:190px; display:block; margin:auto }
+      #mobileTree details { margin:12px 0; background:var(--bg-surface); padding:14px; border-radius:10px }
+      #mobileTree summary { cursor:pointer; font-weight:600; margin-bottom:8px }
+      .orbital .search-box { width:100%; max-width:none }
+      .orbital .header-right { width:100% }
+      .orbital .header { padding:8px }
+      .orbital .filter-strip { max-height:30vh; overflow:auto }
+      #legend { font-size:11px; gap:7px }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .orbital *, .orbital *::before, .orbital *::after { animation:none!important; transition:none!important }
+    }
   </style>
 </head>
 <body>
+  <dialog id="projectDialog" aria-labelledby="projectsTitle">
+    <form method="dialog">
+      <header><h2 id="projectsTitle">Projetos</h2><button class="btn" aria-label="Fechar">×</button></header>
+      <div id="projectList"></div>
+      <div class="projectActions">
+        <button class="btn btn-primary" type="button" id="addFolder">+ Adicionar pasta</button>
+        <button class="btn" type="button" id="importProject">Importar .md</button>
+        <button class="btn" type="button" id="installApp" hidden>Instalar RepoLens</button>
+      </div>
+    </form>
+  </dialog>
   <div class="shell">
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
@@ -1097,6 +1269,7 @@
         </div>
       </div>
 
+      <button class="btn orbitOnly" id="railToggle" title="Expandir ou recolher menu"></button>
       <div class="sidebar-cta">
         <button class="btn btn-primary btn-full" id="btnNewTask">
           <span style="display:inline-flex; align-items:center; gap:6px;" id="newTaskBtnLabel"></span>
@@ -1106,7 +1279,10 @@
 
       <div class="sidebar-section">
         <div class="sidebar-label">Visualizações</div>
-        <button class="nav-item active" data-view="charts">
+        <button class="nav-item active" data-view="orbit">
+          <span class="nav-item-left" data-icon="logo"><span>Visão Orbital</span></span>
+        </button>
+        <button class="nav-item" data-view="charts">
           <span class="nav-item-left" data-icon="bar-chart"><span>Visão Geral</span></span>
         </button>
         <button class="nav-item" data-view="kanban">
@@ -1149,14 +1325,19 @@
       <header class="header">
         <div class="header-left">
           <button class="btn btn-sm mobile-menu-btn" id="btnMobileMenu"></button>
+          <button class="btn btn-sm" id="projectButton" aria-label="Projetos" aria-haspopup="dialog"></button>
+          <button class="btn btn-sm" id="resumeProject" hidden>Reconectar</button>
           <div class="breadcrumb">
             <span id="crumbProject">Workspace</span>
             <span>/</span>
-            <strong id="crumbView">Visão Geral</strong>
+            <strong id="crumbView">Visão Orbital</strong>
           </div>
         </div>
         <div class="header-right">
           <span id="sourceLabel" class="mono" style="font-size:11.5px; color:var(--text-muted);"></span>
+          <button class="btn btn-sm orbitOnly" id="filterToggle">Filtros</button>
+          <button class="btn btn-sm orbitOnly" id="clearOrbit" hidden>Limpar</button>
+          <button class="btn btn-sm" id="summaryToggle">Resumo</button>
           <button class="btn btn-sm" id="btnHeaderNewTask"></button>
         </div>
       </header>
@@ -1165,7 +1346,7 @@
       <div class="filter-strip" id="filterStrip">
         <div class="search-box">
           <span id="searchIconSlot"></span>
-          <input type="text" id="searchInput" class="input search-input" placeholder="Buscar task, ID, tag ou sub-task...  ( / )" />
+          <input type="text" id="searchInput" class="input search-input" placeholder="Buscar task, ID, tag..." />
         </div>
         <select id="filterSubmodule" class="select"><option value="">Todos submódulos</option></select>
         <select id="filterPhase" class="select"><option value="">Todas as fases</option></select>
@@ -1206,12 +1387,29 @@
           </div>
         </div>
 
-        <div id="dashboardContent">
+        <div id="loadingOrbit" role="status">Carregando roadmap…</div>
+        <div id="dashboardContent" style="display:none">
+          <section class="view-panel active" id="view-orbit">
+            <div id="space">
+              <svg id="map" aria-label="Mapa orbital do roadmap"><g id="scene"></g></svg>
+              <div id="mobileTree"></div>
+              <div id="legend"></div>
+              <div id="controls">
+                <button class="btn" data-scale="1.2" title="Aproximar">+</button>
+                <button class="btn" data-scale="0.833333" title="Afastar">−</button>
+                <button class="btn" id="fit" title="Ajustar à tela">Ajustar à tela</button>
+              </div>
+              <div id="orbitMessage" role="status"></div>
+            </div>
+            <aside id="insights"></aside>
+            <aside id="selection" hidden></aside>
+            <div id="orbitTip" role="tooltip" hidden></div>
+          </section>
           <!-- Continuous Metric Strip -->
           <section class="metric-strip" id="metricStrip"></section>
 
           <!-- VIEW 1: OVERVIEW / CHARTS -->
-          <section class="view-panel active" id="view-charts">
+          <section class="view-panel" id="view-charts">
             <div class="bento-row-1">
               <div class="panel">
                 <div class="panel-head">
@@ -1511,6 +1709,7 @@
     };
 
     const VIEW_LABELS = {
+      orbit: 'Visão Orbital',
       charts: 'Visão Geral',
       kanban: 'Kanban',
       table:  'Pendências',
@@ -1529,7 +1728,7 @@
       autoSync: true,
       syncTimer: null,
       lastHash: '',
-      activeView: 'charts',
+      activeView: 'orbit',
       chart4Mode: 'submodule',
       filters: { search: '', module: '', submodule: '', phase: '', status: '', prio: '', area: '', owner: '' },
       sort: { key: 'status', dir: 1 },
@@ -1615,6 +1814,20 @@
       return 'media';
     }
 
+    // Resolve local Markdown links relative to the roadmap, ignoring fragments and repeated paths.
+    function linkedFiles(text) {
+      const files = [];
+      for (const match of text.matchAll(/\]\(\s*(?:<([^>]+)>|([^\s)]+))/g)) {
+        const path = (match[1] || match[2]).split(/[?#]/)[0];
+        if (/^(?:[a-z]+:|\/\/)/i.test(path) || !/\.[\w-]+$/.test(path)) continue;
+        try {
+          const url = new URL(path, 'https://roadmap.local/docs/');
+          files.push(decodeURIComponent(url.pathname));
+        } catch { /* Ignore malformed links in user-authored Markdown. */ }
+      }
+      return files;
+    }
+
     function parseMarkdownDoc(fileName, rawText, docIndex, handle = null) {
       const { meta, body, offsetLines } = parseFrontmatter(rawText);
       const lines = body.split(/\r?\n/);
@@ -1623,7 +1836,7 @@
       const h1Title = h1Match ? cleanTitle(h1Match[1]) : '';
       const moduleName = meta.module || h1Title.replace(/^Roadmap\s*[—–-]\s*/i, '') || fileName.replace(/\.md$/i, '');
       const projectName = meta.project || 'Roadmap Visual';
-      const moduleColor = meta.color || MODULE_PALETTE[docIndex % MODULE_PALETTE.length];
+      const moduleColor = /^#[\da-f]{3,8}$/i.test(meta.color) ? meta.color : MODULE_PALETTE[docIndex % MODULE_PALETTE.length];
 
       const phases = [];
       const tasks = [];
@@ -1702,7 +1915,7 @@
             lineNumber,
             project: projectName,
             module: moduleName,
-            submodule: tags.sub || tags.submodule || meta.submodule || 'Geral',
+            submodule: tags.sub || tags.submodule || meta.submodule || 'Sem submódulo',
             moduleColor,
             phaseId: currentPhase.id,
             phaseName: currentPhase.name,
@@ -1719,6 +1932,7 @@
             subtasks: [],
           };
 
+          task.files = linkedFiles(content);
           tasks.push(task);
           currentPhase.tasks.push(task);
           currentTask = task;
@@ -1726,6 +1940,7 @@
         }
 
         if (currentTask) {
+          currentTask.files.push(...linkedFiles(line));
           const subCheckMatch = line.match(/^\s{2,}[-*]\s+\[([ xX])\]\s+(.+)$/);
           if (subCheckMatch) {
             currentTask.subtasks.push({ done: subCheckMatch[1].toLowerCase() === 'x', text: cleanTitle(subCheckMatch[2]) });
@@ -1756,6 +1971,7 @@
         fileName,
         handle,
         raw: rawText,
+        files: linkedFiles(body),
         meta: { project: projectName, module: moduleName, color: moduleColor },
         phases: phases.filter(p => p.tasks.length > 0),
         allPhases: phases,
@@ -1773,14 +1989,19 @@
       document.getElementById('crumbProject').textContent = project;
       document.title = `${project} — RepoLens`;
 
-      const hasData = state.tasks.length > 0;
+      updateDashboardVisibility();
+      renderSidebarModules();
+      populateFilterOptions();
+      renderAll();
+    }
+
+    function updateDashboardVisibility() {
+      const hasData = state.tasks.length > 0 || (state.activeView === 'orbit' && state.mode !== 'none');
+      el('loadingOrbit').hidden = true;
       document.getElementById('emptyState').style.display = hasData ? 'none' : 'block';
       document.getElementById('dashboardContent').style.display = hasData ? 'block' : 'none';
       document.getElementById('filterStrip').style.display = hasData ? 'flex' : 'none';
 
-      renderSidebarModules();
-      populateFilterOptions();
-      renderAll();
     }
 
     /* ---------------- SIDEBAR & FILTERS ---------------- */
@@ -1915,9 +2136,10 @@
       ownerSel.value = owners.includes(state.filters.owner) ? state.filters.owner : '';
     }
 
-    function getFilteredTasks() {
+    function getFilteredTasks(includeSearch = true) {
       const f = state.filters;
-      const q = f.search.trim().toLowerCase();
+      const q = includeSearch && f.search.trim().toLowerCase();
+      const lines = q && new Map(state.docs.map(d => [d.fileName, d.raw.split('\n')]));
       return state.tasks.filter(t => {
         if (f.module && t.module !== f.module) return false;
         if (f.submodule && t.submodule !== f.submodule) return false;
@@ -1928,7 +2150,7 @@
         if (f.area && t.area !== f.area) return false;
         if (f.owner && t.owner !== f.owner) return false;
         if (q) {
-          const hay = [t.title, t.description, t.module, t.submodule, t.phaseName, t.area, t.owner, t.blocker, ...t.subtasks.map(s => s.text)].join(' ').toLowerCase();
+          const hay = [t.id, lines.get(t.fileName)?.[t.lineNumber-1], t.status, t.prio, t.title, t.description, t.module, t.submodule, t.phaseName, t.area, t.owner, t.blocker, ...t.subtasks.map(s => s.text)].join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -1943,24 +2165,126 @@
         : tasks.length;
       document.getElementById('resultCount').textContent = `${effectiveCount} / ${state.tasks.length} tasks`;
 
-      renderMetrics(tasks);
-      if (state.activeView === 'charts') renderCharts(tasks);
+      if (state.activeView === 'orbit') return renderOrbit(tasks, orbitalData(tasks, state.docs));
+      const stats = summarize(tasks);
+      renderMetrics(stats);
+      if (state.activeView === 'charts') renderCharts(tasks, stats);
       if (state.activeView === 'kanban') renderKanban(tasks);
       if (state.activeView === 'table') renderTable(tasks);
       if (state.activeView === 'phases') renderPhases(tasks);
     }
 
-    function renderMetrics(tasks) {
-      const total = tasks.length;
-      const done = tasks.filter(t => t.status === 'done').length;
-      const doing = tasks.filter(t => t.status === 'doing').length;
-      const review = tasks.filter(t => t.status === 'review').length;
-      const blocked = tasks.filter(t => t.status === 'blocked').length;
-      const pending = total - done;
-      const backlog = tasks.filter(t => t.status === 'backlog').length;
-      const pct = total ? Math.round((done / total) * 100) : 0;
-      const highPending = tasks.filter(t => t.status !== 'done' && (t.prio === 'critica' || t.prio === 'alta')).length;
+    const statusOrder = ['done', 'review', 'doing', 'blocked', 'todo', 'backlog'];
+    const summaryRules = {
+      doing: ['Em Andamento', 'var(--st-doing)', t => t.status === 'doing'],
+      pending: ['Pendentes', 'var(--text-primary)', t => t.status !== 'done'],
+      highPending: ['Críticas / Altas', 'var(--prio-alta)', t => t.status !== 'done' && ['critica','alta'].includes(t.prio)],
+      blocked: ['Bloqueadas', 'var(--st-blocked)', t => t.status === 'blocked']
+    };
 
+    function summarize(tasks) {
+      const byStatus = Object.fromEntries(statusOrder.map(key => [key, 0]));
+      const priorities = Object.fromEntries(Object.keys(PRIO_META).map(key => [key, 0]));
+      for (const task of tasks) {
+        byStatus[task.status]++;
+        if (task.status !== 'done') priorities[task.prio]++;
+      }
+      const total = tasks.length;
+      const done = byStatus.done;
+      return { total, done, byStatus, priorities, pending: total - done,
+        highPending: priorities.critica + priorities.alta, pct: total ? Math.round(done * 100 / total) : 0 };
+    }
+
+    const coreKey = '[]';
+
+    function fileCount(tasks, docs = []) {
+      const paths = new Set(docs.flatMap(doc => doc.files || []));
+      for (const task of tasks) {
+        paths.add('/docs/' + task.fileName);
+        for (const file of task.files || []) paths.add(file);
+      }
+      return paths.size;
+    }
+
+    function orbitalData(tasks, docs = []) {
+      const modules = Array.from(Map.groupBy(tasks, t => t.module), ([name, group]) => {
+        const submodules = Array.from(Map.groupBy(group, t => t.submodule || 'Sem submódulo'), ([sub, items]) => ({
+          id: JSON.stringify([name, sub]), moduleName: name, name: sub, tasks: items, mass: fileCount(items), ...summarize(items)
+        }));
+        const sources = docs.filter(doc => doc.meta.module === name);
+        return { id: name, name, color: group[0].moduleColor, submodules,
+          tasks: group, mass: fileCount(group, sources), ...summarize(group) };
+      });
+      return { ...summarize(tasks), modules, tasks, mass: fileCount(tasks, docs) };
+    }
+
+    // Reserve separate rectangles for the disk and its horizontal caption.
+    function orbitalLayout(data) {
+      const count = data.modules.length;
+      const hubs = data.modules.map((mod, index) => {
+        const angle = 2 * Math.PI * index / count;
+        const hubRadius = 56 + 8 * Math.sqrt(mod.mass);
+        const boxes = [{ x:0, y:0, w:hubRadius+3, h:hubRadius+3 }];
+        const nodes = [];
+        const radii = [];
+        for (const [level, base] of [140,230,320].entries()) {
+          const group = mod.submodules.filter(s => (s.done === s.total ? 0 : s.done ? 1 : 2) === level);
+          if (!level) group.sort((a,b) => a.total-b.total);
+          let radius = Math.max(base, (radii.at(-1) || 0) + 90, hubRadius + 54);
+          const start = boxes.length;
+          // Retry the complete orbit at a larger radius when all angles are occupied.
+          while (true) {
+            boxes.length = start;
+            const placed = [];
+            for (const [i, sub] of group.entries()) {
+              const r = 14 + 11 * Math.sqrt(sub.mass);
+              const label = sub.name.length > 20 ? sub.name.slice(0,19) + '…' : sub.name;
+              const width = Math.min(192, Math.max(54, label.length * 10 + 8));
+              const target = group.length === 1 ? (level === 1 ? 100 : 0)
+                : (i / (group.length - 1) - .5) * [180,216,244][level];
+              for (let step = 0; step <= 520; step++) {
+                const degrees = target + Math.ceil(step / 2) * (step % 2 ? -1 : 1);
+                if (Math.abs(degrees) > 129) continue;
+                const a = angle + degrees * Math.PI / 180;
+                const x = radius * Math.cos(a), y = radius * Math.sin(a);
+                const bounds = [{x,y,w:r,h:r}, {x,y:y+r+24,w:width/2,h:21}];
+                if (bounds.some(b => boxes.some(c => Math.abs(b.x-c.x) < b.w+c.w+7 && Math.abs(b.y-c.y) < b.h+c.h+5))) continue;
+                boxes.push(...bounds);
+                placed.push({...sub,x,y,r,label,width,level});
+                break;
+              }
+              if (placed.length <= i) break;
+            }
+            if (placed.length === group.length) {
+              nodes.push(...placed);
+              radii.push(radius);
+              break;
+            }
+            radius += 24;
+          }
+        }
+        return {...mod, r:hubRadius, angle, nodes, radii, boxes};
+      });
+      const outer = Math.max(320, ...hubs.map(h => h.radii[2]));
+      const distance = count <= 2 ? 420 + (outer-320) :
+        Math.max(outer+155, (outer+128)/Math.sin(Math.PI/count));
+      let width = 1680, height = 860;
+      for (const hub of hubs) {
+        hub.x = distance * Math.cos(hub.angle);
+        hub.y = distance * Math.sin(hub.angle);
+        for (const box of hub.boxes) {
+          width = Math.max(width, 2*(Math.abs(hub.x+box.x)+box.w+12));
+          height = Math.max(height, 2*(Math.abs(hub.y+box.y)+box.h+12));
+        }
+      }
+      return {hubs,width,height,
+        hubsById: new Map(hubs.map(h => [h.id,h])),
+        nodesById: new Map(hubs.flatMap(h => h.nodes.map(n => [n.id,n])))
+      };
+    }
+
+    function renderMetrics({total,done,pending,pct,highPending,byStatus}) {
+      const {doing,review,blocked,backlog} = byStatus;
       document.getElementById('metricStrip').innerHTML = `
         <div class="metric-cell">
           <div class="metric-top"><span>Progresso Geral</span><span class="mono">${done}/${total}</span></div>
@@ -2008,7 +2332,13 @@
       if (state.charts[id]) { state.charts[id].destroy(); delete state.charts[id]; }
     }
 
-    function renderCharts(tasks) {
+    function attentionTasks(tasks) {
+      return tasks
+        .filter(t => t.status === 'blocked' || t.status === 'doing' || (t.status !== 'done' && t.prio === 'critica'))
+        .sort((a, b) => (a.status === 'blocked' ? -1 : 1) - (b.status === 'blocked' ? -1 : 1) || PRIO_META[a.prio].rank - PRIO_META[b.prio].rank);
+    }
+
+    function renderCharts(tasks, stats = summarize(tasks)) {
       const isLight = document.documentElement.getAttribute('data-theme') === 'light';
       const textColor = isLight ? '#52525b' : '#a1a1aa';
       const gridColor = isLight ? 'rgba(9,9,11,0.06)' : 'rgba(255,255,255,0.06)';
@@ -2054,7 +2384,7 @@
       // 2. Status Donut
       destroyChart('status');
       const statusKeys = Object.keys(STATUS_META);
-      const statusCounts = statusKeys.map(k => tasks.filter(t => t.status === k).length);
+      const statusCounts = statusKeys.map(k => stats.byStatus[k]);
       const donePct = tasks.length ? Math.round((tasks.filter(t => t.status === 'done').length / tasks.length) * 100) : 0;
       document.getElementById('donutCenter').innerHTML = `
         <div style="font-size:22px; font-weight:700; letter-spacing:-0.03em;" class="num">${donePct}%</div>
@@ -2084,7 +2414,6 @@
 
       // 3. Pending by Priority
       destroyChart('priority');
-      const pending = tasks.filter(t => t.status !== 'done');
       const prioKeys = ['critica', 'alta', 'media', 'baixa'];
       state.charts.priority = new Chart(document.getElementById('chartPriority'), {
         type: 'bar',
@@ -2092,7 +2421,7 @@
           labels: prioKeys.map(k => PRIO_META[k].label),
           datasets: [{
             label: 'Pendentes',
-            data: prioKeys.map(k => pending.filter(t => t.prio === k).length),
+            data: prioKeys.map(k => stats.priorities[k]),
             backgroundColor: prioKeys.map(k => PRIO_META[k].color),
             borderRadius: 5,
             maxBarThickness: 44,
@@ -2153,15 +2482,12 @@
       });
 
       // Attention List
-      const attention = tasks
-        .filter(t => t.status === 'blocked' || t.status === 'doing' || (t.status !== 'done' && t.prio === 'critica'))
-        .sort((a, b) => (a.status === 'blocked' ? -1 : 1) - (b.status === 'blocked' ? -1 : 1) || PRIO_META[a.prio].rank - PRIO_META[b.prio].rank)
-        .slice(0, 7);
+      const attention = attentionTasks(tasks).slice(0, 7);
 
       const attEl = document.getElementById('attentionList');
       attEl.innerHTML = attention.length
         ? attention.map(t => `
-          <div class="list-row" onclick="openTaskModal('${escapeAttr(t.id)}')">
+          <div class="list-row" data-open-task="${escapeAttr(t.id)}" onclick="openTaskModal(this.dataset.openTask)">
             <div style="min-width:0;">
               <div style="font-weight:600; font-size:12.5px; margin-bottom:2px;">${escapeHtml(t.title)}</div>
               <div style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(t.module)} · ${escapeHtml(t.phaseName)}</div>
@@ -2209,7 +2535,7 @@
             </div>
             <div class="sub-pills-wrap">
               ${[...subMap.entries()].sort((a,b) => a[0].localeCompare(b[0])).map(([sub, c]) => `
-                <button class="sub-pill" onclick="selectSubmoduleFilter('${escapeAttr(doc.meta.module)}', '${escapeAttr(sub)}')">
+                <button class="sub-pill" data-module="${escapeAttr(doc.meta.module)}" data-name="${escapeAttr(sub)}" onclick="selectSubmoduleFilter(this.dataset.module, this.dataset.name)">
                   <span>${escapeHtml(sub)}</span>
                   <span class="mono" style="color:${c.done === c.total ? 'var(--st-done)' : 'var(--text-muted)'}">${c.done}/${c.total}</span>
                 </button>
@@ -2241,7 +2567,7 @@
             ${colTasks.map(t => {
               const doneSub = t.subtasks.filter(s => s.done).length;
               return `
-                <article class="kanban-card" draggable="true" data-task-id="${escapeAttr(t.id)}" onclick="openTaskModal('${escapeAttr(t.id)}')">
+                <article class="kanban-card" draggable="true" data-task-id="${escapeAttr(t.id)}" data-open-task="${escapeAttr(t.id)}" onclick="openTaskModal(this.dataset.openTask)">
                   <div class="k-top">
                     <span class="k-mod">
                       <span class="mod-dot" style="background:${t.moduleColor}"></span>
@@ -2302,19 +2628,34 @@
       topScroll.scrollLeft = board.scrollLeft;
     }
 
+    // Serialize writes across tabs. Refuse stale edits instead of overwriting a newer roadmap.
+    async function saveRoadmap(doc, raw) {
+      const write = async () => {
+        const file = await doc.handle.getFile();
+        if (await file.text() !== doc.raw) throw new Error('O arquivo mudou. Atualize o projeto antes de editar.');
+        const stream = await doc.handle.createWritable();
+        try {
+          await stream.write(raw);
+          await stream.close();
+        } catch (error) {
+          await stream.abort().catch(() => {});
+          throw error;
+        }
+      };
+      if (navigator.locks) return navigator.locks.request('repolens:' + doc.fileName,write);
+      return write();
+    }
+
     async function moveTaskStatus(taskId, newStatus) {
       const task = state.tasks.find(t => t.id === taskId);
       if (!task || task.status === newStatus) return;
 
       const doc = state.docs.find(d => d.fileName === task.fileName);
-      task.status = newStatus;
-      task.checked = newStatus === 'done';
-      if (newStatus === 'done') task.progress = 100;
+      const version = projectVersion;
 
       if (state.mode === 'fs' && doc && doc.handle) {
         try {
-          const file = await doc.handle.getFile();
-          const lines = (await file.text()).split(/\r?\n/);
+          const lines = doc.raw.split(/\r?\n/);
           const idx = task.lineNumber - 1;
           if (lines[idx]) {
             let line = lines[idx].replace(/^-\s+\[[ xX]\]/, newStatus === 'done' ? '- [x]' : '- [ ]');
@@ -2322,15 +2663,18 @@
             else if (/@status:\S+/i.test(line)) line = line.replace(/@status:\S+/i, `\`@status:${newStatus}\``);
             else if (newStatus !== 'done') line = `${line} \`@status:${newStatus}\``;
             lines[idx] = line;
-            const w = await doc.handle.createWritable();
-            await w.write(lines.join('\n'));
-            await w.close();
+            await saveRoadmap(doc,lines.join(doc.raw.includes('\r\n') ? '\r\n' : '\n'));
+            if (version !== projectVersion) return;
+            await refreshLocalFolder(true);
             showToast(`Salvo em ${doc.fileName} (L${task.lineNumber}) → ${STATUS_META[newStatus].label}`);
           }
         } catch (err) {
-          showToast('Atualizado em memória (sem permissão de escrita).');
+          showToast(err.message || 'Falha ao salvar. Atualize o projeto.');
         }
       } else {
+        task.status = newStatus;
+        task.checked = newStatus === 'done';
+        if (task.checked) task.progress = 100;
         showToast(`Status alterado para ${STATUS_META[newStatus].label} (modo leitura — conecte a pasta para gravar).`);
       }
       renderSidebarModules();
@@ -2358,7 +2702,7 @@
       }
 
       tbody.innerHTML = list.map(t => `
-        <tr onclick="openTaskModal('${escapeAttr(t.id)}')">
+        <tr data-open-task="${escapeAttr(t.id)}" onclick="openTaskModal(this.dataset.openTask)">
           <td>${renderStatusBadge(t.status)}</td>
           <td>${renderPrioBadge(t.prio)}</td>
           <td>
@@ -2378,7 +2722,7 @@
             <div class="mono" style="font-size:11px; margin-bottom:4px;">${t.progress}%${t.subtasks.length ? ` · ${t.subtasks.filter(s=>s.done).length}/${t.subtasks.length}` : ''}</div>
             <div class="mini-bar"><div class="mini-bar-fill" style="width:${t.progress}%; background:var(--st-done);"></div></div>
           </td>
-          <td class="mono" style="font-size:11.5px; color:var(--text-muted); white-space:nowrap;">${t.due || '—'}</td>
+          <td class="mono" style="font-size:11.5px; color:var(--text-muted); white-space:nowrap;">${escapeHtml(t.due || '—')}</td>
         </tr>
       `).join('');
     }
@@ -2418,7 +2762,7 @@
             </div>
             <div class="phase-body">
               ${pTasks.map(t => `
-                <div class="phase-row" onclick="openTaskModal('${escapeAttr(t.id)}')">
+                <div class="phase-row" data-open-task="${escapeAttr(t.id)}" onclick="openTaskModal(this.dataset.openTask)">
                   <div style="display:flex; align-items:center; gap:9px; min-width:0;">
                     <span class="badge-dot" style="background:${STATUS_META[t.status].color}"></span>
                     <div style="min-width:0;">
@@ -2566,16 +2910,17 @@
 
       if (state.mode === 'fs' && doc.handle) {
         try {
-          const w = await doc.handle.createWritable();
-          await w.write(updatedRaw);
-          await w.close();
+          const version = projectVersion;
+          await saveRoadmap(doc,updatedRaw);
+          if (version !== projectVersion) return;
           closeCreateModal();
           state.lastHash = '';
           await refreshLocalFolder(true);
           showToast(`Tarefa salva diretamente em ${doc.fileName}`);
           return;
         } catch (err) {
-          console.error(err);
+          showToast(err.message || 'Falha ao salvar. Atualize o projeto.');
+          return;
         }
       }
 
@@ -2642,7 +2987,7 @@
           <span class="mono">${escapeHtml(t.fileName)}:${t.lineNumber}</span>
           <div style="display:flex; gap:8px; align-items:center;">
             <span>Status:</span>
-            <select class="select" onchange="moveTaskStatus('${escapeAttr(t.id)}', this.value); closeTaskModal();">
+            <select class="select" data-task="${escapeAttr(t.id)}" onchange="moveTaskStatus(this.dataset.task, this.value); closeTaskModal();">
               ${Object.keys(STATUS_META).map(k => `<option value="${k}" ${t.status === k ? 'selected' : ''}>${STATUS_META[k].label}</option>`).join('')}
             </select>
           </div>
@@ -2655,6 +3000,7 @@
 
     /* ---------------- DATA LOADERS ---------------- */
     async function loadFromHttpManifest(silent = false) {
+      const version = projectVersion;
       const params = new URLSearchParams(window.location.search);
       const manifestUrl = params.get('manifest') || './roadmap.manifest.json';
       try {
@@ -2665,17 +3011,18 @@
         const base = new URL(manifestUrl, window.location.href);
 
         const loaded = [];
-        let combinedHash = '';
+        let combinedHash = 'http:';
         for (let i = 0; i < files.length; i++) {
           const fPath = typeof files[i] === 'string' ? files[i] : files[i].path;
           const fileUrl = new URL(fPath, base);
           const fRes = await fetch(`${fileUrl.href}?t=${Date.now()}`, { cache: 'no-store' });
           if (!fRes.ok) continue;
           const text = await fRes.text();
-          combinedHash += `${fPath}:${text.length}:${text.slice(0, 150)}:${text.slice(-150)}`;
+          combinedHash += `${fPath}:${text.length}:${text}`;
           loaded.push(parseMarkdownDoc(fPath.split('/').pop(), text, i));
         }
 
+        if (version !== projectVersion) return true;
         state.mode = 'http';
         state.manifestUrl = manifestUrl;
         updateSyncIndicator(`Live · ${nowTime()}`, false);
@@ -2692,63 +3039,308 @@
       }
     }
 
-    async function connectLocalFolder() {
-      if (!window.showDirectoryPicker) {
-        showToast('Use Chrome/Edge para Pasta Local ou carregue os arquivos .md manualmente.');
+    // The catalog is shared by the browser profile. The URL selects a project per tab.
+    const projectParam = new URLSearchParams(location.search);
+    const lastProjectKey = 'repolens:last:' + location.pathname;
+    let catalog, currentProject, projectVersion = 0, syncPending = false;
+
+    function openCatalog() {
+      return new Promise((resolve,reject) => {
+        const request = indexedDB.open('RepoLens',1);
+        request.onupgradeneeded = () => request.result.createObjectStore('projects',{keyPath:'id'});
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function projects(method, value) {
+      return new Promise((resolve,reject) => {
+        const tx = catalog.transaction('projects',method.startsWith('get') ? 'readonly' : 'readwrite');
+        const store = tx.objectStore('projects');
+        const request = method === 'getAll' ? store.getAll() : store[method](value);
+        tx.oncomplete = () => resolve(request.result);
+        tx.onabort = () => reject(tx.error);
+      });
+    }
+
+    function projectURL(id) {
+      const url = new URL(location.href);
+      url.hash = '';
+      if (location.protocol === 'file:') {
+        url.hash = id ? 'project=' + id : '';
+        return url.href;
+      }
+      url.searchParams.delete('manifest');
+      if (id) url.searchParams.set('project',id);
+      else url.searchParams.delete('project');
+      return url.href;
+    }
+
+    function setProject(project, remember = true) {
+      projectVersion++;
+      currentProject = project;
+      state.dirHandle = null;
+      state.lastHash = '';
+      state.mode = 'none';
+      state.manifestUrl = null;
+      if (remember) {
+        try {
+          if (project) localStorage.setItem(lastProjectKey,project.id);
+          else localStorage.removeItem(lastProjectKey);
+        } catch { /* Temporary browsing sessions can still open a roadmap. */ }
+      }
+      history.replaceState(null,'',projectURL(project?.id));
+      el('projectDialog').close();
+      el('resumeProject').hidden = true;
+      closeTaskModal();
+      closeCreateModal();
+      selected = highlight = hovered = null;
+      resetCamera();
+      state.docs = [];
+      state.tasks = [];
+      state.phases = [];
+      el('btnClearFilters').click();
+      el('dashboardContent').style.display = 'none';
+      el('emptyState').style.display = 'none';
+      el('loadingOrbit').hidden = false;
+      el('sourceLabel').textContent = '';
+      updateSyncIndicator('Abrindo…',true);
+      el('projectButton').title = project?.name || 'Projetos';
+    }
+
+    function copies(docs) {
+      return docs.map(d => ({name:d.fileName,raw:d.raw}));
+    }
+
+    async function rememberProject(project) {
+      if (!catalog) {
+        showToast('Armazenamento indisponível. Projeto aberto apenas nesta guia.');
         return;
       }
       try {
-        state.dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
-        state.mode = 'fs';
-        state.lastHash = '';
-        await refreshLocalFolder(false);
-      } catch (err) {
-        if (err.name !== 'AbortError') showToast('Não foi possível abrir a pasta.');
+        await projects('put',project);
+      } catch {
+        showToast('O navegador não conseguiu salvar este projeto.');
       }
+    }
+
+    function showSnapshot(project) {
+      state.mode = 'files';
+      state.dirHandle = null;
+      const docs = project.files.map((f,i) => parseMarkdownDoc(f.name,f.raw,i));
+      el('sourceLabel').textContent = 'Cópia local';
+      el('resumeProject').hidden = !project.handle;
+      updateSyncIndicator(project.handle ? 'Autorize a pasta para sincronizar' : 'Cópia importada',true);
+      rebuildStateFromDocs(docs);
+    }
+
+    async function activateProject(project, requestAccess = false, remember = true) {
+      setProject(project,remember);
+      if (project.handle) {
+        try {
+          const options = {mode:'readwrite'};
+          const access = await (requestAccess ? project.handle.requestPermission(options) : project.handle.queryPermission(options));
+          if (currentProject !== project) return;
+          if (access === 'granted') {
+            state.dirHandle = project.handle;
+            await refreshLocalFolder(true);
+            return;
+          }
+        } catch { /* The folder may have moved or permission may have expired. */ }
+      }
+      if (currentProject === project) showSnapshot(project);
+    }
+
+    async function showProjects() {
+      const list = el('projectList');
+      list.replaceChildren();
+      const records = catalog ? await projects('getAll') : [];
+      records.sort((a,b) => a.name.localeCompare(b.name));
+      if (!records.length) list.textContent = catalog ? 'Adicione uma pasta ou importe arquivos Markdown.' : 'Armazenamento local indisponível.';
+      for (const record of records) {
+        const row = document.createElement('div');
+        row.className = 'projectRow';
+        const active = record.id === currentProject?.id;
+        row.innerHTML = `<button class="btn projectName" aria-current="${active}">
+            <strong>${escapeHtml(record.name)}</strong>
+            <small>${active ? 'Atual · ' : ''}${record.handle ? 'Pasta' : 'Importado'} · ${record.files.length} ${record.files.length === 1 ? 'arquivo' : 'arquivos'}</small>
+          </button>
+          <a class="btn" target="_blank" rel="noopener" href="${escapeAttr(projectURL(record.id))}" title="Abrir em nova guia" aria-label="Abrir em nova guia">↗</a>
+          <button class="btn rename" title="Renomear" aria-label="Renomear">✎</button>
+          <button class="btn remove" title="Remover do navegador" aria-label="Remover do navegador">×</button>`;
+        row.querySelector('.projectName').onclick = () => activateProject(record,true);
+        row.querySelector('.rename').onclick = async () => {
+          const name = prompt('Nome do projeto',record.name)?.trim();
+          if (!name) return;
+          const latest = await projects('get',record.id);
+          if (latest) await rememberProject({...latest,name});
+          if (active) {
+            currentProject.name = name;
+            el('projectButton').title = name;
+          }
+          showProjects();
+        };
+        row.querySelector('.remove').onclick = async () => {
+          if (!confirm(`Remover “${record.name}” e sua cópia deste navegador? Os arquivos originais serão mantidos.`)) return;
+          await projects('delete',record.id);
+          if (localStorage.getItem(lastProjectKey) === record.id) localStorage.removeItem(lastProjectKey);
+          if (active) {
+            setProject(null,false);
+            rebuildStateFromDocs([]);
+            updateSyncIndicator('Aguardando',true);
+          }
+          showProjects();
+        };
+        list.append(row);
+      }
+      if (!el('projectDialog').open) el('projectDialog').showModal();
+    }
+
+    async function restoreProject() {
+      try {
+        catalog = await openCatalog();
+        const fragment = new URLSearchParams(location.hash.slice(1));
+        const explicit = fragment.get('project') || projectParam.get('project');
+        if (!explicit && projectParam.has('manifest')) return false;
+        const id = explicit || localStorage.getItem(lastProjectKey);
+        const saved = id && await projects('get',id);
+        if (saved) {
+          await activateProject(saved,false,false);
+          return true;
+        }
+        if (explicit) showToast('Projeto indisponível neste navegador.');
+      } catch { showToast('Não foi possível restaurar a biblioteca local.'); }
+      return false;
+    }
+
+    function bindProjects() {
+      if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+        navigator.serviceWorker.register('./sw.js').catch(() => showToast('Modo offline indisponível.'));
+        window.addEventListener('beforeinstallprompt', event => {
+          event.preventDefault();
+          el('installApp').hidden = false;
+          el('installApp').onclick = async () => {
+            el('installApp').hidden = true;
+            await event.prompt();
+          };
+        });
+      }
+      el('projectButton').onclick = showProjects;
+      el('addFolder').onclick = connectLocalFolder;
+      el('importProject').onclick = () => el('fileInput').click();
+      el('resumeProject').onclick = () => activateProject(currentProject,true);
+      el('projectDialog').onclick = event => {
+        if (event.target === el('projectDialog')) event.target.close();
+      };
+    }
+
+    async function connectLocalFolder() {
+      if (!window.showDirectoryPicker) {
+        el('projectDialog').close();
+        showToast('Use Chrome/Edge para Pasta Local ou importe os arquivos .md.');
+        return;
+      }
+      try {
+        const root = await window.showDirectoryPicker({mode:'readwrite'});
+        let handle = root;
+        try {
+          const docs = await root.getDirectoryHandle('docs');
+          for await (const entry of docs.values()) {
+            if (entry.kind === 'file' && /^roadmap.*\.md$/i.test(entry.name)) {
+              handle = docs;
+              break;
+            }
+          }
+        } catch (err) { if (err.name !== 'NotFoundError') throw err; }
+        const docs = await readFolder(handle);
+        if (!docs.length) {
+          el('projectDialog').close();
+          showToast('Nenhum ROADMAP*.md encontrado na pasta ou em docs/.');
+          return;
+        }
+        const records = catalog ? await projects('getAll') : [];
+        let known;
+        for (const record of records) {
+          if (record.handle && await record.handle.isSameEntry(handle)) known = record;
+        }
+        const project = {id:known?.id || crypto.randomUUID(), handle, files:copies(docs),
+          name:known?.name || docs[0].meta.project || root.name};
+        await rememberProject(project);
+        setProject(project);
+        state.dirHandle = handle;
+        displayFolder(docs);
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          el('projectDialog').close();
+          showToast('Não foi possível abrir a pasta. Confira o acesso e tente novamente.');
+        }
+      }
+    }
+
+    async function readFolder(folder) {
+      const handles = [];
+      for await (const entry of folder.values()) {
+        if (entry.kind === 'file' && /^roadmap.*\.md$/i.test(entry.name)) handles.push(entry);
+      }
+      handles.sort((a,b) => a.name.localeCompare(b.name));
+      return Promise.all(handles.map(async (handle,index) => {
+        const file = await handle.getFile();
+        return parseMarkdownDoc(handle.name,await file.text(),index,handle);
+      }));
+    }
+
+    function displayFolder(docs) {
+      state.mode = 'fs';
+      el('sourceLabel').textContent = state.dirHandle.name + '/';
+      updateSyncIndicator(`Pasta Live · ${nowTime()}`,false);
+      state.lastHash = JSON.stringify(copies(docs));
+      rebuildStateFromDocs(docs);
     }
 
     async function refreshLocalFolder(silent = false) {
       if (!state.dirHandle) return;
-      const entries = [];
-      for await (const [name, handle] of state.dirHandle.entries()) {
-        if (handle.kind === 'file' && /^roadmap.*\.md$/i.test(name)) entries.push({ name, handle });
+      const version = projectVersion;
+      const docs = await readFolder(state.dirHandle);
+      if (version !== projectVersion) return;
+      if (JSON.stringify(copies(docs)) !== state.lastHash) {
+        displayFolder(docs);
+        const project = currentProject;
+        project.files = copies(docs);
+        const saved = catalog && await projects('get',project.id);
+        if (saved && version === projectVersion && JSON.stringify(saved.files) !== state.lastHash)
+          await rememberProject({...saved,files:project.files});
       }
-      if (!entries.length) {
-        for await (const [name, handle] of state.dirHandle.entries()) {
-          if (handle.kind === 'file' && /\.md$/i.test(name) && !/^readme/i.test(name) && !/spec\.md$/i.test(name)) entries.push({ name, handle });
-        }
-      }
-      entries.sort((a, b) => a.name.localeCompare(b.name));
-
-      const docs = [];
-      let hash = '';
-      for (let i = 0; i < entries.length; i++) {
-        const file = await entries[i].handle.getFile();
-        const text = await file.text();
-        hash += `${entries[i].name}:${file.lastModified}:${text.length}`;
-        docs.push(parseMarkdownDoc(entries[i].name, text, i, entries[i].handle));
-      }
-
-      document.getElementById('sourceLabel').textContent = `${state.dirHandle.name}/ (read+write)`;
-      updateSyncIndicator(`Pasta Live · ${nowTime()}`, false);
-      if (hash !== state.lastHash) {
-        state.lastHash = hash;
-        rebuildStateFromDocs(docs);
-        if (!silent) showToast(`${docs.length} arquivo(s) conectado(s) de ${state.dirHandle.name}/`);
-      }
+      if (!silent) showToast(`${docs.length} arquivo(s) sincronizado(s).`);
     }
 
     async function loadFileList(fileList) {
       const files = [...fileList].filter(f => /\.(md|markdown|txt)$/i.test(f.name));
+      el('fileInput').value = '';
       if (!files.length) return;
-      const docs = [];
-      for (let i = 0; i < files.length; i++) docs.push(parseMarkdownDoc(files[i].name, await files[i].text(), i));
-      state.mode = 'files';
-      document.getElementById('sourceLabel').textContent = `${docs.length} arquivo(s)`;
-      updateSyncIndicator(`Carregado · ${nowTime()}`, true);
-      rebuildStateFromDocs(docs);
-      showToast(`${docs.length} arquivo(s) carregado(s).`);
+      try {
+        const docs = await Promise.all(files.map(async (f,i) => parseMarkdownDoc(f.name,await f.text(),i)));
+        const project = {id:crypto.randomUUID(),name:docs[0].meta.project || files[0].name,files:copies(docs)};
+        await rememberProject(project);
+        setProject(project);
+        showSnapshot(project);
+      } catch { showToast('Falha ao importar os arquivos.'); }
     }
+
+    async function syncProject(silent) {
+      if (syncPending) return;
+      const version = projectVersion;
+      syncPending = true;
+      try {
+        if (state.mode === 'http') await loadFromHttpManifest(silent);
+        else if (state.mode === 'fs') await refreshLocalFolder(silent);
+      } catch {
+        if (version === projectVersion && currentProject) {
+          showSnapshot(currentProject);
+          showToast('Pasta indisponível. Exibindo a última cópia salva.');
+        }
+      } finally { syncPending = false; }
+    }
+
 
     function loadDemoData() {
       const demo = `---
@@ -2764,6 +3356,7 @@ color: "#6366f1"
   - [ ] Middleware de permissões
 - [ ] **1.3 Webhook de parceiro** \`@status:blocked\` \`@prio:critica\` \`@area:infra\` \`@blocker:Aguardando liberação de IP\`
 `;
+      setProject(null);
       state.mode = 'demo';
       document.getElementById('sourceLabel').textContent = 'Demo';
       updateSyncIndicator('Demo', true);
@@ -2774,13 +3367,13 @@ color: "#6366f1"
       if (state.syncTimer) clearInterval(state.syncTimer);
       state.syncTimer = setInterval(() => {
         if (!state.autoSync) return;
-        if (state.mode === 'http') loadFromHttpManifest(true);
-        else if (state.mode === 'fs') refreshLocalFolder(true);
+        syncProject(true);
       }, 3000);
     }
 
     function updateSyncIndicator(text, paused) {
       document.getElementById('syncText').textContent = text;
+      el('syncDot').title = text;
       document.getElementById('syncDot').classList.toggle('paused', paused || !state.autoSync);
     }
 
@@ -2873,8 +3466,541 @@ color: "#6366f1"
       });
     }
 
+    const el = id => document.getElementById(id);
+    const camera = {zoom:1,x:0,y:0};
+    let layout, selected, focusedHub, highlight, hovered;
+    const fraction = item => `${item.done}/${item.total}`;
+    const accessible = item => escapeAttr(`${item.name}, ${item.done} de ${item.total} tasks concluídas`);
+    const dot = color => `<i style="background:${color}"></i>`;
+
+    function ring(item, radius, thickness, individual = false) {
+      const segments = individual && item.total <= 12
+        ? item.tasks.map(t => [t.status,1])
+        : statusOrder.filter(k => item.byStatus[k]).map(k => [k,item.byStatus[k]]);
+      let offset = 0;
+      return segments.map(([key,n]) => {
+        const length = 100*n/item.total;
+        const gap = segments.length === 1 ? 0 : Math.min(length*.12, 42/radius);
+        const arc = `<circle r="${radius}" pathLength="100" transform="rotate(-90)" fill="none"
+          stroke="var(--st-${key})" stroke-width="${thickness}" stroke-dasharray="${length-gap} 100"
+          stroke-dashoffset="${-offset-gap/2}"/>`;
+        offset += length;
+        return arc;
+      }).join('');
+    }
+
+    function nucleus(data) {
+      return `<g class="nucleus" data-key="${coreKey}" tabindex="0" role="button" aria-label="${accessible(layout.core)}">
+        <circle r="130" fill="var(--bg-surface)"/>
+        ${ring(data,117,26)}
+        <text y="-2" font-size="49" font-weight="800">${data.pct}%</text>
+        <text y="26" fill="var(--st-done)" letter-spacing="2" font-size="14">CONCLUÍDO</text>
+        <text y="52" class="fraction">${fraction(data)}</text></g>`;
+    }
+
+    function drawMap(data) {
+      const tracks = [], links = [], hubs = [], disks = [], labels = [];
+      for (const hub of layout.hubs) {
+        const {x,y} = hub;
+        const color = CSS.supports('color',hub.color) ? escapeAttr(hub.color) : 'var(--accent)';
+        const owner = `data-owner="${escapeAttr(hub.id)}"`;
+        const key = `data-key="${escapeAttr(hub.id)}"`;
+        tracks.push(`<g ${owner} class="tracks">${hub.radii.map(r => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`);
+        links.push(`<path ${owner} d="M0 0 L${x} ${y}" stroke="${color}" stroke-width="2" opacity=".7"/>`);
+        hubs.push(`<g ${owner} ${key} role="button" tabindex="0" aria-label="${accessible(hub)}"
+          class="hub" style="--tint:${color};transform:translate(${x}px,${y}px)">
+          <circle r="${hub.r}" stroke="${color}" fill="var(--bg-canvas)"/>
+          <circle r="${hub.r-3}" stroke="var(--border-strong)" stroke-width="6" fill="${color}" fill-opacity=".1"/>
+          <circle r="${hub.r-3}" stroke="${color}" stroke-width="6" fill="none" pathLength="100"
+            transform="rotate(-90)" stroke-dasharray="${100*hub.done/(hub.total || 1)} 100"/>
+          <text y="-3" font-weight="700" ${fitText(hub.name,hub.r*2-18)}>${escapeHtml(hub.name)}</text>
+          <text y="20" class="fraction">${hub.pct}% · ${fraction(hub)}</text></g>`);
+        for (const node of hub.nodes) {
+          const nx = x+node.x, ny = y+node.y;
+          const ref = `${owner} data-key="${escapeAttr(node.id)}"`;
+          const halo = node.byStatus.blocked ? 'blocked' : node.byStatus.doing ? 'doing' : node.level === 0 ? 'done' : '';
+          links.push(`<path ${ref} class="wire" stroke="${color}" fill="none"
+            d="M${x} ${y} Q${x+node.x*.5-node.y*.12} ${y+node.y*.5+node.x*.12} ${nx} ${ny}"/>`);
+          disks.push(`<g ${ref} class="sat ${halo}" style="transform:translate(${nx}px,${ny}px)"
+            tabindex="0" role="button" aria-label="${accessible(node)}">
+            <circle r="${node.r}" fill="var(--bg-surface)" stroke="${color}" stroke-width="2"/>
+            ${ring(node,node.r-9,9,true)}</g>`);
+          labels.push(`<g ${ref} class="caption" style="transform:translate(${nx}px,${ny+node.r}px)">
+            <text y="21" ${fitText(node.label,node.width)}>${escapeHtml(node.label)}</text>
+            <text y="41" class="fraction">${fraction(node)}</text></g>`);
+        }
+      }
+      el('map').setAttribute('viewBox',`${-layout.width/2} ${-layout.height/2} ${layout.width} ${layout.height}`);
+      updateScene([...tracks,...links,nucleus(data),...hubs,...disks,...labels].join(''));
+    }
+
+    function fitText(name, width) {
+      return name.length*10 > width ? `textLength="${width}" lengthAdjust="spacingAndGlyphs"` : '';
+    }
+
+    function taskButton(t) {
+      return `<button data-task="${escapeAttr(t.id)}" title="${escapeAttr(t.title)}">
+        ${dot(STATUS_META[t.status].color)}<span>${escapeHtml(t.title)}</span></button>`;
+    }
+
+    function drawPanels(data, tasks) {
+      const max = Math.max(1,...Object.values(data.priorities));
+      const summary = Object.entries(summaryRules).map(([key,[name,color]]) =>
+        `<button data-rule="${key}">${dot(color)}${name}<b>${data.byStatus[key] ?? data[key]}</b></button>`).join('');
+      const bars = Object.entries(PRIO_META).map(([key,meta]) =>
+        `<button data-rule="${key}">${meta.label}<b>${data.priorities[key]}</b>
+          <span class="track"><span style="width:${100*data.priorities[key]/max}%;background:${meta.color}"></span></span>
+        </button>`).join('');
+      el('insights').innerHTML = `<section><h3>Resumo</h3>${summary}<hr>
+        <h3>Pendências por Prioridade</h3>${bars}</section>
+        <section><h3>Atenção Imediata</h3>${attentionTasks(tasks).slice(0,5).map(taskButton).join('') || 'Nada urgente no momento'}</section>`;
+      el('legend').innerHTML = statusOrder.filter(k => !['review','blocked'].includes(k) || data.byStatus[k])
+        .map(k => `<span>${dot(STATUS_META[k].color)}${STATUS_META[k].label}</span>`).join('');
+    }
+
+    function showTasks(id) {
+      clearTimeout(hubTimer);
+      const node = orbitItem(id);
+      if (selected !== node?.id) el('selection').scrollTop = 0;
+      selected = node?.id;
+      el('space').querySelectorAll('[data-key]').forEach(item => {
+        const active = item.dataset.key === selected;
+        item.classList.toggle('chosen', active);
+        item.querySelector('.selectionRing')?.remove();
+        if (active && item.matches('.nucleus,.hub,.sat')) {
+          item.insertAdjacentHTML('beforeend', `<circle class="selectionRing" r="${node.r + 7}"/>`);
+        }
+        if (item.matches('button,[role=button]')) item.setAttribute('aria-pressed',active);
+      });
+      el('selection').hidden = !node;
+      if (!node) return;
+      el('insights').classList.remove('open');
+      el('selection').innerHTML = `<section><button class="closeOrbit" aria-label="Fechar">×</button>
+        <h3>${escapeHtml(node.name)}</h3>
+        <p>${node.pct}% · ${fraction(node)} concluídas · ${fileLabel(node)}</p>
+        <button class="btn" id="scopeKanban">${ICONS.kanban} Abrir Kanban</button>
+        ${statusOrder.filter(k => node.byStatus[k]).map(k => `<h4>${STATUS_META[k].label} · ${node.byStatus[k]}</h4>
+        ${node.tasks.filter(t => t.status === k).map(taskButton).join('')}`).join('')}</section>`;
+      el('selection').querySelector('button').onclick = () => showTasks();
+      el('scopeKanban').onclick = () => openOrbitKanban(id);
+    }
+
+    let hubTimer;
+    const fileLabel = item => item.mass === 1 ? '1 arquivo' : item.mass + ' arquivos';
+
+    function orbitItem(id) {
+      return id === coreKey ? layout.core : layout.hubsById.get(id) || findNode(id);
+    }
+
+    function centerModule(hub) {
+      const map = el('map');
+      const scale = map.getScreenCTM().a;
+      const extentX = Math.max(...hub.boxes.map(b => Math.abs(b.x)+b.w)) + 15;
+      const extentY = Math.max(...hub.boxes.map(b => Math.abs(b.y)+b.h)) + 15;
+      const zoom = Math.max(1, Math.min(2.5, map.clientWidth/(2*extentX*scale), map.clientHeight/(2*extentY*scale)));
+      focusedHub = hub.id;
+      Object.assign(camera,{x:-hub.x*zoom,y:-hub.y*zoom,zoom});
+      moveMap();
+      applyHighlights();
+    }
+
+    function openOrbitKanban(id) {
+      const node = orbitItem(id);
+      if (!node) return;
+      showTasks();
+      resetCamera();
+      const module = id === coreKey ? '' : node.moduleName || node.name;
+      selectSubmoduleFilter(module, findNode(id) ? node.name : '');
+      switchView('kanban');
+    }
+
+    function findNode(id) {
+      return layout?.nodesById.get(id);
+    }
+
+    function renderOrbit(tasks, data) {
+      // Keep node positions and disk sizes stable during search, but count only matches.
+      const searching = state.filters.search.trim();
+      stopMotion();
+      layout = orbitalLayout(searching ? orbitalData(getFilteredTasks(false), state.docs) : data);
+      if (searching) {
+        const matches = new Set(tasks);
+        for (const hub of layout.hubs) {
+          for (const node of hub.nodes) {
+            node.tasks = node.tasks.filter(t => matches.has(t));
+            Object.assign(node,summarize(node.tasks));
+          }
+          hub.tasks = hub.nodes.flatMap(n => n.tasks);
+          Object.assign(hub,summarize(hub.tasks));
+        }
+      }
+      if (focusedHub && !layout.hubs.some(h => h.id === focusedHub)) {
+        focusedHub = null;
+        Object.assign(camera,{zoom:1,x:0,y:0});
+      }
+      el('clearOrbit').hidden = !Object.values(state.filters).some(Boolean);
+      el('crumbProject').textContent = state.docs.find(d => d.meta.project)?.meta.project || 'RepoLens';
+      el('orbitMessage').textContent = tasks.length ? '' : state.tasks.length ? 'Nenhuma task corresponde aos filtros' : 'Nenhuma task encontrada';
+      hovered = null;
+      el('orbitTip').hidden = true;
+      layout.core = {...data, id:coreKey, name:el('crumbProject').textContent, x:0, y:0, r:130};
+      drawMap(data);
+      drawPanels(data,tasks);
+      el('mobileTree').innerHTML = `<svg viewBox="-145 -145 290 290">${nucleus(data)}</svg>` +
+        layout.hubs.map(h => `<details open><summary>${escapeHtml(h.name)} · ${h.pct}% · ${fraction(h)}</summary>
+        ${h.nodes.map(n => `<button data-key="${escapeAttr(n.id)}" data-owner="${escapeAttr(h.id)}">${escapeHtml(n.name)} <b>${fraction(n)}</b></button>`).join('')}</details>`).join('');
+      showTasks(selected);
+      applyHighlights();
+      moveMap();
+    }
+
+    function applyHighlights() {
+      const predicate = summaryRules[highlight]?.[2] || (t => t.prio === highlight && t.status !== 'done');
+      for (const hub of layout.hubs) {
+        hub.match = false;
+        for (const node of hub.nodes) {
+          node.match = node.total && (!highlight || node.tasks.some(predicate));
+          if (node.match) hub.match = true;
+        }
+      }
+      el('space').querySelectorAll('[data-owner]').forEach(element => {
+        const {owner,key} = element.dataset;
+        const hub = layout.hubsById.get(owner);
+        if (!hub) return;
+        const node = key && key !== owner ? findNode(key) : hub;
+        if (!node) return;
+        const active = hovered ? (key === hovered || (key === owner && hub.nodes.some(n => n.id === hovered)))
+          : node.match && (!focusedHub || owner === focusedHub);
+        element.classList.toggle('dim', !active);
+        element.classList.toggle('lit', !!hovered && active);
+      });
+      el('insights').querySelectorAll('[data-rule]').forEach(b => b.setAttribute('aria-pressed',b.dataset.rule === highlight));
+    }
+
+    function inspect(target) {
+      const node = findNode(target?.dataset.key);
+      if (!node && !hovered) return;
+      hovered = node?.id;
+      applyHighlights();
+      const tip = el('orbitTip');
+      tip.hidden = !node;
+      if (!node) return;
+      tip.innerHTML = `<strong>${escapeHtml(node.name)}</strong><p>${node.pct}% · ${fraction(node)} · ${fileLabel(node)}</p>` +
+        statusOrder.filter(k => node.byStatus[k]).map(k => `<div>${dot(STATUS_META[k].color)}${STATUS_META[k].label} · ${node.byStatus[k]}</div>`).join('');
+      const rect = target.getBoundingClientRect();
+      tip.style.left = Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,rect.left+rect.width/2-tip.offsetWidth/2))+'px';
+      tip.style.top = (rect.top > tip.offsetHeight+12 ? rect.top-tip.offsetHeight-10 : rect.bottom+10)+'px';
+    }
+
+    function moveMap() {
+      el('scene').style.transform = `translate(${camera.x}px,${camera.y}px) scale(${camera.zoom})`;
+    }
+    function resetCamera() {
+      clearTimeout(hubTimer);
+      stopMotion();
+      focusedHub = null;
+      Object.assign(camera,{x:0,y:0,zoom:1});
+      moveMap();
+      if (layout) applyHighlights();
+    }
+    function zoomBy(factor,x=0,y=0) {
+      const zoom = Math.max(.6,Math.min(2.5,camera.zoom*factor));
+      camera.x = x+(camera.x-x)*zoom/camera.zoom;
+      camera.y = y+(camera.y-y)*zoom/camera.zoom;
+      camera.zoom = zoom;
+      moveMap();
+    }
+
+    // Displacements are relative to the collision-free layout. Springs between
+    // neighbours transfer motion, and anchors restore each original orbit.
+    let motion;
+    function startMotion(key) {
+      if (motion) {
+        motion.held = motion.bodies.get(key);
+        motion.held.g.classList.add('dragged');
+        return;
+      }
+      const scene = el('scene');
+      const bodies = new Map();
+      const tracks = Array.from(scene.querySelectorAll('.tracks'));
+      const spokes = Array.from(scene.querySelectorAll('path:not(.wire)'));
+      const captions = new Map(Array.from(scene.querySelectorAll('.caption'), g => [g.dataset.key,g]));
+      const wires = new Map(Array.from(scene.querySelectorAll('.wire'), g => [g.dataset.key,g]));
+      for (const g of scene.querySelectorAll('.nucleus,.hub,.sat')) {
+        const id = g.dataset.key;
+        const item = orbitItem(id);
+        const parent = g.matches('.sat') ? bodies.get(g.dataset.owner) : bodies.get(coreKey);
+        const x = item.x + (parent?.x || 0), y = item.y + (parent?.y || 0);
+        const index = layout.hubs.indexOf(item);
+        bodies.set(id, {g, parent, x, y, r:item.r, mass:Math.max(1,item.mass),
+          dx:0,dy:0,vx:0,vy:0, tracks:tracks[index], spoke:spokes[index],
+          caption:captions.get(id), wire:wires.get(id)});
+      }
+      scene.getAnimations({subtree:true}).filter(a => a.effect.getTiming().iterations !== Infinity).forEach(a => a.finish());
+      bodies.get(key).g.classList.add('dragged');
+      motion = { bodies, held:bodies.get(key), last:performance.now(),
+        reduced:matchMedia('(prefers-reduced-motion: reduce)').matches };
+      motion.frame = requestAnimationFrame(stepMotion);
+    }
+
+    function paintMotion(body) {
+      const {g,x,y,dx,dy,parent,caption,wire,tracks,spoke} = body;
+      const px = x+dx, py = y+dy;
+      g.style.transform = `translate(${px}px,${py}px)`;
+      if (!parent) return;
+      const hx = parent.x+parent.dx, hy = parent.y+parent.dy;
+      if (tracks) {
+        tracks.style.transform = `translate(${dx}px,${dy}px)`;
+        spoke.setAttribute('d',`M${hx} ${hy} L${px} ${py}`);
+      } else {
+        caption.style.transform = `translate(${px}px,${py+body.r}px)`;
+        wire.setAttribute('d',`M${hx} ${hy} Q${(hx+px)/2-(py-hy)*.12} ${(hy+py)/2+(px-hx)*.12} ${px} ${py}`);
+      }
+    }
+
+    function stopMotion() {
+      if (!motion) return;
+      cancelAnimationFrame(motion.frame);
+      for (const body of motion.bodies.values()) {
+        body.g.classList.remove('dragged');
+        body.dx = body.dy = 0;
+        paintMotion(body);
+      }
+      motion = null;
+    }
+
+    function stepMotion(now) {
+      const {held,reduced} = motion;
+      const bodies = [...motion.bodies.values()];
+      const dt = Math.min(.024,(now-motion.last)/1000);
+      motion.last = now;
+      for (const b of bodies) {
+        b.fx = -100*b.dx;
+        b.fy = -100*b.dy;
+      }
+      for (const b of bodies) {
+        if (!b.parent) continue;
+        const strength = b.caption ? 86 : 54;
+        const fx = strength*(b.parent.dx-b.dx), fy = strength*(b.parent.dy-b.dy);
+        b.fx += fx;
+        b.fy += fy;
+        b.parent.fx -= fx;
+        b.parent.fy -= fy;
+      }
+      // Repel disks only when they approach, keeping the resting geometry fixed.
+      for (let i=0; i<bodies.length; i++) {
+        const a = bodies[i];
+        for (let j=0; j<i; j++) {
+          const b = bodies[j];
+          const x = a.x+a.dx-b.x-b.dx, y = a.y+a.dy-b.y-b.dy;
+          const distance = Math.hypot(x,y);
+          const overlap = a.r+b.r+12-distance;
+          if (overlap <= 0) continue;
+          const force = 560*overlap/Math.max(1,distance);
+          a.fx += x*force;
+          a.fy += y*force;
+          b.fx -= x*force;
+          b.fy -= y*force;
+        }
+      }
+      let moving = false;
+      for (const b of bodies) {
+        if (b !== held && !reduced) {
+          const drag = Math.exp(-16*dt/Math.sqrt(b.mass));
+          b.vx = (b.vx+b.fx*dt/b.mass)*drag;
+          b.vy = (b.vy+b.fy*dt/b.mass)*drag;
+          b.dx += b.vx*dt;
+          b.dy += b.vy*dt;
+          if (Math.hypot(b.dx,b.dy,b.vx,b.vy) > .15) moving = true;
+        }
+        paintMotion(b);
+      }
+      if (!held && !moving) return stopMotion();
+      motion.frame = requestAnimationFrame(stepMotion);
+    }
+
+    function bindOrbit() {
+      const map = el('map');
+      let drag, moved;
+      map.onwheel = event => {
+        event.preventDefault();
+        const point = new DOMPoint(event.clientX,event.clientY).matrixTransform(map.getScreenCTM().inverse());
+        zoomBy(Math.exp(-event.deltaY*.0015),point.x,point.y);
+      };
+      map.onpointerdown = e => {
+        if (e.button !== 0 || !e.isPrimary) return;
+        if (e.pointerType === 'mouse') e.preventDefault();
+        document.activeElement?.blur?.();
+        moved = false;
+        drag = {x:e.clientX,y:e.clientY,key:e.target.closest('[data-key]')?.dataset.key, pointer:e.pointerId};
+      };
+      map.onpointermove = e => {
+        if (!drag || e.pointerId !== drag.pointer || !e.buttons) return;
+        const dx = e.clientX-drag.x, dy = e.clientY-drag.y;
+        if (!moved && Math.hypot(dx,dy)<4) return;
+        if (!moved) {
+          clearTimeout(hubTimer);
+          inspect();
+          map.setPointerCapture(e.pointerId);
+          if (drag.key) startMotion(drag.key);
+          moved = true;
+        }
+        const scale = map.getScreenCTM().a;
+        drag.x = e.clientX;
+        drag.y = e.clientY;
+        if (drag.key) {
+          const held = motion?.held;
+          if (!held) return;
+          held.dx += dx/(scale*camera.zoom);
+          held.dy += dy/(scale*camera.zoom);
+          held.vx = held.vy = 0;
+          paintMotion(held);
+        } else {
+          camera.x += dx/scale;
+          camera.y += dy/scale;
+          moveMap();
+        }
+      };
+      map.onpointerup = map.onpointercancel = map.onlostpointercapture = e => {
+        if (drag?.pointer !== e.pointerId) return;
+        if (motion) {
+          motion.held?.g.classList.remove('dragged');
+          motion.held = null;
+        }
+        drag = null;
+      };
+      map.onmouseover = e => {
+        if (!motion) inspect(e.target.closest('.sat,.caption'));
+      };
+      map.onmouseleave = () => inspect();
+      map.addEventListener('focusin', map.onmouseover);
+      map.addEventListener('focusout', map.onmouseleave);
+      map.onkeydown = e => {
+        if (['Enter',' '].includes(e.key)) {
+          e.preventDefault();
+          moved = false;
+          e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+        }
+      };
+      el('view-orbit').onclick = e => {
+        if (map.contains(e.target) && moved) return;
+        const target = e.target.closest('[data-key],button');
+        if (!target) {
+          if (map.contains(e.target) || e.target === el('space')) {
+            inspect();
+            showTasks();
+            resetCamera();
+          }
+          return;
+        }
+        const {rule,task,key,scale} = target.dataset;
+        if (task) return openTaskModal(task);
+        if (rule) {
+          highlight = rule === highlight ? null : rule;
+          applyHighlights();
+        }
+        if (scale) zoomBy(Number(scale));
+        if (!key) return;
+        if (e.detail === 2 && selected === key) return openOrbitKanban(key);
+        inspect();
+        if (key === coreKey && focusedHub) resetCamera();
+        showTasks(key);
+        const hub = layout.hubsById.get(key);
+        if (hub) {
+          // Keep the second click under the pointer until the double-click interval passes.
+          hubTimer = setTimeout(() => centerModule(hub), e.detail ? 440 : 0);
+        }
+        if (!e.detail) el('selection').querySelector('button').focus();
+      };
+      el('fit').onclick = resetCamera;
+      el('clearOrbit').onclick = () => {
+        highlight = null;
+        el('btnClearFilters').click();
+      };
+      el('filterToggle').onclick = () => document.body.classList.toggle('filtersOpen');
+      el('summaryToggle').onclick = () => {
+        showTasks();
+        el('insights').classList.toggle('open');
+      };
+      el('railToggle').onclick = () => {
+        if (innerWidth <= 920) el('sidebar').classList.remove('open');
+        else document.body.classList.toggle('expanded');
+      };
+      document.querySelectorAll('[data-view]').forEach(b => b.title = VIEW_LABELS[b.dataset.view]);
+      document.addEventListener('keydown', e => {
+        if (el('projectDialog').open || e.key !== 'Escape' || state.activeView !== 'orbit' || document.querySelector('#taskModal.open,#createModal.open')) return;
+        inspect();
+        if (selected) {
+          const previous = selected;
+          showTasks();
+          if (previous === focusedHub) resetCamera();
+          Array.from(el('space').querySelectorAll('.hub,.sat,.nucleus,#mobileTree button')).find(b => b.dataset.key === previous && b.getClientRects().length)?.focus();
+        }
+        else if (el('insights').classList.contains('open')) el('insights').classList.remove('open');
+        else resetCamera();
+      });
+    }
+
+    function configureOrbit(active) {
+      clearTimeout(hubTimer);
+      stopMotion();
+      document.body.classList.toggle('orbital',active);
+      const search = document.querySelector('.search-box');
+      if (active) {
+        document.body.classList.remove('expanded');
+        el('filterToggle').before(search);
+        el('crumbView').before(el('syncDot'));
+      } else {
+        el('filterStrip').prepend(search);
+        el('syncText').before(el('syncDot'));
+        updateBreadcrumb();
+      }
+      el('btnHeaderNewTask').classList.toggle('btn-primary',active);
+    }
+
+    function updateScene(markup) {
+      const scene = el('scene');
+      const previous = new Map(Array.from(scene.querySelectorAll('.sat,.hub,.caption,.nucleus'),
+        g => [g.classList[0]+g.dataset.key,g]));
+      const focus = document.activeElement.dataset.key;
+      const oldWires = new Map(Array.from(scene.querySelectorAll('.wire'), wire => [wire.dataset.key,wire.getAttribute('d')]));
+      scene.innerHTML = markup;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduce) {
+        for (const wire of scene.querySelectorAll('.wire')) {
+          const path = oldWires.get(wire.dataset.key);
+          if (path && path !== wire.getAttribute('d'))
+            wire.animate([{d:`path("${path}")`},{}],{duration:600,easing:'ease-in-out'});
+        }
+      }
+      for (const group of scene.querySelectorAll('.sat,.hub,.caption,.nucleus')) {
+        if (focus && group.dataset.key === focus && group.hasAttribute('tabindex')) group.focus({preventScroll:true});
+        if (reduce) continue;
+        const old = previous.get(group.classList[0]+group.dataset.key);
+        if (!old) {
+          const delay = group.matches('.nucleus') ? 0 : group.matches('.hub') ? 160 : 320;
+          group.animate([{opacity:0},{}],{duration:500,delay,fill:'backwards'});
+          continue;
+        }
+        if (old.style.transform !== group.style.transform)
+          group.animate([{transform:old.style.transform},{}],{duration:600,easing:'ease-in-out'});
+        group.querySelectorAll('circle').forEach((circle,i) => {
+          const before = old.children[i];
+          if (!before?.matches('circle')) return circle.animate([{opacity:0},{}],600);
+          const from = {};
+          for (const prop of ['stroke','stroke-dasharray','stroke-dashoffset','r']) {
+            const value = before.getAttribute(prop);
+            if (value && value !== circle.getAttribute(prop)) from[prop.replace(/-([a-z])/g, (_,letter) => letter.toUpperCase())] = prop === 'r' ? value+'px' : value;
+          }
+          if (Object.keys(from).length) circle.animate([from,{}],600);
+        });
+      }
+    }
+
     function switchView(view) {
       state.activeView = view;
+      configureOrbit(view === 'orbit');
+      if (!state.tasks.length) updateDashboardVisibility();
       document.querySelectorAll('.nav-item[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view));
       document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === `view-${view}`));
       document.getElementById('crumbView').textContent = VIEW_LABELS[view] || view;
@@ -2898,10 +4024,7 @@ color: "#6366f1"
 
       document.getElementById('btnConnectFolder').onclick = connectLocalFolder;
       document.getElementById('fileInput').onchange = e => loadFileList(e.target.files);
-      document.getElementById('btnRefresh').onclick = () => {
-        if (state.mode === 'http') loadFromHttpManifest(false);
-        else if (state.mode === 'fs') refreshLocalFolder(false);
-      };
+      document.getElementById('btnRefresh').onclick = () => syncProject(false);
       document.getElementById('btnAutoSync').onclick = () => {
         state.autoSync = !state.autoSync;
         document.getElementById('syncDot').classList.toggle('paused', !state.autoSync);
@@ -3001,6 +4124,7 @@ color: "#6366f1"
       document.getElementById('createModal').onclick = e => { if (e.target.id === 'createModal') closeCreateModal(); };
       document.addEventListener('keydown', e => {
         if (e.key === 'Escape') { closeTaskModal(); closeCreateModal(); return; }
+        if (el('projectDialog').open) return;
         const tag = (e.target.tagName || '').toLowerCase();
         if (['input', 'textarea', 'select'].includes(tag)) return;
         if (e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); openCreateModal('todo'); }
@@ -3016,9 +4140,16 @@ color: "#6366f1"
 
     (async function init() {
       hydrateStaticIcons();
+      el('railToggle').innerHTML = ICONS.menu;
+      el('btnOpenFilesLabel').title = 'Selecionar arquivos .md';
+      bindOrbit();
+      configureOrbit(true);
       bindEvents();
       startAutoSyncLoop();
-      const loaded = await loadFromHttpManifest(true);
+      el('projectButton').innerHTML = ICONS.folder + '<span>Projetos</span>';
+      bindProjects();
+      const loaded = await restoreProject() || (location.protocol !== 'file:' && await loadFromHttpManifest(true));
+      el('loadingOrbit').hidden = true;
       if (!loaded) {
         document.getElementById('emptyState').style.display = 'block';
         document.getElementById('dashboardContent').style.display = 'none';

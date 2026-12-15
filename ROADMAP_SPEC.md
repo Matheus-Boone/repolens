@@ -59,7 +59,7 @@ Cada task raiz é um checkbox Markdown padrão (`- [ ]` ou `- [x]`), enriquecido
 
 | Tag | Valores aceitos | Comportamento |
 | :--- | :--- | :--- |
-| `@sub:` (ou `@submodule:`) | Livre (ex.: `Orçamentos`, `Pipelines`, `Segurança`, `Fiscal`, `Campanhas`) | Define o **Submódulo** dentro do Módulo Principal (nível 2 na árvore da sidebar, filtros e gráficos). Padrão: `submodule` do frontmatter ou `Geral`. |
+| `@sub:` (ou `@submodule:`) | Livre (ex.: `Orçamentos`, `Pipelines`, `Segurança`, `Fiscal`, `Campanhas`) | Define o **Submódulo** dentro do Módulo Principal (nível 2 na árvore da sidebar, filtros e gráficos). Padrão: `submodule` do frontmatter ou `Sem submódulo`. |
 | `@status:` | `backlog`, `todo`, `doing`, `review`, `blocked`, `done` | Se omitida e o checkbox for `[x]`, vira `done`. Se `[ ]`, infere pelo nome da seção (`Em Andamento` → `doing`, `Backlog`/`Inbox` → `backlog`, `Bloqueado` → `blocked`, `Revisão` → `review`, padrão → `todo`). |
 | `@prio:` | `critica`, `alta`, `media`, `baixa` | Padrão: `media`. |
 | `@area:` | Livre (ex.: `backend`, `frontend`, `infra`, `ia`, `dados`, `ux`, `fiscal`, `comercial`) | Padrão: `default_area` ou `geral`. |
