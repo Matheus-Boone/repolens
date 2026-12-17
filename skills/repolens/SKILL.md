@@ -68,6 +68,13 @@ Crie `docs/roadmap.manifest.json` apontando para os arquivos de tarefas (evitand
 }
 ```
 
+### 4.1 Gerar Histórico Git Inicial (Custo Zero de Tokens)
+Para popular o card **Últimos Ajustes** (e a timeline futura) com o histórico anterior à primeira abertura **sem gastar tokens lendo o repositório inteiro**, execute o extrator determinístico:
+```bash
+python tools/repolens/history.py .
+```
+*(Ou `python E:\tools\repolens\history.py .` quando usar a instalação central.)* Isso gera `roadmap.history.json` na mesma pasta dos `ROADMAP*.md` a partir dos commits do Git em ~1 segundo.
+
 ### 5. Instalar o Contrato de Manutenção Contínua (Obrigatório — Agnóstico de Agente)
 Para garantir que **qualquer agente de IA futuro** (Gemini, Claude Code, Codex, Cursor, Copilot) mantenha o roadmap sempre sincronizado com a realidade do código sem o usuário precisar lembrar:
 - Detecte quais arquivos de instrução de agentes existem na raiz/configuração do projeto (`AGENTS.md`, `CLAUDE.md`, `.agent/rules/GEMINI.md`, `.cursor/rules/`, `.github/copilot-instructions.md`).
@@ -81,6 +88,7 @@ Para garantir que **qualquer agente de IA futuro** (Gemini, Claude Code, Codex, 
 - **Ao concluir** uma entrega (antes do commit/encerramento): marque `- [x]`, atualize as sub-tasks e mantenha `` `@agent:<Seu Modelo>` ``.
 - **Ao encontrar bloqueio:** marque `` `@status:blocked` `` + `` `@blocker:<motivo>` ``.
 - **Ao criar novas tasks:** inclua `` `@mod:` ``, `` `@sub:` ``, `` `@prio:` ``, `` `@area:` `` e `` `@agent:` ``.
+- **Proteção da branch principal (`main`/`master`):** nunca executar `git push --force` (`-f`), `git reset --hard` sobre commits já enviados ou exclusão da branch principal; em repositórios públicos ou GitHub Pro, ativar o Ruleset `Protect default branch` bloqueando `deletion` e `non_fast_forward`.
 - **Definição de pronto:** nenhuma entrega relevante está concluída enquanto o roadmap não refletir o estado real do código.
 ```
 

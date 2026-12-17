@@ -75,3 +75,17 @@ Cada task raiz é um checkbox Markdown padrão (`- [ ]` ou `- [x]`), enriquecido
 ## 4. Progresso Automático por Sub-tasks
 
 Checkboxes indentados abaixo de uma task raiz (`  - [x]` / `  - [ ]`) calculam automaticamente o percentual de conclusão da task nos cards do Kanban e na Tabela.
+
+---
+
+## 5. Histórico Git e Últimos Ajustes (`roadmap.history.json`)
+
+O RepoLens exibe o card **Últimos Ajustes** na Visão Orbital combinando duas fontes:
+1. **Tempo real (no navegador):** diffs automáticos detectados quando tasks são criadas, iniciadas, concluídas, bloqueadas ou têm sub-tasks marcadas.
+2. **Histórico Git (custo zero de tokens):** arquivo opcional `roadmap.history.json` gerado localmente na mesma pasta dos `ROADMAP*.md` pelo script determinístico `history.py`:
+
+```bash
+python history.py /caminho/do/repositorio
+```
+
+O script lê apenas metadados do Git (`git log` de `ROADMAP*.md` + `--numstat` dos commits de código) e gera marcos enxutos de execução + snapshots por módulo/submódulo.
