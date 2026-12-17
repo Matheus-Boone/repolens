@@ -2,6 +2,7 @@
 import argparse
 import errno
 import http.client
+import json
 import os
 import socket
 import sys
@@ -10,7 +11,9 @@ from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
+
+import history as repolens_history
 
 ROOT = Path(__file__).resolve().parent
 HOST = '127.0.0.1'
@@ -21,7 +24,7 @@ PUBLIC = {
     '/', '/index.html', '/repolens.html', '/sw.js', '/manifest.webmanifest',
     '/icon-192.png', '/icon-512.png', '/vendor/chart.umd.js',
     '/vendor/plus-jakarta-sans.woff2', '/vendor/jetbrains-mono.woff2',
-    '/roadmap.manifest.json', '/examples/ROADMAP.md', '/examples/ROADMAP_API.md',
+    '/roadmap.manifest.json', '/roadmap.history.json', '/examples/ROADMAP.md', '/examples/ROADMAP_API.md', '/examples/roadmap.history.json',
 }
 
 
@@ -32,6 +35,32 @@ class AppHandler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         if sys.stderr is not None:
             super().log_message(*args)
+
+    def send_json(self, code, payload):
+        body = json.dumps(payload, ensure_ascii=False).encode('utf-8')
+        self.send_response(code)
+        self.send_header('Content-Type', 'application/json; charset=utf-8')
+        self.send_header('Content-Length', str(len(body)))
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        parsed = urlsplit(self.path)
+        if parsed.path == '/api/git':
+            params = parse_qs(parsed.query)
+            raw_repo = (params.get('repo') or [''])[0].strip()
+            target = Path(raw_repo).resolve() if raw_repo else ROOT
+            if not target.is_dir():
+                self.send_json(400, {'error': f'Diretório não encontrado: {target}'})
+                return
+            try:
+                _, _, payload, _, _ = repolens_history.build_history_payload(target)
+                self.send_json(200, payload)
+            except Exception as err:
+                self.send_json(400, {'error': str(err)})
+            return
+        super().do_GET()
 
     def send_head(self):
         path = urlsplit(self.path).path

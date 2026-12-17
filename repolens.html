@@ -1210,6 +1210,244 @@
     #view-orbit .track, #view-orbit .track span { display:block; width:100%; height:8px; border-radius:10px; background:var(--border); margin-top:7px }
     #view-orbit .track span { margin:0 }
     #insights [data-task] span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:12px; color:var(--text-primary) }
+    #insights .recent-item { align-items:flex-start; gap:8px; padding:7px 4px }
+    #insights .recent-badge { width:16px; height:16px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; flex:none; margin-top:1px; color:#fff }
+    #insights .recent-body { min-width:0; flex:1; display:flex; flex-direction:column; gap:2px }
+    #insights .recent-title { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:12px; color:var(--text-primary); line-height:1.3 }
+    #insights .recent-meta { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:11px; color:var(--text-muted); font-family:'JetBrains Mono',monospace }
+    #insights .recent-empty { font-size:12px; color:var(--text-muted); line-height:1.5; margin:0 }
+    #insights .recent-empty code { font-size:11px; color:var(--text-secondary) }
+    #insights .section-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; gap:8px }
+    #insights .section-head h3 { margin:0 }
+    #insights .section-head-right { display:inline-flex; align-items:center; gap:8px }
+    #insights .section-count { font-size:11px; color:var(--text-muted); font-family:'JetBrains Mono',monospace }
+    #insights .section-link { width:auto!important; padding:2px 6px!important; font-size:11px; color:var(--accent); border-radius:4px; transition:background .15s,color .15s }
+    #insights .section-link:hover { background:var(--accent-soft); color:var(--text-primary) }
+
+    /* Git Health Pill & Pro Max Popover in Header */
+    .git-pop-wrap { position:relative; display:inline-flex; align-items:center }
+    .git-pill {
+      display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px;
+      border-radius:999px; border:1px solid var(--border-strong); background:var(--bg-surface);
+      color:var(--text-secondary); font-size:11.5px; font-family:'JetBrains Mono',monospace;
+      cursor:pointer; transition:border-color .18s, background .18s, color .18s, box-shadow .18s; white-space:nowrap;
+    }
+    .git-pill:hover, .git-pill[aria-expanded="true"] { border-color:var(--accent); color:var(--text-primary); background:var(--bg-hover) }
+    .git-pill[hidden] { display:none }
+    .git-pill .gp-branch { color:var(--text-primary); font-weight:600; max-width:128px; overflow:hidden; text-overflow:ellipsis }
+    .git-pill .gp-ver { padding:1px 5px; border-radius:4px; background:var(--bg-elevated); border:1px solid var(--border); color:var(--text-secondary); font-size:10.5px }
+    .git-pill .gp-sync { color:#3b82f6 }
+    .git-pill .gp-clean { color:#10b981 }
+    .git-pill .gp-dirty { color:#f59e0b; font-weight:600 }
+    .git-pill .gp-chev { display:inline-flex; opacity:.65; transition:transform .16s }
+    .git-pill[aria-expanded="true"] .gp-chev { transform:rotate(180deg); opacity:1 }
+
+    .git-popover {
+      position:absolute; top:calc(100% + 8px); right:0; width:348px; max-width:calc(100vw - 24px);
+      background:color-mix(in srgb,var(--bg-surface) 94%,transparent);
+      backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+      border:1px solid var(--border-strong); border-radius:12px; box-shadow:var(--shadow-modal);
+      z-index:80; overflow:hidden; transform-origin:top right;
+      animation:gitPopIn .16s cubic-bezier(.16,1,.3,1);
+    }
+    .git-popover[hidden] { display:none }
+    @keyframes gitPopIn { from { opacity:0; transform:translateY(-6px) scale(.98) } to { opacity:1; transform:none } }
+    @keyframes rlSpin { to { transform:rotate(360deg) } }
+    .spinning svg { animation:rlSpin .7s linear infinite }
+    @media(prefers-reduced-motion:reduce) { .git-popover, .spinning svg { animation:none } }
+    .gpop-head {
+      padding:12px 14px; border-bottom:1px solid var(--border);
+      display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+    }
+    .gpop-title-row { display:flex; align-items:center; flex-wrap:wrap; gap:6px }
+    .gpop-sub { margin-top:4px; font-size:11px; color:var(--text-muted); font-family:'JetBrains Mono',monospace }
+    .gpop-ver-chip {
+      padding:2px 6px; border-radius:5px; font-size:11px; font-family:'JetBrains Mono',monospace; font-weight:600;
+      background:var(--bg-elevated); border:1px solid var(--border-strong); color:var(--text-primary);
+    }
+    .gpop-stats {
+      display:grid; grid-template-columns:repeat(5,1fr); gap:5px; padding:10px 12px; border-bottom:1px solid var(--border);
+    }
+    .gpop-stat {
+      padding:6px 2px; border-radius:7px; border:1px solid var(--border); background:var(--bg-canvas);
+      text-align:center; cursor:pointer; transition:border-color .15s, background .15s;
+    }
+    .gpop-stat:hover { border-color:var(--accent); background:var(--bg-hover) }
+    .gpop-stat strong { display:block; font-size:13.5px; font-family:'JetBrains Mono',monospace; color:var(--text-primary); line-height:1.2 }
+    .gpop-stat span { display:block; font-size:9.5px; color:var(--text-muted); margin-top:2px }
+    .gpop-stat.m strong { color:#f59e0b }
+    .gpop-stat.u strong { color:#10b981 }
+    .gpop-stat.s strong { color:#60a5fa }
+    .gpop-stat.d strong { color:#ef4444 }
+    .gpop-stat.i strong { color:var(--text-secondary) }
+    .gpop-subtabs {
+      display:flex; gap:4px; padding:8px 12px 6px; border-bottom:1px solid var(--border);
+    }
+    .gpop-subtab {
+      border:none; background:transparent; color:var(--text-muted); font:inherit; font-size:11.5px; font-weight:600;
+      padding:4px 8px; border-radius:6px; cursor:pointer; transition:background .15s,color .15s;
+    }
+    .gpop-subtab:hover { color:var(--text-primary) }
+    .gpop-subtab.active { background:var(--bg-elevated); color:var(--text-primary) }
+    .gpop-list { max-height:196px; overflow-y:auto; padding:6px 8px }
+    .gpop-row {
+      display:flex; align-items:center; justify-content:space-between; gap:8px;
+      padding:5px 6px; border-radius:6px; font-family:'JetBrains Mono',monospace; font-size:11px;
+    }
+    .gpop-row:hover { background:var(--bg-hover) }
+    .gpop-path { min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-primary) }
+    .gpop-dir { color:var(--text-muted); margin-left:6px; font-size:10.5px }
+    .gpop-foot {
+      padding:10px 12px; border-top:1px solid var(--border); background:var(--bg-canvas);
+      display:flex; align-items:center; justify-content:space-between; gap:8px;
+    }
+
+    /* VIEW 5: GIT & TIMELINE */
+    .git-pulse-bar {
+      display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
+      padding:14px 18px; margin-bottom:18px; border-radius:12px;
+      background:var(--bg-surface); border:1px solid var(--border-strong);
+    }
+    .git-pulse-left { display:flex; align-items:center; flex-wrap:wrap; gap:10px }
+    .git-branch-chip {
+      display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:7px;
+      background:var(--accent-soft); color:var(--accent); font-family:'JetBrains Mono',monospace;
+      font-size:12.5px; font-weight:600; border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);
+    }
+    .git-sync-chip {
+      display:inline-flex; align-items:center; gap:6px; padding:4px 9px; border-radius:7px;
+      background:var(--bg-elevated); border:1px solid var(--border); font-size:12px;
+      font-family:'JetBrains Mono',monospace; color:var(--text-secondary);
+    }
+    .git-sync-chip.ok { color:#10b981; border-color:#10b98140 }
+    .git-sync-chip.ahead { color:#3b82f6; border-color:#3b82f640 }
+    .git-sync-chip.behind { color:#f59e0b; border-color:#f59e0b40 }
+    .git-pulse-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+    .git-grid { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr); gap:18px; align-items:start }
+    .git-card {
+      background:var(--bg-surface); border:1px solid var(--border-strong); border-radius:12px;
+      overflow:hidden; display:flex; flex-direction:column;
+    }
+    .git-card-head {
+      display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+      padding:14px 16px; border-bottom:1px solid var(--border);
+    }
+    .git-card-title { font-size:14px; font-weight:600; color:var(--text-primary); display:flex; align-items:center; gap:8px }
+    .git-tabs {
+      display:inline-flex; padding:3px; border-radius:8px; background:var(--bg-canvas); border:1px solid var(--border); gap:2px;
+    }
+    .git-tab {
+      border:none; background:transparent; color:var(--text-secondary); font:inherit; font-size:12px;
+      font-weight:500; padding:5px 10px; border-radius:6px; cursor:pointer; transition:background .15s,color .15s;
+    }
+    .git-tab:hover { color:var(--text-primary) }
+    .git-tab.active { background:var(--bg-surface); color:var(--text-primary); box-shadow:0 1px 2px rgba(0,0,0,.2) }
+    .git-graph-wrap { position:relative; overflow-x:auto; max-height:680px; overflow-y:auto }
+    .git-commit-row {
+      display:flex; align-items:center; gap:10px; min-height:46px; padding:6px 14px 6px 0;
+      border-bottom:1px solid var(--border); transition:background .15s; position:relative;
+    }
+    .git-commit-row:last-child { border-bottom:none }
+    .git-commit-row:hover { background:var(--bg-hover) }
+    .git-graph-rail { flex:none; display:block; overflow:visible }
+    .git-commit-main { min-width:0; flex:1; display:flex; flex-direction:column; gap:3px }
+    .git-commit-top { display:flex; align-items:center; gap:6px; flex-wrap:wrap }
+    .git-commit-msg { font-size:12.5px; color:var(--text-primary); font-weight:500; line-height:1.35; word-break:break-word }
+    .git-ref {
+      display:inline-flex; align-items:center; padding:1px 6px; border-radius:5px; font-size:10.5px;
+      font-family:'JetBrains Mono',monospace; font-weight:600; line-height:1.4;
+    }
+    .git-ref.head { background:#3b82f625; color:#60a5fa; border:1px solid #3b82f660 }
+    .git-ref.branch { background:#10b98120; color:#34d399; border:1px solid #10b98150 }
+    .git-ref.remote { background:#8b5cf620; color:#c084fc; border:1px solid #8b5cf650 }
+    .git-ref.tag { background:#f59e0b20; color:#fbbf24; border:1px solid #f59e0b50 }
+    .git-commit-meta {
+      display:flex; align-items:center; flex-wrap:wrap; gap:8px; font-size:11px;
+      color:var(--text-muted); font-family:'JetBrains Mono',monospace;
+    }
+    .git-mod-pill {
+      padding:1px 6px; border-radius:4px; background:var(--bg-elevated); border:1px solid var(--border);
+      color:var(--text-secondary); font-family:'Plus Jakarta Sans',sans-serif; font-size:11px;
+    }
+    .git-rm-pill {
+      padding:1px 6px; border-radius:4px; background:#10b9811c; color:#10b981;
+      border:1px solid #10b98140; font-size:10.5px; font-weight:600;
+    }
+    .git-hash-link {
+      color:var(--text-muted); text-decoration:none; padding:1px 5px; border-radius:4px;
+      transition:color .15s, background .15s;
+    }
+    .git-hash-link:hover { color:var(--accent); background:var(--accent-soft) }
+
+    /* Vertical Timeline */
+    .tl-body { padding:14px 18px; max-height:680px; overflow-y:auto }
+    .tl-day { margin-bottom:18px }
+    .tl-day:last-child { margin-bottom:0 }
+    .tl-day-label {
+      font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em;
+      color:var(--text-muted); margin-bottom:10px; font-family:'JetBrains Mono',monospace;
+    }
+    .tl-list { position:relative; padding-left:20px; border-left:1px solid var(--border-strong); margin-left:7px }
+    .tl-item {
+      position:relative; padding:8px 10px; margin-bottom:6px; border-radius:8px; cursor:pointer;
+      transition:background .15s; display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+    }
+    .tl-item:hover { background:var(--bg-hover) }
+    .tl-dot {
+      position:absolute; left:-28px; top:11px; width:15px; height:15px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:700; color:#fff;
+      box-shadow:0 0 0 3px var(--bg-surface);
+    }
+    .tl-item-main { min-width:0; flex:1 }
+    .tl-item-title { font-size:12.5px; color:var(--text-primary); font-weight:500; line-height:1.35 }
+    .tl-item-meta { font-size:11px; color:var(--text-muted); margin-top:3px; font-family:'JetBrains Mono',monospace; display:flex; flex-wrap:wrap; gap:6px }
+
+    /* Working Tree (Smart Grouped Changes) */
+    .wt-stats {
+      display:grid; grid-template-columns:repeat(5,1fr); gap:5px; padding:12px 14px; border-bottom:1px solid var(--border);
+    }
+    .wt-stat {
+      padding:8px 6px; border-radius:8px; background:var(--bg-canvas); border:1px solid var(--border);
+      text-align:center; cursor:pointer; transition:border-color .15s, background .15s;
+    }
+    .wt-stat:hover, .wt-stat.active { border-color:var(--accent); background:var(--bg-hover) }
+    .wt-stat strong { display:block; font-size:16px; font-family:'JetBrains Mono',monospace; color:var(--text-primary) }
+    .wt-stat span { font-size:10.5px; color:var(--text-muted) }
+    .wt-search-bar { padding:10px 14px; border-bottom:1px solid var(--border) }
+    .wt-search-bar input { width:100%; height:30px; font-size:12px }
+    .wt-groups { max-height:520px; overflow-y:auto; padding:8px 10px }
+    .wt-group { margin-bottom:6px; border:1px solid var(--border); border-radius:8px; overflow:hidden; background:var(--bg-canvas) }
+    .wt-group summary {
+      list-style:none; display:flex; align-items:center; justify-content:space-between; gap:8px;
+      padding:7px 10px; cursor:pointer; font-size:12px; color:var(--text-primary); font-weight:600;
+      user-select:none; transition:background .15s;
+    }
+    .wt-group summary::-webkit-details-marker { display:none }
+    .wt-group summary:hover { background:var(--bg-hover) }
+    .wt-dir-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:'JetBrains Mono',monospace; font-size:11.5px }
+    .wt-dir-count { font-size:11px; color:var(--text-muted); font-family:'JetBrains Mono',monospace; flex:none }
+    .wt-file-row {
+      display:flex; align-items:center; justify-content:space-between; gap:8px;
+      padding:5px 10px 5px 14px; border-top:1px solid var(--border); font-size:12px;
+    }
+    .wt-file-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-secondary); font-family:'JetBrains Mono',monospace; font-size:11.5px }
+    .wt-badge {
+      flex:none; min-width:18px; height:18px; padding:0 4px; border-radius:4px;
+      display:inline-flex; align-items:center; justify-content:center;
+      font-size:10.5px; font-weight:700; font-family:'JetBrains Mono',monospace;
+    }
+    .wt-badge.M { background:#f59e0b22; color:#f59e0b }
+    .wt-badge.U { background:#10b98122; color:#10b981 }
+    .wt-badge.A { background:#3b82f622; color:#60a5fa }
+    .wt-badge.D { background:#ef444422; color:#ef4444 }
+    .wt-badge.R { background:#a855f722; color:#c084fc }
+    .wt-badge.C { background:#ef444435; color:#f87171 }
+    .wt-badge.I { background:var(--bg-elevated); color:var(--text-muted); border:1px solid var(--border) }
+    .git-empty-box { padding:28px 18px; text-align:center; color:var(--text-muted); font-size:12.5px; line-height:1.6 }
+    .git-empty-box code { display:inline-block; margin-top:6px; padding:4px 8px; border-radius:6px; background:var(--bg-canvas); border:1px solid var(--border); color:var(--text-primary); font-size:11.5px }
+    @media(max-width:1060px) {
+      .git-grid { grid-template-columns:1fr }
+    }
     #legend { padding:9px 14px; margin:0 8px 18px; display:flex; justify-content:center; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--text-secondary) }
     #controls { position:absolute; top:14px; left:14px; display:flex; gap:4px }
     #controls button { height:28px; padding:0 9px; color:var(--text-secondary) }
@@ -1297,6 +1535,10 @@
           <span class="nav-item-left" data-icon="layers"><span>Fases</span></span>
           <span class="nav-count" id="navCountPhases">0</span>
         </button>
+        <button class="nav-item" data-view="git">
+          <span class="nav-item-left" data-icon="gitBranch"><span>Git &amp; Timeline</span></span>
+          <span class="nav-count" id="navCountGit" style="display:none;">0</span>
+        </button>
       </div>
 
       <div class="sidebar-section" style="flex:1;">
@@ -1334,6 +1576,10 @@
           </div>
         </div>
         <div class="header-right">
+          <div class="git-pop-wrap" id="gitPopoverWrap">
+            <button class="git-pill" id="gitStatusPill" hidden aria-expanded="false" aria-haspopup="dialog" title="Status do Git e arquivos locais"></button>
+            <div class="git-popover" id="gitPopover" hidden role="dialog" aria-label="Status do Git"></div>
+          </div>
           <span id="sourceLabel" class="mono" style="font-size:11.5px; color:var(--text-muted);"></span>
           <button class="btn btn-sm orbitOnly" id="filterToggle">Filtros</button>
           <button class="btn btn-sm orbitOnly" id="clearOrbit" hidden>Limpar</button>
@@ -1536,6 +1782,31 @@
           <section class="view-panel" id="view-phases">
             <div id="phasesContainer"></div>
           </section>
+
+          <!-- VIEW 5: GIT & TIMELINE -->
+          <section class="view-panel" id="view-git">
+            <div id="gitPulseBar" class="git-pulse-bar"></div>
+            <div class="git-grid">
+              <div class="git-card">
+                <div class="git-card-head">
+                  <div class="git-card-title" id="gitMainTitle">Histórico &amp; Grafo Git</div>
+                  <div class="git-tabs" role="tablist" id="gitModeTabs">
+                    <button class="git-tab active" data-git-tab="graph" role="tab">Grafo Git</button>
+                    <button class="git-tab" data-git-tab="timeline" role="tab">Timeline</button>
+                    <button class="git-tab" data-git-tab="roadmap" role="tab">Só Roadmap</button>
+                  </div>
+                </div>
+                <div id="gitMainBody"></div>
+              </div>
+              <div class="git-card">
+                <div class="git-card-head">
+                  <div class="git-card-title" id="gitChangesTitle">Alterações Locais</div>
+                  <span class="mono" style="font-size:11.5px; color:var(--text-muted);" id="gitChangesCount">0</span>
+                </div>
+                <div id="gitChangesBody"></div>
+              </div>
+            </div>
+          </section>
         </div>
       </main>
     </div>
@@ -1690,6 +1961,8 @@
       alert: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
       clock: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
       chevronDown: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
+      gitBranch: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>',
+      externalLink: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
     };
 
     const STATUS_META = {
@@ -1714,6 +1987,7 @@
       kanban: 'Kanban',
       table:  'Pendências',
       phases: 'Fases',
+      git:    'Git & Timeline',
     };
 
     const MODULE_PALETTE = ['#6366f1', '#06b6d4', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'];
@@ -1736,6 +2010,8 @@
       hideEmptyCols: false,
       collapsedModules: new Set(JSON.parse(localStorage.getItem('rl-collapsed-mods') || '[]')),
       charts: {},
+      history: { fileEvents: [], localEvents: [], snapshots: [], git: null, repoPath: '', projectKey: '', lastFileHash: '' },
+      gitUi: { tab: 'graph', statusFilter: 'all', search: '', popTab: 'changes' },
     };
 
     /* ---------------- PARSER ---------------- */
@@ -2013,9 +2289,371 @@
       document.title = `${project} — RepoLens`;
 
       updateDashboardVisibility();
+      recordHistoryDiff(state.tasks);
       renderSidebarModules();
       populateFilterOptions();
       renderAll();
+    }
+
+    /* ---------------- HISTORY & LIVE DIFF ENGINE ---------------- */
+    const HISTORY_EVENT_META = {
+      completed:    { symbol: '✓', label: 'Concluída', color: '#10b981' },
+      started:      { symbol: '▶', label: 'Iniciada',  color: '#f59e0b' },
+      created:      { symbol: '+', label: 'Criada',    color: '#3b82f6' },
+      blocked:      { symbol: '!', label: 'Bloqueada', color: '#ef4444' },
+      review:       { symbol: '◎', label: 'Revisão',   color: '#a855f7' },
+      reopened:     { symbol: '↺', label: 'Reaberta',  color: '#64748b' },
+      subtask_done: { symbol: '✓', label: 'Sub-task',  color: '#06b6d4' },
+      status:       { symbol: '→', label: 'Status',    color: '#64748b' },
+      commit:       { symbol: '●', label: 'Commit',    color: '#818cf8' },
+    };
+
+    function slugKey(str) {
+      return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 64);
+    }
+
+    function taskStableKey(t) {
+      return `${slugKey(t.module)}/${slugKey(t.submodule)}/${slugKey(t.title)}`;
+    }
+
+    function activeHistoryKey() {
+      if (currentProject?.id) return currentProject.id;
+      const proj = state.docs.find(d => d.meta.project)?.meta.project || state.mode || 'default';
+      return slugKey(proj) || 'default';
+    }
+
+    function loadLocalHistory(projKey) {
+      try {
+        const raw = localStorage.getItem('rl-hist:' + projKey);
+        return raw ? JSON.parse(raw) : [];
+      } catch { return []; }
+    }
+
+    function saveLocalHistory(projKey, events) {
+      try {
+        localStorage.setItem('rl-hist:' + projKey, JSON.stringify(events.slice(0, 200)));
+      } catch { /* Quota exceeded or private mode. */ }
+    }
+
+    function loadTaskSnapshot(projKey) {
+      try {
+        const raw = localStorage.getItem('rl-snap:' + projKey);
+        return raw ? JSON.parse(raw) : null;
+      } catch { return null; }
+    }
+
+    function saveTaskSnapshot(projKey, snap) {
+      try {
+        localStorage.setItem('rl-snap:' + projKey, JSON.stringify(snap));
+      } catch { /* Quota exceeded or private mode. */ }
+    }
+
+    function serializeTasksForSnap(tasks) {
+      const map = {};
+      for (const t of tasks) {
+        const subs = {};
+        for (const s of (t.subtasks || [])) subs[slugKey(s.title)] = { title: s.title, done: !!s.done };
+        map[taskStableKey(t)] = {
+          title: t.title, module: t.module, submodule: t.submodule,
+          status: t.status, owner: t.owner || '', subtasks: subs,
+        };
+      }
+      return map;
+    }
+
+    function recordHistoryDiff(tasks) {
+      if (!tasks.length || state.mode === 'demo') return;
+      const projKey = activeHistoryKey();
+      if (state.history.projectKey !== projKey) {
+        state.history.projectKey = projKey;
+        state.history.localEvents = loadLocalHistory(projKey);
+      }
+      const prev = loadTaskSnapshot(projKey);
+      const curr = serializeTasksForSnap(tasks);
+      if (!prev) {
+        saveTaskSnapshot(projKey, curr);
+        return;
+      }
+      const now = new Date().toISOString();
+      const added = [];
+      for (const [key, task] of Object.entries(curr)) {
+        const old = prev[key];
+        if (!old) {
+          const etype = task.status === 'done' ? 'completed' : task.status === 'doing' ? 'started' : 'created';
+          added.push({
+            id: `live:${Date.now().toString(36)}:${slugKey(key).slice(0, 16)}:${etype}`,
+            ts: now, source: 'live', type: etype,
+            module: task.module, submodule: task.submodule, title: task.title, agent: task.owner,
+          });
+          continue;
+        }
+        if (old.status !== task.status) {
+          const etype = task.status === 'done' ? 'completed'
+            : task.status === 'doing' ? 'started'
+            : task.status === 'blocked' ? 'blocked'
+            : task.status === 'review' ? 'review'
+            : old.status === 'done' ? 'reopened' : 'status';
+          added.push({
+            id: `live:${Date.now().toString(36)}:${slugKey(key).slice(0, 16)}:${etype}`,
+            ts: now, source: 'live', type: etype, from: old.status, to: task.status,
+            module: task.module, submodule: task.submodule, title: task.title, agent: task.owner,
+          });
+        } else {
+          const doneSubs = Object.entries(task.subtasks)
+            .filter(([sk, s]) => s.done && !old.subtasks?.[sk]?.done)
+            .map(([, s]) => s.title);
+          if (doneSubs.length) {
+            added.push({
+              id: `live:${Date.now().toString(36)}:${slugKey(key).slice(0, 16)}:sub`,
+              ts: now, source: 'live', type: 'subtask_done',
+              module: task.module, submodule: task.submodule,
+              title: doneSubs.length === 1 ? doneSubs[0] : `${doneSubs.length} sub-tasks em ${task.title}`,
+              taskTitle: task.title, agent: task.owner,
+            });
+          }
+        }
+      }
+      saveTaskSnapshot(projKey, curr);
+      if (added.length) {
+        state.history.localEvents = [...added, ...state.history.localEvents].slice(0, 200);
+        saveLocalHistory(projKey, state.history.localEvents);
+      }
+    }
+
+    function applyHistoryPayload(rawText) {
+      if (!rawText || rawText === state.history.lastFileHash) return false;
+      try {
+        const parsed = typeof rawText === 'string' ? JSON.parse(rawText) : rawText;
+        if (!parsed || !Array.isArray(parsed.events)) return false;
+        state.history.lastFileHash = typeof rawText === 'string' ? rawText : JSON.stringify(parsed);
+        state.history.fileEvents = parsed.events;
+        state.history.snapshots = Array.isArray(parsed.snapshots) ? parsed.snapshots : [];
+        state.history.git = parsed.git || null;
+        if (parsed.repoPath) state.history.repoPath = parsed.repoPath;
+        updateGitStatusPill();
+        return true;
+      } catch { return false; }
+    }
+
+    async function refreshGitLive(silent = false, triggerBtn = null) {
+      if (location.protocol === 'file:') {
+        if (!silent) showToast('Abra via serve.py para atualização Git ao vivo ou rode python history.py.');
+        return false;
+      }
+      const repoParam = state.history.repoPath ? `?repo=${encodeURIComponent(state.history.repoPath)}` : '';
+      if (triggerBtn) triggerBtn.classList.add('spinning');
+      try {
+        const res = await fetch(`/api/git${repoParam}`, { cache: 'no-store' });
+        if (!res.ok) {
+          if (!silent) showToast('Endpoint /api/git indisponível. Rode python history.py ou inicie com serve.py.');
+          return false;
+        }
+        const data = await res.json();
+        state.history.lastFileHash = '';
+        applyHistoryPayload(data);
+        renderAll();
+        if (!el('gitPopover').hidden) renderGitPopover();
+        if (!silent) showToast(`Git atualizado · ${data.git?.branch || 'HEAD'} ${data.git?.version || ''}`.trim());
+        return true;
+      } catch {
+        if (!silent) showToast('Não foi possível consultar /api/git. Rode python history.py.');
+        return false;
+      } finally {
+        if (triggerBtn) triggerBtn.classList.remove('spinning');
+      }
+    }
+
+    function closeGitPopover() {
+      const pop = el('gitPopover');
+      const pill = el('gitStatusPill');
+      if (pop) pop.hidden = true;
+      if (pill) pill.setAttribute('aria-expanded', 'false');
+    }
+
+    function openGitFiltered(filterKey) {
+      closeGitPopover();
+      state.gitUi.statusFilter = filterKey || 'all';
+      switchView('git');
+    }
+
+    function renderGitPopover() {
+      const pop = el('gitPopover');
+      const g = state.history.git;
+      if (!pop || !g) return;
+      const s = g.summary || { total: 0, staged: 0, modified: 0, untracked: 0, deleted: 0, ignored: 0 };
+      const ahead = g.ahead || 0, behind = g.behind || 0;
+      const syncText = !g.upstream
+        ? 'Branch local'
+        : (ahead || behind)
+          ? [ahead ? `↑${ahead} push` : '', behind ? `↓${behind} pull` : ''].filter(Boolean).join(' · ')
+          : 'Sincronizado com origin';
+
+      const popTab = state.gitUi.popTab === 'ignored' ? 'ignored' : 'changes';
+      const list = popTab === 'ignored' ? (g.ignored || []) : (g.changes || []);
+      const preview = list.slice(0, 7);
+
+      pop.innerHTML = `
+        <div class="gpop-head">
+          <div style="min-width:0;">
+            <div class="gpop-title-row">
+              <span class="git-branch-chip" style="padding:2px 8px; font-size:11.5px;">${ICONS.gitBranch}<span>${escapeHtml(g.branch)}</span></span>
+              ${g.version ? `<span class="gpop-ver-chip" title="Versão Git (git describe)">${escapeHtml(g.version)}</span>` : ''}
+            </div>
+            <div class="gpop-sub">${escapeHtml(syncText)}${g.upstream ? ` · ${escapeHtml(g.upstream)}` : ''}</div>
+          </div>
+          <button class="btn btn-sm" id="btnPopGitRefresh" title="Atualizar status Git agora">${ICONS.refresh}</button>
+        </div>
+        <div class="gpop-stats">
+          <button class="gpop-stat m" data-pop-filter="M" title="Ver modificados"><strong>${s.modified || 0}</strong><span>Modif.</span></button>
+          <button class="gpop-stat u" data-pop-filter="U" title="Ver novos"><strong>${s.untracked || 0}</strong><span>Novos</span></button>
+          <button class="gpop-stat s" data-pop-filter="staged" title="Ver staged"><strong>${s.staged || 0}</strong><span>Staged</span></button>
+          <button class="gpop-stat d" data-pop-filter="D" title="Ver removidos"><strong>${s.deleted || 0}</strong><span>Remov.</span></button>
+          <button class="gpop-stat i" data-pop-filter="I" title="Ver ignorados (.gitignore)"><strong>${s.ignored || 0}</strong><span>Ignor.</span></button>
+        </div>
+        <div class="gpop-subtabs">
+          <button class="gpop-subtab ${popTab === 'changes' ? 'active' : ''}" data-pop-tab="changes">Alterações (${s.total || 0})</button>
+          <button class="gpop-subtab ${popTab === 'ignored' ? 'active' : ''}" data-pop-tab="ignored">Ignorados (${s.ignored || 0})</button>
+        </div>
+        <div class="gpop-list">
+          ${preview.length ? preview.map(item => `
+            <div class="gpop-row" title="${escapeAttr(item.path)}">
+              <span class="gpop-path">${escapeHtml(item.file)}${item.dir ? `<span class="gpop-dir">${escapeHtml(item.dir)}</span>` : ''}</span>
+              <span class="wt-badge ${escapeAttr(item.status)}">${escapeHtml(item.status)}</span>
+            </div>`).join('')
+            : `<div style="padding:14px 8px; text-align:center; font-size:11.5px; color:var(--text-muted);">${popTab === 'ignored' ? 'Nenhum arquivo/pasta ignorado encontrado.' : 'Working tree limpo — sem alterações locais.'}</div>`}
+          ${list.length > preview.length ? `<div style="padding:4px 6px; font-size:11px; color:var(--text-muted); text-align:center;">+ ${list.length - preview.length} itens na visão completa</div>` : ''}
+        </div>
+        <div class="gpop-foot">
+          ${g.remoteUrl ? `<a class="btn btn-sm" href="${escapeAttr(g.remoteUrl)}" target="_blank" rel="noopener">${ICONS.externalLink}<span>GitHub</span></a>` : '<span></span>'}
+          <button class="btn btn-sm btn-primary" id="btnPopOpenGit">Abrir Git &amp; Timeline →</button>
+        </div>`;
+
+      el('btnPopGitRefresh').onclick = e => { e.stopPropagation(); refreshGitLive(false, el('btnPopGitRefresh')); };
+      el('btnPopOpenGit').onclick = () => openGitFiltered(popTab === 'ignored' ? 'I' : 'all');
+      pop.querySelectorAll('[data-pop-filter]').forEach(btn => {
+        btn.onclick = () => openGitFiltered(btn.dataset.popFilter);
+      });
+      pop.querySelectorAll('[data-pop-tab]').forEach(btn => {
+        btn.onclick = e => {
+          e.stopPropagation();
+          state.gitUi.popTab = btn.dataset.popTab;
+          renderGitPopover();
+        };
+      });
+    }
+
+    function toggleGitPopover() {
+      const pop = el('gitPopover');
+      const pill = el('gitStatusPill');
+      if (!pop || !state.history.git) return switchView('git');
+      const willOpen = pop.hidden;
+      if (willOpen) {
+        renderGitPopover();
+        pop.hidden = false;
+        pill.setAttribute('aria-expanded', 'true');
+      } else {
+        closeGitPopover();
+      }
+    }
+
+    function updateGitStatusPill() {
+      const pill = el('gitStatusPill');
+      const navBadge = el('navCountGit');
+      const g = state.history.git;
+      if (!pill) return;
+      if (!g) {
+        pill.hidden = true;
+        closeGitPopover();
+        if (navBadge) navBadge.style.display = 'none';
+        return;
+      }
+      const total = g.summary?.total || 0;
+      const syncParts = [];
+      if (g.ahead) syncParts.push(`<span class="gp-sync">↑${g.ahead}</span>`);
+      if (g.behind) syncParts.push(`<span class="gp-dirty">↓${g.behind}</span>`);
+      const verHtml = g.version ? `<span class="gp-ver">${escapeHtml(g.version)}</span>` : '';
+      const statusHtml = total > 0
+        ? `<span class="gp-dirty">${total} alt.</span>`
+        : `<span class="gp-clean">✓ limpo</span>`;
+      pill.innerHTML = `${ICONS.gitBranch}<span class="gp-branch">${escapeHtml(g.branch)}</span>${verHtml}${syncParts.length ? syncParts.join(' ') : ''}${statusHtml}<span class="gp-chev">${ICONS.chevronDown}</span>`;
+      pill.hidden = false;
+      if (navBadge) {
+        navBadge.textContent = total;
+        navBadge.style.display = total > 0 ? '' : 'none';
+      }
+    }
+
+    async function loadHistoryFromFolder(folder) {
+      try {
+        const handle = await folder.getFileHandle('roadmap.history.json');
+        const file = await handle.getFile();
+        return applyHistoryPayload(await file.text());
+      } catch { return false; }
+    }
+
+    async function loadHistoryFromHttp(baseUrl) {
+      try {
+        const url = new URL('./roadmap.history.json', baseUrl);
+        const res = await fetch(`${url.href}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return false;
+        return applyHistoryPayload(await res.text());
+      } catch { return false; }
+    }
+
+    function getMergedHistoryEvents(scopedTasks = null) {
+      const seen = new Set();
+      const merged = [];
+      const all = [...state.history.fileEvents, ...state.history.localEvents];
+      all.sort((a, b) => String(b.ts || '').localeCompare(String(a.ts || '')));
+
+      for (const ev of all) {
+        if (!ev || !ev.title) continue;
+        const bucket = ev.ts ? ev.ts.slice(0, 15) : '';
+        const dedup = `${ev.type}|${slugKey(ev.module)}|${slugKey(ev.title)}|${bucket}`;
+        if (seen.has(ev.id) || seen.has(dedup)) continue;
+        seen.add(ev.id);
+        seen.add(dedup);
+        merged.push(ev);
+      }
+
+      const f = state.filters;
+      const filtered = merged.filter(ev => {
+        if (f.module && ev.module && ev.module !== f.module) return false;
+        if (f.submodule && ev.submodule && ev.submodule !== f.submodule) return false;
+        if (f.owner && ev.agent && ev.agent !== f.owner) return false;
+        if (f.search) {
+          const q = f.search.toLowerCase();
+          const hay = `${ev.title} ${ev.module || ''} ${ev.submodule || ''} ${ev.agent || ''} ${ev.commit || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      return filtered;
+    }
+
+    function findTaskForHistoryEvent(ev) {
+      const needle = slugKey(ev.taskTitle || ev.title);
+      if (!needle) return null;
+      return state.tasks.find(t =>
+        slugKey(t.title) === needle && (!ev.module || slugKey(t.module) === slugKey(ev.module))
+      ) || state.tasks.find(t => slugKey(t.title) === needle) || null;
+    }
+
+    function formatRelativeTime(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      const diffSec = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+      if (diffSec < 60) return 'agora';
+      const mins = Math.floor(diffSec / 60);
+      if (mins < 60) return `há ${mins}m`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `há ${hrs}h`;
+      const days = Math.floor(hrs / 24);
+      if (days === 1) return 'ontem';
+      if (days < 7) return `há ${days}d`;
+      return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '');
     }
 
     function updateDashboardVisibility() {
@@ -2213,6 +2851,8 @@
       if (state.activeView === 'kanban') renderKanban(tasks);
       if (state.activeView === 'table') renderTable(tasks);
       if (state.activeView === 'phases') renderPhases(tasks);
+      if (state.activeView === 'git') renderGitView();
+      updateGitStatusPill();
     }
 
     const statusOrder = ['done', 'review', 'doing', 'blocked', 'todo', 'backlog'];
@@ -2982,6 +3622,355 @@
       );
     }
 
+    /* ---------------- VIEW 5: GIT & TIMELINE ---------------- */
+    const GRAPH_COLORS = ['#6366f1', '#06b6d4', '#10b981', '#f59e0b', '#ec4899', '#a855f7'];
+
+    function formatDayHeading(iso) {
+      if (!iso) return 'Sem data';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return 'Sem data';
+      const today = new Date();
+      const startToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const startDay = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const diffDays = Math.round((startToday - startDay) / 86400000);
+      if (diffDays === 0) return 'Hoje';
+      if (diffDays === 1) return 'Ontem';
+      return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: d.getFullYear() !== today.getFullYear() ? 'numeric' : undefined });
+    }
+
+    function renderGitPulseBar(git) {
+      const bar = el('gitPulseBar');
+      if (!git) {
+        bar.innerHTML = `
+          <div class="git-pulse-left">
+            <span class="git-branch-chip">${ICONS.gitBranch}<span>Git não sincronizado</span></span>
+            <span style="font-size:12px; color:var(--text-muted);">Gere <code>roadmap.history.json</code> ou clique em Atualizar via servidor local.</span>
+          </div>
+          <div class="git-pulse-actions">
+            <button class="btn btn-sm btn-primary" id="btnGitRefreshLive">${ICONS.refresh}<span>Atualizar Git</span></button>
+          </div>`;
+        el('btnGitRefreshLive').onclick = () => refreshGitLive(false);
+        return;
+      }
+
+      const ahead = git.ahead || 0;
+      const behind = git.behind || 0;
+      let syncCls = 'ok';
+      let syncLabel = 'Sincronizado com origin';
+      if (!git.upstream) {
+        syncCls = '';
+        syncLabel = 'Branch local';
+      } else if (ahead && behind) {
+        syncCls = 'behind';
+        syncLabel = `↑${ahead} à frente · ↓${behind} atrás`;
+      } else if (ahead) {
+        syncCls = 'ahead';
+        syncLabel = `↑${ahead} para enviar (push)`;
+      } else if (behind) {
+        syncCls = 'behind';
+        syncLabel = `↓${behind} para puxar (pull)`;
+      }
+
+      const ghLink = git.remoteUrl
+        ? `<a class="btn btn-sm" href="${escapeAttr(git.remoteUrl)}" target="_blank" rel="noopener">${ICONS.externalLink}<span>GitHub</span></a>`
+        : '';
+
+      bar.innerHTML = `
+        <div class="git-pulse-left">
+          <span class="git-branch-chip">${ICONS.gitBranch}<span>${escapeHtml(git.branch)}</span></span>
+          ${git.version ? `<span class="gpop-ver-chip" title="Versão Git (git describe)">${escapeHtml(git.version)}</span>` : ''}
+          <span class="git-sync-chip ${syncCls}">${escapeHtml(syncLabel)}</span>
+          ${git.upstream ? `<span class="mono" style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(git.upstream)}</span>` : ''}
+        </div>
+        <div class="git-pulse-actions">
+          ${ghLink}
+          <button class="btn btn-sm btn-primary" id="btnGitRefreshLive">${ICONS.refresh}<span>Atualizar Git</span></button>
+        </div>`;
+      el('btnGitRefreshLive').onclick = () => refreshGitLive(false, el('btnGitRefreshLive'));
+    }
+
+    function renderGitGraphHtml(git) {
+      const nodes = git?.graph || [];
+      if (!nodes.length) {
+        return `<div class="git-empty-box">
+          Nenhum commit no grafo ainda.<br>
+          Execute no diretório do repositório para gerar o grafo completo com 0 tokens:
+          <div><code>python history.py .</code></div>
+        </div>`;
+      }
+
+      const f = state.filters;
+      const filtered = nodes.filter(n => {
+        if (f.module && n.module && n.module !== f.module) return false;
+        if (f.submodule && n.submodule && n.submodule !== f.submodule) return false;
+        if (f.search) {
+          const q = f.search.toLowerCase();
+          const hay = `${n.subject} ${n.hash} ${n.author} ${n.module || ''} ${n.submodule || ''} ${(n.refs || []).map(r => r.name).join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      if (!filtered.length) return `<div class="git-empty-box">Nenhum commit corresponde aos filtros ativos.</div>`;
+
+      // Lane assignment for SVG Commit Graph
+      const lanes = [];
+      const rows = [];
+      let maxLanes = 1;
+
+      for (const commit of filtered) {
+        let col = lanes.indexOf(commit.hash);
+        if (col === -1) {
+          col = lanes.indexOf(null);
+          if (col === -1) { col = lanes.length; lanes.push(commit.hash); }
+          else lanes[col] = commit.hash;
+        }
+
+        const activeTop = lanes.map((h, idx) => h ? idx : -1).filter(idx => idx >= 0);
+        const parents = commit.parents || [];
+        const links = [];
+
+        if (!parents.length) {
+          lanes[col] = null;
+        } else {
+          const p0 = parents[0];
+          const existing0 = lanes.indexOf(p0);
+          if (existing0 !== -1 && existing0 !== col) {
+            links.push({ from: col, to: existing0, color: GRAPH_COLORS[col % GRAPH_COLORS.length] });
+            lanes[col] = null;
+          } else {
+            lanes[col] = p0;
+            links.push({ from: col, to: col, color: GRAPH_COLORS[col % GRAPH_COLORS.length] });
+          }
+
+          for (let pi = 1; pi < parents.length; pi++) {
+            const p = parents[pi];
+            let pCol = lanes.indexOf(p);
+            if (pCol === -1) {
+              pCol = lanes.indexOf(null);
+              if (pCol === -1) { pCol = lanes.length; lanes.push(p); }
+              else lanes[pCol] = p;
+            }
+            links.push({ from: col, to: pCol, color: GRAPH_COLORS[pCol % GRAPH_COLORS.length] });
+          }
+        }
+
+        while (lanes.length > 1 && lanes[lanes.length - 1] === null) lanes.pop();
+        maxLanes = Math.max(maxLanes, col + 1, lanes.length, ...links.map(l => l.to + 1));
+        const activeBottom = lanes.map((h, idx) => h ? idx : -1).filter(idx => idx >= 0);
+        rows.push({ commit, col, activeTop, activeBottom, links });
+      }
+
+      const laneStep = 16;
+      const padLeft = 14;
+      const rowH = 48;
+      const cy = rowH / 2;
+      const railW = padLeft + Math.min(maxLanes, 8) * laneStep + 8;
+      const remoteUrl = git.remoteUrl || '';
+
+      return `<div class="git-graph-wrap">${rows.map(({ commit, col, activeTop, activeBottom, links }) => {
+        const cx = padLeft + col * laneStep;
+        const nodeColor = GRAPH_COLORS[col % GRAPH_COLORS.length];
+        const parts = [];
+
+        for (const idx of activeTop) {
+          if (idx === col) {
+            parts.push(`<line x1="${cx}" y1="0" x2="${cx}" y2="${cy}" stroke="${nodeColor}" stroke-width="2"/>`);
+          } else if (activeBottom.includes(idx)) {
+            const lx = padLeft + idx * laneStep;
+            parts.push(`<line x1="${lx}" y1="0" x2="${lx}" y2="${rowH}" stroke="${GRAPH_COLORS[idx % GRAPH_COLORS.length]}" stroke-width="2" opacity="0.72"/>`);
+          }
+        }
+        for (const lk of links) {
+          const x1 = padLeft + lk.from * laneStep;
+          const x2 = padLeft + lk.to * laneStep;
+          if (x1 === x2) {
+            parts.push(`<line x1="${x1}" y1="${cy}" x2="${x2}" y2="${rowH}" stroke="${lk.color}" stroke-width="2"/>`);
+          } else {
+            parts.push(`<path d="M${x1} ${cy} C${x1} ${cy + 14}, ${x2} ${cy + 8}, ${x2} ${rowH}" fill="none" stroke="${lk.color}" stroke-width="2"/>`);
+          }
+        }
+        if (commit.isMerge) {
+          parts.push(`<circle cx="${cx}" cy="${cy}" r="5.5" fill="var(--bg-surface)" stroke="${nodeColor}" stroke-width="2.2"/>`);
+          parts.push(`<circle cx="${cx}" cy="${cy}" r="2.2" fill="${nodeColor}"/>`);
+        } else {
+          parts.push(`<circle cx="${cx}" cy="${cy}" r="4.2" fill="${nodeColor}" stroke="var(--bg-surface)" stroke-width="1.5"/>`);
+        }
+
+        const refsHtml = (commit.refs || []).map(r => `<span class="git-ref ${escapeAttr(r.kind)}">${escapeHtml(r.name)}</span>`).join('');
+        const hashHtml = remoteUrl
+          ? `<a class="git-hash-link" href="${escapeAttr(remoteUrl + '/commit/' + commit.fullHash)}" target="_blank" rel="noopener">${escapeHtml(commit.hash)}</a>`
+          : `<span>${escapeHtml(commit.hash)}</span>`;
+        const modLabel = [commit.module, commit.submodule].filter(Boolean).join(' / ');
+        const rmBadge = commit.roadmapCount ? `<span class="git-rm-pill">+${commit.roadmapCount} roadmap</span>` : '';
+
+        return `<div class="git-commit-row">
+          <svg class="git-graph-rail" width="${railW}" height="${rowH}" viewBox="0 0 ${railW} ${rowH}" aria-hidden="true">${parts.join('')}</svg>
+          <div class="git-commit-main">
+            <div class="git-commit-top">
+              ${refsHtml}
+              <span class="git-commit-msg">${escapeHtml(commit.subject)}</span>
+            </div>
+            <div class="git-commit-meta">
+              ${hashHtml}
+              <span>${escapeHtml(commit.author)}</span>
+              <span>${escapeHtml(formatRelativeTime(commit.ts))}</span>
+              ${commit.filesCount ? `<span>${commit.filesCount} arq.</span>` : ''}
+              ${modLabel ? `<span class="git-mod-pill">${escapeHtml(modLabel)}</span>` : ''}
+              ${rmBadge}
+            </div>
+          </div>
+        </div>`;
+      }).join('')}</div>`;
+    }
+
+    function renderVerticalTimelineHtml(onlyRoadmap = false) {
+      let events = getMergedHistoryEvents();
+      if (onlyRoadmap) events = events.filter(ev => ev.source !== 'git');
+      if (!events.length) {
+        return `<div class="git-empty-box">
+          Nenhum marco registrado ainda.<br>
+          Alterações no roadmap entram automaticamente ou via <code>python history.py .</code>
+        </div>`;
+      }
+
+      const groups = new Map();
+      for (const ev of events) {
+        const dayKey = ev.ts ? ev.ts.slice(0, 10) : '0000-00-00';
+        if (!groups.has(dayKey)) groups.set(dayKey, { label: formatDayHeading(ev.ts), items: [] });
+        groups.get(dayKey).items.push(ev);
+      }
+
+      return `<div class="tl-body">${[...groups.values()].map(group => `
+        <div class="tl-day">
+          <div class="tl-day-label">${escapeHtml(group.label)} · ${group.items.length}</div>
+          <div class="tl-list">${group.items.map(ev => {
+            const meta = HISTORY_EVENT_META[ev.type] || HISTORY_EVENT_META.status;
+            const matched = findTaskForHistoryEvent(ev);
+            const scope = [ev.module, ev.submodule].filter(Boolean).join(' / ');
+            const timeStr = ev.ts ? new Date(ev.ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+            return `<div class="tl-item" ${matched ? `data-tl-task="${escapeAttr(matched.id)}"` : ''} title="${escapeAttr(meta.label)}">
+              <span class="tl-dot" style="background:${meta.color}">${meta.symbol}</span>
+              <div class="tl-item-main">
+                <div class="tl-item-title">${escapeHtml(ev.title)}</div>
+                <div class="tl-item-meta">
+                  <span>${escapeHtml(meta.label)}</span>
+                  ${timeStr ? `<span>· ${escapeHtml(timeStr)}</span>` : ''}
+                  ${scope ? `<span>· ${escapeHtml(scope)}</span>` : ''}
+                  ${ev.agent ? `<span>· ${escapeHtml(ev.agent)}</span>` : ''}
+                  ${ev.commit ? `<span>· #${escapeHtml(ev.commit)}</span>` : ''}
+                </div>
+              </div>
+            </div>`;
+          }).join('')}</div>
+        </div>`).join('')}</div>`;
+    }
+
+    function renderWorkingTree(git) {
+      const body = el('gitChangesBody');
+      const countEl = el('gitChangesCount');
+      if (!git) {
+        countEl.textContent = '—';
+        body.innerHTML = `<div class="git-empty-box">Conecte via <code>serve.py</code> ou execute <code>python history.py .</code> para ver alterações locais.</div>`;
+        return;
+      }
+
+      const s = git.summary || { total: 0, staged: 0, modified: 0, untracked: 0, deleted: 0, ignored: 0 };
+      const stFilter = state.gitUi.statusFilter;
+      const showingIgnored = stFilter === 'I';
+      countEl.textContent = showingIgnored
+        ? `${s.ignored || 0} ignorado${(s.ignored || 0) === 1 ? '' : 's'}`
+        : `${s.total} arquivo${s.total === 1 ? '' : 's'}`;
+
+      if (!s.total && !s.ignored) {
+        body.innerHTML = `<div class="git-empty-box">
+          <div style="color:#10b981; font-weight:600; margin-bottom:4px;">Working tree limpo</div>
+          Nenhuma alteração local pendente neste repositório.
+        </div>`;
+        return;
+      }
+
+      const q = (state.gitUi.search || '').trim().toLowerCase();
+      const sourceList = showingIgnored ? (git.ignored || []) : (git.changes || []);
+      const changes = sourceList.filter(c => {
+        if (!showingIgnored) {
+          if (stFilter === 'staged' && !c.staged) return false;
+          if (stFilter === 'M' && c.status !== 'M') return false;
+          if (stFilter === 'U' && c.status !== 'U') return false;
+          if (stFilter === 'D' && c.status !== 'D') return false;
+        }
+        if (q && !c.path.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const byDir = new Map();
+      for (const c of changes) {
+        const dir = c.dir || '(raiz)';
+        if (!byDir.has(dir)) byDir.set(dir, []);
+        byDir.get(dir).push(c);
+      }
+      const sortedDirs = [...byDir.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+
+      body.innerHTML = `
+        <div class="wt-stats">
+          <button class="wt-stat ${stFilter === 'all' ? 'active' : ''}" data-wt-filter="all"><strong>${s.total}</strong><span>Total</span></button>
+          <button class="wt-stat ${stFilter === 'staged' ? 'active' : ''}" data-wt-filter="staged"><strong>${s.staged}</strong><span>Staged</span></button>
+          <button class="wt-stat ${stFilter === 'M' ? 'active' : ''}" data-wt-filter="M"><strong>${s.modified}</strong><span>Modif.</span></button>
+          <button class="wt-stat ${stFilter === 'U' ? 'active' : ''}" data-wt-filter="U"><strong>${s.untracked}</strong><span>Novos</span></button>
+          <button class="wt-stat ${stFilter === 'I' ? 'active' : ''}" data-wt-filter="I" title="Arquivos e pastas no .gitignore"><strong>${s.ignored || 0}</strong><span>Ignor.</span></button>
+        </div>
+        <div class="wt-search-bar">
+          <input type="text" class="input" id="wtSearchInput" placeholder="${showingIgnored ? 'Filtrar ignorados (.gitignore)...' : 'Filtrar arquivo ou pasta...'}" value="${escapeAttr(state.gitUi.search)}" />
+        </div>
+        <div class="wt-groups">
+          ${sortedDirs.length ? sortedDirs.map(([dir, files], idx) => `
+            <details class="wt-group" ${idx < 3 || q ? 'open' : ''}>
+              <summary>
+                <span class="wt-dir-name" title="${escapeAttr(dir)}">${escapeHtml(dir)}</span>
+                <span class="wt-dir-count">${files.length}</span>
+              </summary>
+              ${files.map(f => `
+                <div class="wt-file-row" title="${escapeAttr(f.path)}">
+                  <span class="wt-file-name">${escapeHtml(f.file)}</span>
+                  <span class="wt-badge ${escapeAttr(f.status)}">${escapeHtml(f.status)}</span>
+                </div>`).join('')}
+            </details>`).join('') : `<div class="git-empty-box">${showingIgnored ? 'Nenhum item ignorado corresponde ao filtro.' : 'Nenhum arquivo corresponde ao filtro.'}</div>`}
+        </div>`;
+
+      body.querySelectorAll('[data-wt-filter]').forEach(btn => {
+        btn.onclick = () => {
+          state.gitUi.statusFilter = btn.dataset.wtFilter;
+          renderWorkingTree(git);
+        };
+      });
+      const input = el('wtSearchInput');
+      if (input) {
+        input.oninput = () => {
+          state.gitUi.search = input.value;
+          renderWorkingTree(git);
+          const restored = el('wtSearchInput');
+          if (restored) { restored.focus(); restored.setSelectionRange(restored.value.length, restored.value.length); }
+        };
+      }
+    }
+
+    function renderGitView() {
+      const git = state.history.git;
+      renderGitPulseBar(git);
+      renderWorkingTree(git);
+
+      const mainBody = el('gitMainBody');
+      const tab = state.gitUi.tab || 'graph';
+      el('gitModeTabs').querySelectorAll('.git-tab').forEach(b => b.classList.toggle('active', b.dataset.gitTab === tab));
+
+      if (tab === 'graph') mainBody.innerHTML = renderGitGraphHtml(git);
+      else if (tab === 'timeline') mainBody.innerHTML = renderVerticalTimelineHtml(false);
+      else mainBody.innerHTML = renderVerticalTimelineHtml(true);
+
+      mainBody.querySelectorAll('[data-tl-task]').forEach(row => {
+        row.onclick = () => openTaskModal(row.dataset.tlTask);
+      });
+    }
+
     /* ---------------- DETAIL MODAL ---------------- */
     function openTaskModal(taskId) {
       const t = state.tasks.find(x => x.id === taskId);
@@ -3063,6 +4052,7 @@
           loaded.push(parseMarkdownDoc(fPath.split('/').pop(), text, i));
         }
 
+        const histUpdated = await loadHistoryFromHttp(base);
         if (version !== projectVersion) return true;
         state.mode = 'http';
         state.manifestUrl = manifestUrl;
@@ -3073,6 +4063,8 @@
           state.lastHash = combinedHash;
           rebuildStateFromDocs(loaded);
           if (!silent) showToast(`${loaded.length} roadmap(s) sincronizado(s).`);
+        } else if (histUpdated && state.activeView === 'orbit') {
+          renderAll();
         }
         return true;
       } catch {
@@ -3140,6 +4132,8 @@
       state.docs = [];
       state.tasks = [];
       state.phases = [];
+      state.history = { fileEvents: [], localEvents: [], snapshots: [], git: null, repoPath: '', projectKey: '', lastFileHash: '' };
+      updateGitStatusPill();
       el('btnClearFilters').click();
       el('dashboardContent').style.display = 'none';
       el('emptyState').style.display = 'none';
@@ -3315,6 +4309,7 @@
         await rememberProject(project);
         setProject(project);
         state.dirHandle = handle;
+        await loadHistoryFromFolder(handle);
         displayFolder(docs);
       } catch (err) {
         if (err.name !== 'AbortError') {
@@ -3347,7 +4342,7 @@
     async function refreshLocalFolder(silent = false) {
       if (!state.dirHandle) return;
       const version = projectVersion;
-      const docs = await readFolder(state.dirHandle);
+      const [docs, histUpdated] = await Promise.all([readFolder(state.dirHandle), loadHistoryFromFolder(state.dirHandle)]);
       if (version !== projectVersion) return;
       if (JSON.stringify(copies(docs)) !== state.lastHash) {
         displayFolder(docs);
@@ -3356,6 +4351,8 @@
         const saved = catalog && await projects('get',project.id);
         if (saved && version === projectVersion && JSON.stringify(saved.files) !== state.lastHash)
           await rememberProject({...saved,files:project.files});
+      } else if (histUpdated && state.activeView === 'orbit') {
+        renderAll();
       }
       if (!silent) showToast(`${docs.length} arquivo(s) sincronizado(s).`);
     }
@@ -3589,6 +4586,25 @@ color: "#6366f1"
         ${dot(STATUS_META[t.status].color)}<span>${escapeHtml(t.title)}</span></button>`;
     }
 
+    function recentEventButton(ev) {
+      const meta = HISTORY_EVENT_META[ev.type] || HISTORY_EVENT_META.status;
+      const matched = findTaskForHistoryEvent(ev);
+      const rel = formatRelativeTime(ev.ts);
+      const scope = ev.submodule || ev.module || '';
+      const subBits = [rel, scope, ev.commit ? `#${ev.commit}` : ''].filter(Boolean).join(' · ');
+      const tip = [meta.label, ev.title, ev.agent ? `(${ev.agent})` : '', ev.commit ? `[${ev.commit}]` : ''].filter(Boolean).join(' ');
+      const attr = matched
+        ? `data-task="${escapeAttr(matched.id)}"`
+        : `data-history="${escapeAttr(ev.id)}"`;
+      return `<button class="recent-item" ${attr} title="${escapeAttr(tip)}">
+        <span class="recent-badge" style="background:${meta.color}" aria-hidden="true">${meta.symbol}</span>
+        <span class="recent-body">
+          <span class="recent-title">${escapeHtml(ev.title)}</span>
+          <span class="recent-meta">${escapeHtml(subBits || meta.label)}</span>
+        </span>
+      </button>`;
+    }
+
     function drawPanels(data, tasks) {
       const max = Math.max(1,...Object.values(data.priorities));
       const summary = Object.entries(summaryRules).map(([key,[name,color]]) =>
@@ -3597,9 +4613,16 @@ color: "#6366f1"
         `<button data-rule="${key}">${meta.label}<b>${data.priorities[key]}</b>
           <span class="track"><span style="width:${100*data.priorities[key]/max}%;background:${meta.color}"></span></span>
         </button>`).join('');
+      const recentEvents = getMergedHistoryEvents(tasks);
+      const recentBody = recentEvents.length
+        ? recentEvents.slice(0,5).map(recentEventButton).join('')
+        : `<p class="recent-empty">Mudanças no roadmap aparecem aqui. Para importar o histórico Git, rode <code>python history.py</code>.</p>`;
+      const recentCount = recentEvents.length ? `<span class="section-count">${recentEvents.length}</span>` : '';
+      const recentAction = `<span class="section-head-right">${recentCount}<button class="section-link" data-open-git="1">Ver tudo →</button></span>`;
       el('insights').innerHTML = `<section><h3>Resumo</h3>${summary}<hr>
         <h3>Pendências por Prioridade</h3>${bars}</section>
-        <section><h3>Atenção Imediata</h3>${attentionTasks(tasks).slice(0,5).map(taskButton).join('') || 'Nada urgente no momento'}</section>`;
+        <section><h3>Atenção Imediata</h3>${attentionTasks(tasks).slice(0,5).map(taskButton).join('') || 'Nada urgente no momento'}</section>
+        <section><div class="section-head"><h3>Últimos Ajustes</h3>${recentAction}</div>${recentBody}</section>`;
       el('legend').innerHTML = statusOrder.filter(k => !['review','blocked'].includes(k) || data.byStatus[k])
         .map(k => `<span>${dot(STATUS_META[k].color)}${STATUS_META[k].label}</span>`).join('');
     }
@@ -3939,8 +4962,19 @@ color: "#6366f1"
           }
           return;
         }
-        const {rule,task,key,scale} = target.dataset;
+        const {rule,task,key,scale,history:histId,openGit} = target.dataset;
+        if (openGit) return switchView('git');
         if (task) return openTaskModal(task);
+        if (histId) {
+          const ev = getMergedHistoryEvents().find(item => item.id === histId);
+          if (ev) {
+            const hub = [...layout.hubsById.values()].find(h => slugKey(h.name) === slugKey(ev.module));
+            if (hub) { showTasks(hub.id); centerModule(hub); }
+            const info = [ev.commit ? `Commit ${ev.commit}` : (HISTORY_EVENT_META[ev.type]?.label || 'Ajuste'), ev.agent, ev.title].filter(Boolean).join(' · ');
+            showToast(info);
+          }
+          return;
+        }
         if (rule) {
           highlight = rule === highlight ? null : rule;
           applyHighlights();
@@ -4062,6 +5096,17 @@ color: "#6366f1"
 
       document.getElementById('btnNewTask').onclick = () => openCreateModal('todo');
       document.getElementById('btnHeaderNewTask').onclick = () => openCreateModal('todo');
+      el('gitStatusPill').onclick = e => { e.stopPropagation(); toggleGitPopover(); };
+      document.addEventListener('click', e => {
+        if (!el('gitPopover').hidden && !el('gitPopoverWrap').contains(e.target)) closeGitPopover();
+      });
+      el('gitModeTabs').onclick = e => {
+        const btn = e.target.closest('[data-git-tab]');
+        if (!btn) return;
+        state.gitUi.tab = btn.dataset.gitTab;
+        el('gitModeTabs').querySelectorAll('.git-tab').forEach(b => b.classList.toggle('active', b === btn));
+        renderGitView();
+      };
       document.getElementById('newTaskDoc').onchange = populateCreatePhases;
       document.getElementById('newTaskPhase').onchange = e => {
         document.getElementById('newPhaseNameWrap').style.display = e.target.value === '__NEW_PHASE__' ? 'flex' : 'none';
@@ -4168,7 +5213,7 @@ color: "#6366f1"
       document.getElementById('taskModal').onclick = e => { if (e.target.id === 'taskModal') closeTaskModal(); };
       document.getElementById('createModal').onclick = e => { if (e.target.id === 'createModal') closeCreateModal(); };
       document.addEventListener('keydown', e => {
-        if (e.key === 'Escape') { closeTaskModal(); closeCreateModal(); return; }
+        if (e.key === 'Escape') { closeGitPopover(); closeTaskModal(); closeCreateModal(); return; }
         if (el('projectDialog').open) return;
         const tag = (e.target.tagName || '').toLowerCase();
         if (['input', 'textarea', 'select'].includes(tag)) return;

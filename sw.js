@@ -1,5 +1,5 @@
 const prefix = 'repolens-' + self.registration.scope + '-';
-const cacheName = prefix + '1.0.1';
+const cacheName = prefix + '1.2.1';
 const shell = [
   'index.html', 'repolens.html', 'manifest.webmanifest', 'icon-192.png',
   'icon-512.png', 'vendor/chart.umd.js',
@@ -7,7 +7,11 @@ const shell = [
 ].map(path => new URL(path, self.registration.scope).href);
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(shell)));
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    await cache.addAll(shell);
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', event => {
@@ -29,6 +33,12 @@ self.addEventListener('fetch', event => {
   if (!shell.includes(path)) return;
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
-    return await cache.match(path) || fetch(event.request);
+    try {
+      const fresh = await fetch(event.request);
+      if (fresh.ok) cache.put(path, fresh.clone());
+      return fresh;
+    } catch {
+      return await cache.match(path);
+    }
   })());
 });
