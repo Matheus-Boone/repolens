@@ -213,13 +213,18 @@ def parse_roadmap_markdown(file_name: str, raw: str) -> list:
 
 
 def run_git(repo: Path, args: list) -> str:
+    kwargs = {}
+    if os.name == "nt":
+        kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
     proc = subprocess.run(
         ["git", *args],
         cwd=str(repo),
+        stdin=subprocess.DEVNULL,
         capture_output=True,
         text=True,
         encoding="utf-8",
         errors="replace",
+        **kwargs,
     )
     if proc.returncode != 0:
         return ""
