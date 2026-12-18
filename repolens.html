@@ -2010,7 +2010,7 @@
       hideEmptyCols: false,
       collapsedModules: new Set(JSON.parse(localStorage.getItem('rl-collapsed-mods') || '[]')),
       charts: {},
-      history: { fileEvents: [], localEvents: [], snapshots: [], git: null, repoPath: '', projectKey: '', lastFileHash: '' },
+      history: { fileEvents: [], localEvents: [], snapshots: [], git: null, repoPath: '', projectKey: '', lastFileHash: '', lastGitSig: '', liveGitActive: false },
       gitUi: { tab: 'graph', statusFilter: 'all', search: '', popTab: 'changes' },
     };
 
@@ -2436,11 +2436,25 @@
       } catch { return false; }
     }
 
+    let gitSyncPending = false;
+
+    function computeGitSignature(data) {
+      if (!data) return '';
+      return JSON.stringify({
+        git: data.git || null,
+        eventsLen: Array.isArray(data.events) ? data.events.length : 0,
+        topEvent: data.events?.[0]?.id || '',
+        snapsLen: Array.isArray(data.snapshots) ? data.snapshots.length : 0,
+      });
+    }
+
     async function refreshGitLive(silent = false, triggerBtn = null) {
       if (location.protocol === 'file:') {
         if (!silent) showToast('Abra via serve.py para atualização Git ao vivo ou rode python history.py.');
         return false;
       }
+      if (gitSyncPending) return false;
+      gitSyncPending = true;
       const repoParam = state.history.repoPath ? `?repo=${encodeURIComponent(state.history.repoPath)}` : '';
       if (triggerBtn) triggerBtn.classList.add('spinning');
       try {
@@ -2450,16 +2464,22 @@
           return false;
         }
         const data = await res.json();
+        state.history.liveGitActive = true;
+        const sig = computeGitSignature(data);
+        const changed = sig !== state.history.lastGitSig;
+        state.history.lastGitSig = sig;
+        if (!changed && silent) return false;
         state.history.lastFileHash = '';
         applyHistoryPayload(data);
-        renderAll();
         if (!el('gitPopover').hidden) renderGitPopover();
+        if (!silent || state.activeView === 'git' || state.activeView === 'orbit') renderAll();
         if (!silent) showToast(`Git atualizado · ${data.git?.branch || 'HEAD'} ${data.git?.version || ''}`.trim());
         return true;
       } catch {
         if (!silent) showToast('Não foi possível consultar /api/git. Rode python history.py.');
         return false;
       } finally {
+        gitSyncPending = false;
         if (triggerBtn) triggerBtn.classList.remove('spinning');
       }
     }
@@ -2552,6 +2572,7 @@
         renderGitPopover();
         pop.hidden = false;
         pill.setAttribute('aria-expanded', 'true');
+        refreshGitLive(true, el('btnPopGitRefresh'));
       } else {
         closeGitPopover();
       }
@@ -2585,6 +2606,7 @@
     }
 
     async function loadHistoryFromFolder(folder) {
+      if (state.history.liveGitActive) return false;
       try {
         const handle = await folder.getFileHandle('roadmap.history.json');
         const file = await handle.getFile();
@@ -2593,6 +2615,7 @@
     }
 
     async function loadHistoryFromHttp(baseUrl) {
+      if (state.history.liveGitActive) return false;
       try {
         const url = new URL('./roadmap.history.json', baseUrl);
         const res = await fetch(`${url.href}?t=${Date.now()}`, { cache: 'no-store' });
@@ -4132,7 +4155,7 @@
       state.docs = [];
       state.tasks = [];
       state.phases = [];
-      state.history = { fileEvents: [], localEvents: [], snapshots: [], git: null, repoPath: '', projectKey: '', lastFileHash: '' };
+      state.history = { fileEvents: [], localEvents: [], snapshots: [], git: null, repoPath: '', projectKey: '', lastFileHash: '', lastGitSig: '', liveGitActive: false };
       updateGitStatusPill();
       el('btnClearFilters').click();
       el('dashboardContent').style.display = 'none';
@@ -4409,9 +4432,14 @@ color: "#6366f1"
 
     function startAutoSyncLoop() {
       if (state.syncTimer) clearInterval(state.syncTimer);
+      let gitTick = 0;
       state.syncTimer = setInterval(() => {
-        if (!state.autoSync) return;
+        if (!state.autoSync || document.hidden) return;
         syncProject(true);
+        gitTick = (gitTick + 1) % 2;
+        if (gitTick === 0 && location.protocol !== 'file:' && (state.history.repoPath || state.history.git)) {
+          refreshGitLive(true);
+        }
       }, 3000);
     }
 
