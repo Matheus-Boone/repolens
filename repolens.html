@@ -102,6 +102,46 @@
       --shadow-modal: 0 24px 64px rgba(9, 9, 11, 0.16);
     }
 
+    /* Catppuccin Mocha — Conforto Ocular */
+    [data-theme="mocha"] {
+      --bg-canvas: #1e1e2e;
+      --bg-sidebar: #181825;
+      --bg-surface: #242436;
+      --bg-surface-2: #2b2b40;
+      --bg-hover: #313244;
+      --bg-subtle: rgba(205, 214, 244, 0.045);
+      --border: rgba(205, 214, 244, 0.10);
+      --border-strong: rgba(205, 214, 244, 0.20);
+
+      --text-primary: #cdd6f4;
+      --text-secondary: #a6adc8;
+      --text-muted: #7f849c;
+
+      --btn-primary-bg: #b4befe;
+      --btn-primary-fg: #11111b;
+      --btn-primary-hover: #cba6f7;
+
+      --accent: #b4befe;
+      --focus-ring: rgba(180, 190, 254, 0.35);
+
+      --st-backlog: #7f849c;
+      --st-todo: #89b4fa;
+      --st-doing: #f9e2af;
+      --st-review: #cba6f7;
+      --st-blocked: #f38ba8;
+      --st-done: #a6e3a1;
+
+      --prio-critica: #f38ba8;
+      --prio-alta: #fab387;
+      --prio-media: #f9e2af;
+      --prio-baixa: #7f849c;
+
+      --shadow-modal: 0 24px 64px rgba(17, 17, 27, 0.72);
+      --scroll-track: transparent;
+      --scroll-thumb: rgba(205, 214, 244, 0.16);
+      --scroll-thumb-hover: rgba(205, 214, 244, 0.30);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -720,19 +760,35 @@
 
     .st-backlog .badge-dot { background: var(--st-backlog); }
     .st-todo .badge-dot { background: var(--st-todo); }
-    .st-doing { border-color: rgba(245, 158, 11, 0.28); color: #f59e0b; background: rgba(245, 158, 11, 0.08); }
+    .st-doing {
+      border-color: color-mix(in srgb, var(--st-doing) 30%, transparent);
+      color: var(--st-doing);
+      background: color-mix(in srgb, var(--st-doing) 9%, transparent);
+    }
     .st-doing .badge-dot { background: var(--st-doing); }
-    .st-review { border-color: rgba(168, 85, 247, 0.28); color: #c084fc; background: rgba(168, 85, 247, 0.08); }
+    .st-review {
+      border-color: color-mix(in srgb, var(--st-review) 30%, transparent);
+      color: var(--st-review);
+      background: color-mix(in srgb, var(--st-review) 9%, transparent);
+    }
     .st-review .badge-dot { background: var(--st-review); }
-    .st-blocked { border-color: rgba(239, 68, 68, 0.32); color: #f87171; background: rgba(239, 68, 68, 0.1); }
+    .st-blocked {
+      border-color: color-mix(in srgb, var(--st-blocked) 34%, transparent);
+      color: var(--st-blocked);
+      background: color-mix(in srgb, var(--st-blocked) 10%, transparent);
+    }
     .st-blocked .badge-dot { background: var(--st-blocked); }
-    .st-done { border-color: rgba(16, 185, 129, 0.25); color: #10b981; background: rgba(16, 185, 129, 0.08); }
+    .st-done {
+      border-color: color-mix(in srgb, var(--st-done) 28%, transparent);
+      color: var(--st-done);
+      background: color-mix(in srgb, var(--st-done) 9%, transparent);
+    }
     .st-done .badge-dot { background: var(--st-done); }
 
-    [data-theme="light"] .st-doing { color: #b45309; }
-    [data-theme="light"] .st-review { color: #7e22ce; }
-    [data-theme="light"] .st-blocked { color: #dc2626; }
-    [data-theme="light"] .st-done { color: #047857; }
+    [data-theme="light"] .st-doing, [data-theme-mode="light"] .st-doing { color: color-mix(in srgb, var(--st-doing) 72%, #000); }
+    [data-theme="light"] .st-review, [data-theme-mode="light"] .st-review { color: color-mix(in srgb, var(--st-review) 75%, #000); }
+    [data-theme="light"] .st-blocked, [data-theme-mode="light"] .st-blocked { color: color-mix(in srgb, var(--st-blocked) 80%, #000); }
+    [data-theme="light"] .st-done, [data-theme-mode="light"] .st-done { color: color-mix(in srgb, var(--st-done) 72%, #000); }
 
     .prio-pill {
       display: inline-flex;
@@ -744,10 +800,11 @@
       border-radius: 4px;
       white-space: nowrap;
     }
-    .prio-critica { color: #ef4444; background: rgba(239, 68, 68, 0.11); }
-    .prio-alta { color: #f97316; background: rgba(249, 115, 22, 0.11); }
-    .prio-media { color: #ca8a04; background: rgba(234, 179, 8, 0.11); }
+    .prio-critica { color: var(--prio-critica); background: color-mix(in srgb, var(--prio-critica) 12%, transparent); }
+    .prio-alta { color: var(--prio-alta); background: color-mix(in srgb, var(--prio-alta) 12%, transparent); }
+    .prio-media { color: var(--prio-media); background: color-mix(in srgb, var(--prio-media) 12%, transparent); }
     .prio-baixa { color: var(--text-muted); background: var(--bg-subtle); }
+    [data-theme="light"] .prio-media, [data-theme-mode="light"] .prio-media { color: color-mix(in srgb, var(--prio-media) 70%, #000); }
 
     .chip {
       font-size: 11px;
@@ -1051,6 +1108,238 @@
       font-size: 12.5px;
     }
 
+    /* Theme Studio Modal */
+    .theme-modal { max-width: 680px; }
+    .theme-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 16px 0 10px;
+    }
+    .theme-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 620px) { .theme-grid { grid-template-columns: 1fr; } }
+    .theme-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-surface-2);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+      text-align: left;
+    }
+    .theme-card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-hover);
+    }
+    .theme-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .theme-preview-bar {
+      height: 44px;
+      border-radius: 6px;
+      border: 1px solid rgba(128, 128, 128, 0.22);
+      overflow: hidden;
+      display: flex;
+      position: relative;
+    }
+    .theme-preview-side { width: 26%; height: 100%; }
+    .theme-preview-main {
+      flex: 1;
+      height: 100%;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .theme-preview-card {
+      height: 14px;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 5px;
+    }
+    .theme-preview-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .theme-preview-line { height: 3px; border-radius: 2px; flex: 1; opacity: 0.7; }
+    .theme-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .theme-card-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .theme-card-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+    .theme-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .theme-card-actions .btn {
+      padding: 3px 7px;
+      font-size: 11px;
+      height: auto;
+    }
+    .theme-active-pill {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .theme-empty-custom {
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+    .theme-color-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .color-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface-2);
+    }
+    .color-field label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .color-field-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .color-field input[type="color"] {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .color-field input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
+    .color-field input[type="color"]::-webkit-color-swatch { border: none; border-radius: 4px; }
+    .color-field input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11.5px;
+      padding: 5px 7px;
+      height: 28px;
+    }
+    .theme-preset-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .theme-preset-strip span {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+    .theme-advanced {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+    .theme-advanced summary {
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .theme-advanced summary:hover { color: var(--text-primary); }
+    .theme-adv-toggle::after { content: 'Expandir'; }
+    .theme-advanced[open] .theme-adv-toggle::after { content: 'Recolher'; }
+    .theme-advanced-body {
+      padding: 0 12px 12px;
+      border-top: 1px solid var(--border);
+    }
+    .theme-editor-footer {
+      position: sticky;
+      bottom: -20px;
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 18px -22px -20px;
+      padding: 14px 22px 18px;
+      border-top: 1px solid var(--border);
+      z-index: 2;
+    }
+    .theme-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--st-done);
+    }
+    .theme-live-badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--st-done);
+    }
+
     /* Empty State */
     .empty-state {
       max-width: 560px;
@@ -1130,7 +1419,133 @@
     #map:active { cursor:grabbing }
     #scene, #mobileTree svg { fill:var(--text-primary); text-anchor:middle; font-size:18px; font-weight:600 }
     .tracks { fill:none; stroke:var(--border-strong); stroke-width:1.6 }
-    .wire { stroke-width:2; opacity:.34 }
+    .core-tracks { fill:none; stroke:var(--text-secondary); stroke-width:1.25; stroke-dasharray:6 8; opacity:var(--orbit-core-opacity, .35); vector-effect:non-scaling-stroke; pointer-events:none; transition:opacity .18s }
+    .core-tracks circle { vector-effect:non-scaling-stroke }
+    .wire { stroke-width:calc(2px * var(--orbit-link-width, 1)); opacity:.34 }
+    #scene path.spoke { stroke-width:calc(2px * var(--orbit-link-width, 1)) }
+    #scene.hide-tracks .tracks { opacity:0 !important; pointer-events:none }
+    #scene.hide-core-tracks .core-tracks { opacity:0 !important; pointer-events:none }
+    #scene.hide-fractions .fraction { display:none }
+    #scene .caption { opacity:var(--orbit-label-opacity, 1); transition:opacity .16s ease }
+    #scene .caption.lit, #scene .caption.chosen { opacity:1 !important }
+    #scene .sat > circle, #scene .hub > circle { transition:r .15s ease }
+    #scene.orbit-moving :is(.nucleus,.hub,.sat) { filter:none !important; animation:none !important }
+    #scene .pinned > circle:first-child { stroke-dasharray:5 3 }
+    #scene .micro-ring { fill:none; stroke:var(--border-strong); stroke-width:1.2; stroke-dasharray:4 4; pointer-events:none }
+    #scene .micro-wire { stroke-width:1.3; opacity:.45; pointer-events:none }
+    #scene .micro-sat { cursor:pointer; transition:opacity .16s ease }
+    #scene .micro-sat:hover > circle:first-child { stroke:var(--text-primary); stroke-width:2.5 }
+    #scene .micro-caption { font-size:12px; font-weight:500; pointer-events:none; fill:var(--text-secondary) }
+    #scene .micro-caption text { paint-order:stroke; stroke:var(--bg-canvas); stroke-width:4px; stroke-linejoin:round }
+    #scene .tl-hidden { opacity:.09 !important; filter:grayscale(1) !important }
+    #scene .tl-pulse > circle:first-child { stroke:var(--accent) !important; stroke-width:4 !important }
+
+    /* Orbit Floating Toolbar & Obsidian-style Graph Settings Panel */
+    #orbitToolbar {
+      position:absolute; top:12px; right:14px; z-index:4;
+      display:flex; align-items:center; gap:6px;
+    }
+    #orbitToolbar .btn {
+      background:color-mix(in srgb, var(--bg-surface) 92%, transparent);
+      backdrop-filter:blur(8px);
+      height:30px; padding:0 10px; font-size:12px; gap:6px;
+      border:1px solid var(--border-strong);
+    }
+    #orbitToolbar .btn.active {
+      border-color:var(--accent);
+      color:var(--accent);
+      background:color-mix(in srgb, var(--accent) 12%, var(--bg-surface));
+    }
+    #orbitZoomBadge {
+      font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-muted);
+      padding:0 8px; height:30px; display:inline-flex; align-items:center;
+      background:color-mix(in srgb, var(--bg-surface) 88%, transparent);
+      border:1px solid var(--border); border-radius:var(--radius-sm);
+      user-select:none;
+    }
+    #orbitSettingsPanel {
+      position:absolute; top:50px; right:14px; z-index:5;
+      width:min(310px, calc(100% - 28px)); max-height:calc(100% - 120px);
+      overflow-y:auto; padding:12px;
+      background:color-mix(in srgb, var(--bg-surface) 96%, transparent);
+      backdrop-filter:blur(12px);
+      border:1px solid var(--border-strong); border-radius:12px;
+      box-shadow:var(--shadow-modal);
+      font-size:12px; color:var(--text-secondary);
+    }
+    #orbitSettingsPanel[hidden] { display:none }
+    .os-head {
+      display:flex; align-items:center; justify-content:space-between; gap:8px;
+      padding-bottom:8px; margin-bottom:8px; border-bottom:1px solid var(--border);
+    }
+    .os-head strong { font-size:12.5px; color:var(--text-primary); font-weight:600 }
+    .os-group {
+      border:1px solid var(--border); border-radius:8px; margin-bottom:8px;
+      background:var(--bg-subtle); overflow:hidden;
+    }
+    .os-group summary {
+      padding:8px 10px; font-size:11.5px; font-weight:600; color:var(--text-primary);
+      cursor:pointer; user-select:none; list-style:none;
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .os-group summary::-webkit-details-marker { display:none }
+    .os-group summary::after { content:'▸'; font-size:10px; color:var(--text-muted); transition:transform .15s }
+    .os-group[open] summary::after { transform:rotate(90deg) }
+    .os-body { padding:8px 10px 10px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:9px }
+    .os-slider { display:flex; flex-direction:column; gap:4px }
+    .os-slider-top { display:flex; justify-content:space-between; align-items:center; font-size:11.5px }
+    .os-slider-top span:last-child { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-muted) }
+    .os-slider input[type="range"] { width:100%; accent-color:var(--accent); cursor:pointer; height:4px }
+    .os-toggle {
+      display:flex; align-items:center; justify-content:space-between; gap:8px;
+      cursor:pointer; font-size:11.5px; color:var(--text-secondary);
+    }
+    .os-toggle input[type="checkbox"] { accent-color:var(--accent); cursor:pointer; width:14px; height:14px }
+    .os-color-legend { display:flex; flex-wrap:wrap; gap:5px; margin-top:2px }
+    .os-legend-chip {
+      display:inline-flex; align-items:center; gap:5px;
+      padding:2px 7px; border-radius:999px; font-size:11px;
+      border:1px solid var(--border); background:var(--bg-surface);
+      color:var(--text-secondary); cursor:pointer; transition:border-color .15s, background .15s;
+    }
+    .os-legend-chip:hover, .os-legend-chip.active { border-color:var(--accent); color:var(--text-primary); background:var(--bg-hover) }
+    .os-legend-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0 }
+    .os-rule-list { display:flex; flex-direction:column; gap:6px }
+    .os-rule-row { display:flex; align-items:center; gap:5px }
+    .os-rule-row input[type="color"] {
+      width:24px; height:24px; padding:0; border:1px solid var(--border-strong);
+      border-radius:5px; background:transparent; cursor:pointer; flex-shrink:0;
+    }
+    .os-rule-row input[type="text"] { flex:1; min-width:0; height:24px; padding:2px 6px; font-size:11px }
+    .os-rule-del {
+      width:22px !important; height:22px; padding:0 !important; justify-content:center;
+      color:var(--text-muted); border-radius:4px; flex-shrink:0;
+    }
+    .os-rule-del:hover { color:var(--st-blocked); background:var(--bg-hover) }
+    .os-actions-row { display:flex; gap:6px; flex-wrap:wrap }
+    .os-actions-row .btn { flex:1; justify-content:center; height:26px; font-size:11px; padding:0 8px }
+
+    /* Timelapse Bar */
+    #timelapseBar {
+      position:absolute; bottom:58px; left:50%; transform:translateX(-50%); z-index:4;
+      width:min(520px, calc(100% - 28px));
+      padding:9px 12px; border-radius:11px;
+      background:color-mix(in srgb, var(--bg-surface) 95%, transparent);
+      backdrop-filter:blur(10px);
+      border:1px solid var(--border-strong); box-shadow:var(--shadow-modal);
+      display:flex; flex-direction:column; gap:6px;
+    }
+    #timelapseBar[hidden] { display:none }
+    .tl-row { display:flex; align-items:center; gap:8px }
+    .tl-row input[type="range"] { flex:1; accent-color:var(--accent); cursor:pointer }
+    .tl-meta {
+      display:flex; justify-content:space-between; align-items:center; gap:10px;
+      font-size:11px; color:var(--text-muted);
+    }
+    .tl-label { color:var(--text-primary); font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+    .tl-count { font-family:'JetBrains Mono',monospace; flex-shrink:0 }
+    #scopeExpandTasks { margin-top:8px; width:100% }
+    #scopeExpandTasks.btn-primary { background:var(--btn-primary-bg); color:var(--btn-primary-fg); border-color:transparent }
     #scene :is(path,.tracks) { pointer-events:none }
     #scene [data-key] { cursor:grab }
     #scene [data-key]:active { cursor:grabbing }
@@ -1181,7 +1596,7 @@
     .sat.doing { filter:drop-shadow(0 0 10px #f59e0b); animation:amber 3s ease-in-out infinite alternate }
     @keyframes amber { to { filter:drop-shadow(0 0 22px #f59e0b) } }
     #insights,#selection { width:280px; overflow:auto; padding:18px 16px 16px 0; font-size:13px; color:var(--text-secondary) }
-    #selection { position:absolute; inset:0 0 0 auto; width:min(280px,100%); padding:14px; background:var(--bg-canvas); z-index:3 }
+    #selection { position:absolute; inset:0 0 0 auto; width:min(280px,100%); padding:14px; background:var(--bg-canvas); z-index:6 }
     #scopeKanban { margin-top:12px; width:100% }
     #space .chosen { opacity:1; cursor:grab }
     #map:focus, #map [tabindex]:focus { outline:none }
@@ -1557,7 +1972,7 @@
           </label>
           <button class="btn btn-sm" id="btnRefresh" title="Recarregar agora"></button>
           <button class="btn btn-sm" id="btnAutoSync" title="Alternar auto-sync (3s)"></button>
-          <button class="btn btn-sm" id="btnTheme" title="Alternar tema"></button>
+          <button class="btn btn-sm" id="btnTheme" title="Temas e Aparência" aria-haspopup="dialog"></button>
         </div>
       </div>
     </aside>
@@ -1637,12 +2052,106 @@
         <div id="dashboardContent" style="display:none">
           <section class="view-panel active" id="view-orbit">
             <div id="space">
+              <div id="orbitToolbar">
+                <span id="orbitZoomBadge" title="Nível de zoom atual">100%</span>
+                <button class="btn" id="btnOrbitTimelapse" title="Animação cronológica do projeto (Timelapse)"></button>
+                <button class="btn" id="btnOrbitSettings" title="Personalizar gráfico orbital" aria-expanded="false" aria-controls="orbitSettingsPanel"></button>
+              </div>
+              <div id="orbitSettingsPanel" hidden role="region" aria-label="Configurações do gráfico orbital">
+                <div class="os-head">
+                  <strong>Configurações do Grafo</strong>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btnCloseOrbitSettings" style="height:22px; padding:0 6px; font-size:11px;">Fechar</button>
+                </div>
+
+                <details class="os-group" open>
+                  <summary>Exibição</summary>
+                  <div class="os-body">
+                    <label class="os-slider">
+                      <span class="os-slider-top"><span>Fade de rótulos (zoom)</span><span id="valLabelFade">0.70</span></span>
+                      <input type="range" id="optLabelFade" min="0" max="2.4" step="0.05" value="0.7" />
+                    </label>
+                    <label class="os-slider">
+                      <span class="os-slider-top"><span>Tamanho dos nós</span><span id="valNodeScale">1.00×</span></span>
+                      <input type="range" id="optNodeScale" min="0.65" max="1.45" step="0.05" value="1" />
+                    </label>
+                    <label class="os-slider">
+                      <span class="os-slider-top"><span>Espessura das linhas</span><span id="valLinkWidth">1.00×</span></span>
+                      <input type="range" id="optLinkWidth" min="0.5" max="3" step="0.1" value="1" />
+                    </label>
+                    <label class="os-toggle"><span>Ocultar 100% concluídos</span><input type="checkbox" id="optHideDone" /></label>
+                    <label class="os-toggle"><span>Mostrar anéis de órbita</span><input type="checkbox" id="optShowTracks" checked /></label>
+                    <label class="os-toggle"><span>Mostrar órbita principal</span><input type="checkbox" id="optShowCoreTrack" checked /></label>
+                    <label class="os-slider" id="wrapCoreTrackOpacity">
+                      <span class="os-slider-top"><span>Opacidade da órbita principal</span><span id="valCoreTrackOpacity">35%</span></span>
+                      <input type="range" id="optCoreTrackOpacity" min="5" max="100" step="5" value="35" />
+                    </label>
+                    <label class="os-toggle"><span>Mostrar frações (3/5)</span><input type="checkbox" id="optShowFractions" checked /></label>
+                  </div>
+                </details>
+
+                <details class="os-group" open>
+                  <summary>Grupos de Cores</summary>
+                  <div class="os-body">
+                    <div class="field" style="margin-bottom:0;">
+                      <label for="optColorMode" style="font-size:11px;">Colorir nós por</label>
+                      <select id="optColorMode" class="select" style="height:28px; font-size:11.5px;">
+                        <option value="module">Módulo (padrão)</option>
+                        <option value="health">Saúde / Risco (automático)</option>
+                        <option value="agent">Agente IA (@agent: automático)</option>
+                        <option value="area">Área técnica (automático)</option>
+                        <option value="groups">Grupos personalizados (regras)</option>
+                      </select>
+                    </div>
+                    <div id="osColorLegend" class="os-color-legend"></div>
+                    <div id="osColorGroupsWrap" style="display:none; flex-direction:column; gap:7px;">
+                      <div id="osColorRulesList" class="os-rule-list"></div>
+                      <div class="os-actions-row">
+                        <button type="button" class="btn" id="btnAutoColorGroups">Auto-gerar</button>
+                        <button type="button" class="btn" id="btnAddColorRule">+ Regra</button>
+                      </div>
+                    </div>
+                  </div>
+                </details>
+
+                <details class="os-group">
+                  <summary>Física &amp; Interação</summary>
+                  <div class="os-body">
+                    <label class="os-slider">
+                      <span class="os-slider-top"><span>Força de repulsão</span><span id="valRepulsion">1.00×</span></span>
+                      <input type="range" id="optRepulsion" min="0.2" max="2.5" step="0.1" value="1" />
+                    </label>
+                    <label class="os-slider">
+                      <span class="os-slider-top"><span>Rigidez da órbita</span><span id="valSpring">1.00×</span></span>
+                      <input type="range" id="optSpring" min="0.2" max="2" step="0.1" value="1" />
+                    </label>
+                    <label class="os-toggle"><span>Fixar nó onde soltar (Pin)</span><input type="checkbox" id="optPinOnDrag" /></label>
+                    <button type="button" class="btn btn-sm" id="btnUnpinAll" style="display:none; justify-content:center;">Soltar nós fixados (0)</button>
+                  </div>
+                </details>
+
+                <div style="display:flex; justify-content:flex-end; margin-top:4px;">
+                  <button type="button" class="btn btn-ghost btn-sm" id="btnResetOrbitPrefs" style="font-size:11px;">Restaurar padrões</button>
+                </div>
+              </div>
+
               <svg id="map" aria-label="Mapa orbital do roadmap"><g id="scene"></g></svg>
               <div id="mobileTree"></div>
+              <div id="timelapseBar" hidden>
+                <div class="tl-row">
+                  <button type="button" class="btn btn-primary btn-sm" id="btnTlPlay" style="height:26px; padding:0 10px;"></button>
+                  <input type="range" id="tlScrubber" min="0" max="100" value="0" />
+                  <button type="button" class="btn btn-sm" id="btnTlSpeed" style="height:26px; padding:0 8px; font-family:'JetBrains Mono',monospace;">1×</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btnTlClose" style="height:26px; padding:0 6px;">×</button>
+                </div>
+                <div class="tl-meta">
+                  <span class="tl-label" id="tlLabel">Pronto para iniciar</span>
+                  <span class="tl-count" id="tlCount">0 / 0</span>
+                </div>
+              </div>
               <div id="legend"></div>
               <div id="controls">
-                <button class="btn" data-scale="1.2" title="Aproximar">+</button>
-                <button class="btn" data-scale="0.833333" title="Afastar">−</button>
+                <button class="btn" data-scale="1.25" title="Aproximar">+</button>
+                <button class="btn" data-scale="0.8" title="Afastar">−</button>
                 <button class="btn" id="fit" title="Ajustar à tela">Ajustar à tela</button>
               </div>
               <div id="orbitMessage" role="status"></div>
@@ -1935,6 +2444,103 @@
     </div>
   </div>
 
+  <!-- Theme Studio Modal -->
+  <div class="modal-backdrop" id="themeModal">
+    <div class="modal theme-modal" role="dialog" aria-modal="true" aria-labelledby="themeModalTitle">
+      <!-- Gallery View -->
+      <div id="themeGalleryView">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px;">
+          <div>
+            <h2 id="themeModalTitle" style="font-size:16px; font-weight:600; letter-spacing:-0.015em;">Temas &amp; Aparência</h2>
+            <p style="font-size:12px; color:var(--text-muted);">Escolha um tema nativo ou crie sua própria paleta personalizada.</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="closeThemeModal()">Esc</button>
+        </div>
+
+        <div class="theme-section-head">
+          <span class="theme-section-label">Temas Nativos</span>
+        </div>
+        <div class="theme-grid" id="builtinThemesGrid"></div>
+
+        <div class="theme-section-head" style="margin-top:20px;">
+          <span class="theme-section-label">Meus Temas Personalizados</span>
+          <div style="display:flex; gap:6px;">
+            <label class="btn btn-sm" style="cursor:pointer;" title="Importar tema (.json)">
+              Importar JSON
+              <input type="file" id="themeImportInput" accept=".json,application/json" hidden />
+            </label>
+            <button type="button" class="btn btn-primary btn-sm" id="btnNewCustomTheme">+ Novo Tema</button>
+          </div>
+        </div>
+        <div id="customThemesWrap"></div>
+      </div>
+
+      <!-- Editor View -->
+      <div id="themeEditorView" style="display:none;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px;">
+          <div>
+            <h2 id="themeEditorTitle" style="font-size:16px; font-weight:600; letter-spacing:-0.015em;">Novo Tema Personalizado</h2>
+            <p style="font-size:12px; color:var(--text-muted);">Ajuste as cores essenciais — os demais tons e contrastes são calculados automaticamente.</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnBackToThemes">Voltar</button>
+        </div>
+
+        <div class="theme-preset-strip">
+          <span>Partir de:</span>
+          <button type="button" class="btn btn-sm" data-theme-seed="mocha">Catppuccin Mocha</button>
+          <button type="button" class="btn btn-sm" data-theme-seed="obsidian">Obsidian</button>
+          <button type="button" class="btn btn-sm" data-theme-seed="dracula">Dracula</button>
+          <button type="button" class="btn btn-sm" data-theme-seed="dark">Zinc Dark</button>
+          <button type="button" class="btn btn-sm" data-theme-seed="light">Light</button>
+        </div>
+
+        <form id="themeEditorForm">
+          <input type="hidden" id="themeEditId" />
+          <div class="form-grid">
+            <div class="field" style="margin-bottom:0;">
+              <label for="themeEditName">Nome do tema *</label>
+              <input type="text" id="themeEditName" class="input" placeholder="Ex.: Obsidian Suave, Nord Noturno..." maxlength="40" required />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="themeEditBase">Modo base</label>
+              <select id="themeEditBase" class="select">
+                <option value="dark">Escuro (Dark)</option>
+                <option value="light">Claro (Light)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="theme-section-head" style="margin-top:14px; margin-bottom:4px;">
+            <span class="theme-section-label">Cores Essenciais</span>
+            <span class="theme-live-badge">Preview ao vivo</span>
+          </div>
+          <div class="theme-color-grid" id="themeCoreColorsGrid"></div>
+
+          <details class="theme-advanced" id="themeAdvancedDetails">
+            <summary>
+              <span>Avançado: Cores de Status e Prioridade (opcional)</span>
+              <span class="theme-adv-toggle" style="font-size:11px; color:var(--text-muted); font-weight:400;"></span>
+            </summary>
+            <div class="theme-advanced-body">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+                <span style="font-size:11px; color:var(--text-muted);">Personalize os marcadores de status e badges de prioridade.</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnResetSemanticColors">Restaurar padrão</button>
+              </div>
+              <div class="theme-color-grid" id="themeSemanticColorsGrid"></div>
+            </div>
+          </details>
+
+          <div class="theme-editor-footer">
+            <button type="button" class="btn" id="btnCancelThemeEdit">Cancelar</button>
+            <div style="display:flex; gap:8px;">
+              <button type="submit" class="btn btn-primary" id="btnSaveCustomTheme">Salvar e Aplicar</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1954,6 +2560,11 @@
       activity: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
       sun: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
       moon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+      palette: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1" fill="currentColor"/><circle cx="17.5" cy="10.5" r="1" fill="currentColor"/><circle cx="8.5" cy="7.5" r="1" fill="currentColor"/><circle cx="6.5" cy="12.5" r="1" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>',
+      sliders: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
+      play: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
+      pause: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
+      sparkles: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 3l.7 1.8L21.5 5.5l-1.8.7L19 8l-.7-1.8-1.8-.7 1.8-.7L19 3z"/></svg>',
       search: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
       menu: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
       check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
@@ -3042,10 +3653,39 @@
         .sort((a, b) => (a.status === 'blocked' ? -1 : 1) - (b.status === 'blocked' ? -1 : 1) || PRIO_META[a.prio].rank - PRIO_META[b.prio].rank);
     }
 
+    function getThemeChartPalette() {
+      const cs = getComputedStyle(document.documentElement);
+      const v = (name, fallback) => cs.getPropertyValue(name).trim() || fallback;
+      const isLight = document.documentElement.getAttribute('data-theme-mode') === 'light'
+        || document.documentElement.getAttribute('data-theme') === 'light';
+      return {
+        isLight,
+        textColor: v('--text-secondary', isLight ? '#52525b' : '#a1a1aa'),
+        gridColor: v('--border', isLight ? 'rgba(9,9,11,0.06)' : 'rgba(255,255,255,0.06)'),
+        surfaceColor: v('--bg-surface', isLight ? '#ffffff' : '#111114'),
+        pendingColor: v('--border-strong', isLight ? '#d4d4d8' : '#27272a'),
+        pendingBarColor: v('--text-muted', isLight ? '#3f3f46' : '#52525b'),
+        status: {
+          backlog: v('--st-backlog', STATUS_META.backlog.color),
+          todo: v('--st-todo', STATUS_META.todo.color),
+          doing: v('--st-doing', STATUS_META.doing.color),
+          review: v('--st-review', STATUS_META.review.color),
+          blocked: v('--st-blocked', STATUS_META.blocked.color),
+          done: v('--st-done', STATUS_META.done.color),
+        },
+        prio: {
+          critica: v('--prio-critica', PRIO_META.critica.color),
+          alta: v('--prio-alta', PRIO_META.alta.color),
+          media: v('--prio-media', PRIO_META.media.color),
+          baixa: v('--prio-baixa', PRIO_META.baixa.color),
+        }
+      };
+    }
+
     function renderCharts(tasks, stats = summarize(tasks)) {
-      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-      const textColor = isLight ? '#52525b' : '#a1a1aa';
-      const gridColor = isLight ? 'rgba(9,9,11,0.06)' : 'rgba(255,255,255,0.06)';
+      const pal = getThemeChartPalette();
+      const textColor = pal.textColor;
+      const gridColor = pal.gridColor;
       const font = { family: "'Plus Jakarta Sans', sans-serif", size: 11 };
 
       // 1. Phases Stacked Horizontal
@@ -3067,10 +3707,10 @@
         data: {
           labels: phaseLabels,
           datasets: [
-            { label: 'Concluído', data: phaseVals.map(v => v.done), backgroundColor: '#10b981', borderRadius: 3 },
-            { label: 'Em Andamento', data: phaseVals.map(v => v.doing), backgroundColor: '#f59e0b', borderRadius: 3 },
-            { label: 'Bloqueado', data: phaseVals.map(v => v.blocked), backgroundColor: '#ef4444', borderRadius: 3 },
-            { label: 'Pendente', data: phaseVals.map(v => v.pending), backgroundColor: isLight ? '#d4d4d8' : '#27272a', borderRadius: 3 },
+            { label: 'Concluído', data: phaseVals.map(v => v.done), backgroundColor: pal.status.done, borderRadius: 3 },
+            { label: 'Em Andamento', data: phaseVals.map(v => v.doing), backgroundColor: pal.status.doing, borderRadius: 3 },
+            { label: 'Bloqueado', data: phaseVals.map(v => v.blocked), backgroundColor: pal.status.blocked, borderRadius: 3 },
+            { label: 'Pendente', data: phaseVals.map(v => v.pending), backgroundColor: pal.pendingColor, borderRadius: 3 },
           ]
         },
         options: {
@@ -3100,9 +3740,9 @@
           labels: statusKeys.map(k => STATUS_META[k].label),
           datasets: [{
             data: statusCounts,
-            backgroundColor: statusKeys.map(k => STATUS_META[k].color),
+            backgroundColor: statusKeys.map(k => pal.status[k]),
             borderWidth: 2,
-            borderColor: isLight ? '#ffffff' : '#111114',
+            borderColor: pal.surfaceColor,
             hoverOffset: 4,
           }]
         },
@@ -3126,7 +3766,7 @@
           datasets: [{
             label: 'Pendentes',
             data: prioKeys.map(k => stats.priorities[k]),
-            backgroundColor: prioKeys.map(k => PRIO_META[k].color),
+            backgroundColor: prioKeys.map(k => pal.prio[k]),
             borderRadius: 5,
             maxBarThickness: 44,
           }]
@@ -3170,8 +3810,8 @@
         data: {
           labels: groupEntries.map(e => e[0]),
           datasets: [
-            { label: 'Concluídas', data: groupEntries.map(e => e[1].done), backgroundColor: '#10b981', borderRadius: 4, maxBarThickness: 28 },
-            { label: 'Pendentes', data: groupEntries.map(e => e[1].pending), backgroundColor: isLight ? '#3f3f46' : '#52525b', borderRadius: 4, maxBarThickness: 28 },
+            { label: 'Concluídas', data: groupEntries.map(e => e[1].done), backgroundColor: pal.status.done, borderRadius: 4, maxBarThickness: 28 },
+            { label: 'Pendentes', data: groupEntries.map(e => e[1].pending), backgroundColor: pal.pendingBarColor, borderRadius: 4, maxBarThickness: 28 },
           ]
         },
         options: {
@@ -4544,6 +5184,339 @@ color: "#6366f1"
     const accessible = item => escapeAttr(`${item.name}, ${item.done} de ${item.total} tasks concluídas`);
     const dot = color => `<i style="background:${color}"></i>`;
 
+    /* ============================================================
+     * ORBITAL PRO: Zoom Dinâmico, Personalização, Grupos de Cores
+     * Automatizados, Física + Pin, Local Graph (3º nível) & Timelapse
+     * ============================================================ */
+    const ORBIT_PREFS_KEY = 'rv-orbit-prefs';
+    const DEFAULT_ORBIT_PREFS = {
+      labelFade: 0.7,
+      nodeScale: 1.0,
+      linkWidth: 1.0,
+      hideDone: false,
+      showTracks: true,
+      showCoreTrack: true,
+      coreTrackOpacity: 35,
+      showFractions: true,
+      colorMode: 'module', // module | health | agent | area | groups
+      colorRules: [],      // [{ id, label, query, color }]
+      repulsion: 1.0,
+      spring: 1.0,
+      pinOnDrag: false,
+    };
+    const ORBIT_COLOR_SWATCHES = [
+      '#89b4fa', '#a6e3a1', '#fab387', '#cba6f7', '#f38ba8',
+      '#94e2d5', '#f9e2af', '#74c7ec', '#f5c2e7', '#b4befe',
+    ];
+
+    let orbitPrefs = loadOrbitPrefs();
+    const pinnedOffsets = new Map(); // key -> { dx, dy }
+    let expandedSubmoduleId = null;
+    let colorGroupHighlight = null; // id/key do grupo clicado na legenda
+    let orbitMovingTimer = null;
+    const timelapse = { active: false, playing: false, index: 0, speed: 1, timer: null, steps: [] };
+
+    function loadOrbitPrefs() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(ORBIT_PREFS_KEY) || '{}');
+        return {
+          ...DEFAULT_ORBIT_PREFS,
+          ...raw,
+          colorRules: Array.isArray(raw.colorRules) ? raw.colorRules : [],
+        };
+      } catch {
+        return { ...DEFAULT_ORBIT_PREFS, colorRules: [] };
+      }
+    }
+
+    function saveOrbitPrefs() {
+      try { localStorage.setItem(ORBIT_PREFS_KEY, JSON.stringify(orbitPrefs)); } catch {}
+    }
+
+    function hashColorForKey(str) {
+      let h = 0;
+      const s = String(str || '');
+      for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+      return ORBIT_COLOR_SWATCHES[Math.abs(h) % ORBIT_COLOR_SWATCHES.length];
+    }
+
+    function dominantField(tasks, getter, fallback = 'Geral') {
+      const counts = new Map();
+      for (const t of tasks || []) {
+        const val = (getter(t) || '').trim();
+        if (!val) continue;
+        counts.set(val, (counts.get(val) || 0) + 1);
+      }
+      if (!counts.size) return fallback;
+      return [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0];
+    }
+
+    function nodeMatchesColorRule(node, query) {
+      const q = (query || '').trim().toLowerCase();
+      if (!q) return false;
+      const tasks = node.tasks || [];
+      if (q.startsWith('@')) {
+        const needle = q.slice(1).replace(/^agent:/, '');
+        return tasks.some(t => (t.owner || '').toLowerCase().includes(needle));
+      }
+      if (q.startsWith('area:')) {
+        const needle = q.slice(5);
+        return tasks.some(t => (t.area || '').toLowerCase().includes(needle));
+      }
+      if (q.startsWith('status:')) {
+        const needle = q.slice(7);
+        return tasks.some(t => (t.status || '').toLowerCase() === needle);
+      }
+      if (q.startsWith('#')) {
+        const needle = q.slice(1);
+        return tasks.some(t => (t.tags || []).some(tag => tag.toLowerCase().includes(needle)) || (t.title || '').toLowerCase().includes(q));
+      }
+      return (node.name || '').toLowerCase().includes(q)
+        || tasks.some(t =>
+          (t.title || '').toLowerCase().includes(q)
+          || (t.owner || '').toLowerCase().includes(q)
+          || (t.area || '').toLowerCase().includes(q)
+          || (t.tags || []).some(tag => tag.toLowerCase().includes(q))
+        );
+    }
+
+    function autoGenerateColorGroups(silent = false) {
+      const tasks = state.tasks || [];
+      if (!tasks.length) return [];
+      const rules = [];
+      const pushRule = (label, query, color) => {
+        if (rules.some(r => r.query.toLowerCase() === query.toLowerCase())) return;
+        rules.push({ id: `grp-${rules.length + 1}-${Date.now().toString(36)}`, label, query, color });
+      };
+
+      // 1. Detecta bloqueios críticos automaticamente
+      if (tasks.some(t => t.status === 'blocked')) {
+        pushRule('Bloqueados', 'status:blocked', '#f38ba8');
+      }
+      // 2. Detecta os principais Agentes IA (@agent:)
+      const agentCounts = new Map();
+      tasks.forEach(t => { if (t.owner) agentCounts.set(t.owner, (agentCounts.get(t.owner) || 0) + 1); });
+      const topAgents = [...agentCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
+      topAgents.forEach(([agent], idx) => {
+        pushRule(agent, `@${agent}`, ORBIT_COLOR_SWATCHES[idx % ORBIT_COLOR_SWATCHES.length]);
+      });
+      // 3. Complementa com as principais Áreas técnicas se houver espaço
+      if (rules.length < 5) {
+        const areaCounts = new Map();
+        tasks.forEach(t => { if (t.area) areaCounts.set(t.area, (areaCounts.get(t.area) || 0) + 1); });
+        const topAreas = [...areaCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6 - rules.length);
+        topAreas.forEach(([area], idx) => {
+          pushRule(capitalize(area), `area:${area}`, ORBIT_COLOR_SWATCHES[(idx + topAgents.length) % ORBIT_COLOR_SWATCHES.length]);
+        });
+      }
+      // 4. Fallback: tags mais frequentes
+      if (rules.length < 3) {
+        const tagCounts = new Map();
+        tasks.forEach(t => (t.tags || []).forEach(tag => tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1)));
+        [...tagCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).forEach(([tag], idx) => {
+          pushRule(`#${tag}`, `#${tag}`, ORBIT_COLOR_SWATCHES[(idx + rules.length) % ORBIT_COLOR_SWATCHES.length]);
+        });
+      }
+
+      orbitPrefs.colorRules = rules;
+      saveOrbitPrefs();
+      if (!silent) showToast(`${rules.length} grupos de cores gerados automaticamente.`);
+      return rules;
+    }
+
+    function resolveNodeColorInfo(node, hubColor) {
+      const mode = orbitPrefs.colorMode || 'module';
+      if (mode === 'health') {
+        if (node.byStatus?.blocked) return { color: 'var(--st-blocked)', groupKey: 'health:blocked', label: 'Bloqueado' };
+        if (node.byStatus?.doing) return { color: 'var(--st-doing)', groupKey: 'health:doing', label: 'Em Andamento' };
+        if (node.byStatus?.review) return { color: 'var(--st-review)', groupKey: 'health:review', label: 'Em Revisão' };
+        if (node.total > 0 && node.done === node.total) return { color: 'var(--st-done)', groupKey: 'health:done', label: 'Concluído' };
+        return { color: 'var(--st-todo)', groupKey: 'health:todo', label: 'Pendente' };
+      }
+      if (mode === 'agent') {
+        const ag = dominantField(node.tasks, t => t.owner, 'Sem agente');
+        return { color: ag === 'Sem agente' ? 'var(--text-muted)' : hashColorForKey('ag:' + ag), groupKey: 'agent:' + ag, label: ag };
+      }
+      if (mode === 'area') {
+        const ar = dominantField(node.tasks, t => t.area, 'geral');
+        return { color: hashColorForKey('ar:' + ar), groupKey: 'area:' + ar, label: capitalize(ar) };
+      }
+      if (mode === 'groups') {
+        for (const r of orbitPrefs.colorRules) {
+          if (nodeMatchesColorRule(node, r.query)) {
+            return { color: r.color, groupKey: 'rule:' + r.id, label: r.label || r.query };
+          }
+        }
+        return { color: 'var(--text-muted)', groupKey: 'rule:__other__', label: 'Outros' };
+      }
+      return { color: hubColor, groupKey: 'mod:' + (node.moduleName || node.name), label: node.moduleName || node.name };
+    }
+
+    function renderOrbitColorLegend() {
+      const legendEl = el('osColorLegend');
+      if (!legendEl || !layout) return;
+      const items = new Map();
+      for (const hub of layout.hubs) {
+        const hubColor = CSS.supports('color', hub.color) ? hub.color : 'var(--accent)';
+        for (const node of hub.nodes) {
+          const info = resolveNodeColorInfo(node, hubColor);
+          if (!items.has(info.groupKey)) items.set(info.groupKey, { ...info, count: 0 });
+          items.get(info.groupKey).count++;
+        }
+      }
+      legendEl.innerHTML = [...items.values()].map(it => `
+        <button type="button" class="os-legend-chip ${colorGroupHighlight === it.groupKey ? 'active' : ''}" data-color-group="${escapeAttr(it.groupKey)}">
+          <span class="os-legend-dot" style="background:${escapeAttr(it.color)}"></span>
+          <span>${escapeHtml(it.label)} (${it.count})</span>
+        </button>
+      `).join('');
+      legendEl.querySelectorAll('[data-color-group]').forEach(btn => {
+        btn.onclick = () => {
+          const gk = btn.dataset.colorGroup;
+          colorGroupHighlight = colorGroupHighlight === gk ? null : gk;
+          renderOrbitColorLegend();
+          applyHighlights();
+        };
+      });
+    }
+
+    function renderOrbitColorRules() {
+      const wrap = el('osColorGroupsWrap');
+      const list = el('osColorRulesList');
+      if (!wrap || !list) return;
+      const isGroups = orbitPrefs.colorMode === 'groups';
+      wrap.style.display = isGroups ? 'flex' : 'none';
+      if (!isGroups) return;
+      if (!orbitPrefs.colorRules.length && state.tasks.length) {
+        autoGenerateColorGroups(true);
+      }
+      list.innerHTML = orbitPrefs.colorRules.map((r, idx) => `
+        <div class="os-rule-row" data-rule-idx="${idx}">
+          <input type="color" value="${normalizeHex(r.color, '#89b4fa')}" data-rule-color="${idx}" title="Cor do grupo" />
+          <input type="text" class="input" value="${escapeAttr(r.query)}" placeholder="@agente, area:backend, #tag..." data-rule-query="${idx}" />
+          <button type="button" class="btn btn-ghost os-rule-del" data-rule-del="${idx}" title="Remover regra">×</button>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-rule-color]').forEach(inp => {
+        inp.oninput = () => {
+          const i = Number(inp.dataset.ruleColor);
+          orbitPrefs.colorRules[i].color = inp.value;
+          saveOrbitPrefs();
+          if (layout) redrawOrbitVisuals();
+        };
+      });
+      list.querySelectorAll('[data-rule-query]').forEach(inp => {
+        inp.oninput = () => {
+          const i = Number(inp.dataset.ruleQuery);
+          orbitPrefs.colorRules[i].query = inp.value;
+          orbitPrefs.colorRules[i].label = inp.value.replace(/^(@|area:|status:)/i, '') || 'Regra';
+          saveOrbitPrefs();
+          if (layout) redrawOrbitVisuals();
+        };
+      });
+      list.querySelectorAll('[data-rule-del]').forEach(btn => {
+        btn.onclick = () => {
+          orbitPrefs.colorRules.splice(Number(btn.dataset.ruleDel), 1);
+          saveOrbitPrefs();
+          renderOrbitColorRules();
+          if (layout) redrawOrbitVisuals();
+        };
+      });
+    }
+
+    function applyOrbitVisualPrefs() {
+      const scene = el('scene');
+      if (!scene) return;
+      scene.style.setProperty('--orbit-link-width', orbitPrefs.linkWidth);
+      scene.style.setProperty('--orbit-core-opacity', (Number(orbitPrefs.coreTrackOpacity ?? 35) / 100).toFixed(2));
+      scene.classList.toggle('hide-tracks', !orbitPrefs.showTracks);
+      scene.classList.toggle('hide-core-tracks', !orbitPrefs.showCoreTrack);
+      scene.classList.toggle('hide-fractions', !orbitPrefs.showFractions);
+      updateLabelFade();
+    }
+
+    function updateUnpinButton() {
+      const btn = el('btnUnpinAll');
+      if (!btn) return;
+      const count = pinnedOffsets.size;
+      btn.style.display = count ? 'inline-flex' : 'none';
+      btn.textContent = `Soltar nós fixados (${count})`;
+    }
+
+    function syncOrbitSettingsUI() {
+      el('optLabelFade').value = orbitPrefs.labelFade;
+      el('valLabelFade').textContent = Number(orbitPrefs.labelFade).toFixed(2);
+      el('optNodeScale').value = orbitPrefs.nodeScale;
+      el('valNodeScale').textContent = Number(orbitPrefs.nodeScale).toFixed(2) + '×';
+      el('optLinkWidth').value = orbitPrefs.linkWidth;
+      el('valLinkWidth').textContent = Number(orbitPrefs.linkWidth).toFixed(2) + '×';
+      el('optHideDone').checked = !!orbitPrefs.hideDone;
+      el('optShowTracks').checked = !!orbitPrefs.showTracks;
+      el('optShowCoreTrack').checked = orbitPrefs.showCoreTrack !== false;
+      const coreOp = Number(orbitPrefs.coreTrackOpacity ?? 35);
+      el('optCoreTrackOpacity').value = coreOp;
+      el('valCoreTrackOpacity').textContent = `${coreOp}%`;
+      el('wrapCoreTrackOpacity').style.opacity = orbitPrefs.showCoreTrack !== false ? '1' : '0.45';
+      el('optShowFractions').checked = !!orbitPrefs.showFractions;
+      el('optColorMode').value = orbitPrefs.colorMode || 'module';
+      el('optRepulsion').value = orbitPrefs.repulsion;
+      el('valRepulsion').textContent = Number(orbitPrefs.repulsion).toFixed(2) + '×';
+      el('optSpring').value = orbitPrefs.spring;
+      el('valSpring').textContent = Number(orbitPrefs.spring).toFixed(2) + '×';
+      el('optPinOnDrag').checked = !!orbitPrefs.pinOnDrag;
+      updateUnpinButton();
+      renderOrbitColorRules();
+      renderOrbitColorLegend();
+      applyOrbitVisualPrefs();
+    }
+
+    function redrawOrbitVisuals() {
+      if (!layout) return;
+      const data = layout.core;
+      drawMap(data);
+      applyOrbitVisualPrefs();
+      renderOrbitColorLegend();
+      showTasks(selected);
+      applyHighlights();
+      if (timelapse.active) applyTimelapseStep(timelapse.index);
+    }
+
+    function getZoomBounds() {
+      const map = el('map');
+      if (!map || !layout || !map.clientWidth || !map.clientHeight) {
+        return { min: 0.35, max: 8, baseScale: 1 };
+      }
+      const baseScale = Math.min(map.clientWidth / Math.max(1, layout.width), map.clientHeight / Math.max(1, layout.height));
+      const max = Math.max(4, Math.min(20, 2.2 / Math.max(0.08, baseScale)));
+      const min = Math.min(0.45, Math.max(0.25, 0.4));
+      return { min, max, baseScale };
+    }
+
+    function updateLabelFade() {
+      const scene = el('scene');
+      if (!scene) return;
+      const threshold = Number(orbitPrefs.labelFade || 0);
+      const { baseScale } = getZoomBounds();
+      const effectiveZoom = camera.zoom * Math.max(0.25, baseScale * 1.85);
+      let opacity = 1;
+      if (threshold > 0) {
+        const span = 0.45;
+        opacity = Math.max(0, Math.min(1, (effectiveZoom - (threshold - span)) / span));
+      }
+      scene.style.setProperty('--orbit-label-opacity', opacity.toFixed(3));
+      const badge = el('orbitZoomBadge');
+      if (badge) badge.textContent = `${Math.round(camera.zoom * 100)}%`;
+    }
+
+    function markOrbitMoving() {
+      const scene = el('scene');
+      if (!scene) return;
+      scene.classList.add('orbit-moving');
+      clearTimeout(orbitMovingTimer);
+      orbitMovingTimer = setTimeout(() => scene.classList.remove('orbit-moving'), 150);
+    }
+
     function ring(item, radius, thickness, individual = false) {
       const segments = individual && item.total <= 12
         ? item.tasks.map(t => [t.status,1])
@@ -4570,39 +5543,86 @@ color: "#6366f1"
     }
 
     function drawMap(data) {
-      const tracks = [], links = [], hubs = [], disks = [], labels = [];
+      const tracks = [], links = [], hubs = [], disks = [], labels = [], micros = [];
+      const nScale = Number(orbitPrefs.nodeScale || 1);
       for (const hub of layout.hubs) {
-        const {x,y} = hub;
-        const color = CSS.supports('color',hub.color) ? escapeAttr(hub.color) : 'var(--accent)';
+        const hubPin = pinnedOffsets.get(hub.id) || { dx: 0, dy: 0 };
+        const x = hub.x + hubPin.dx, y = hub.y + hubPin.dy;
+        const hubR = Math.round(hub.r * Math.min(1.2, Math.max(0.8, nScale)));
+        const baseHubColor = CSS.supports('color',hub.color) ? escapeAttr(hub.color) : 'var(--accent)';
+        const hubColorInfo = orbitPrefs.colorMode === 'health' ? resolveNodeColorInfo(hub, baseHubColor) : { color: baseHubColor };
+        const color = hubColorInfo.color;
         const owner = `data-owner="${escapeAttr(hub.id)}"`;
         const key = `data-key="${escapeAttr(hub.id)}"`;
+        const hubPinnedCls = pinnedOffsets.has(hub.id) ? 'pinned' : '';
         tracks.push(`<g ${owner} class="tracks">${hub.radii.map(r => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`);
-        links.push(`<path ${owner} d="M0 0 L${x} ${y}" stroke="${color}" stroke-width="2" opacity=".7"/>`);
+        links.push(`<path ${owner} class="spoke" d="M0 0 L${x} ${y}" stroke="${color}" stroke-width="2" opacity=".7"/>`);
         hubs.push(`<g ${owner} ${key} role="button" tabindex="0" aria-label="${accessible(hub)}"
-          class="hub" style="--tint:${color};transform:translate(${x}px,${y}px)">
-          <circle r="${hub.r}" stroke="${color}" fill="var(--bg-canvas)"/>
-          <circle r="${hub.r-3}" stroke="var(--border-strong)" stroke-width="6" fill="${color}" fill-opacity=".1"/>
-          <circle r="${hub.r-3}" stroke="${color}" stroke-width="6" fill="none" pathLength="100"
+          class="hub ${hubPinnedCls}" style="--tint:${color};transform:translate(${x}px,${y}px)">
+          <circle r="${hubR}" stroke="${color}" fill="var(--bg-canvas)"/>
+          <circle r="${hubR-3}" stroke="var(--border-strong)" stroke-width="6" fill="${color}" fill-opacity=".1"/>
+          <circle r="${hubR-3}" stroke="${color}" stroke-width="6" fill="none" pathLength="100"
             transform="rotate(-90)" stroke-dasharray="${100*hub.done/(hub.total || 1)} 100"/>
-          <text y="-3" font-weight="700" ${fitText(hub.name,hub.r*2-18)}>${escapeHtml(hub.name)}</text>
+          <text y="-3" font-weight="700" ${fitText(hub.name,hubR*2-18)}>${escapeHtml(hub.name)}</text>
           <text y="20" class="fraction">${hub.pct}% · ${fraction(hub)}</text></g>`);
         for (const node of hub.nodes) {
-          const nx = x+node.x, ny = y+node.y;
+          if (orbitPrefs.hideDone && node.total > 0 && node.done === node.total && expandedSubmoduleId !== node.id) {
+            node._hiddenByPref = true;
+            continue;
+          }
+          node._hiddenByPref = false;
+          const pin = pinnedOffsets.get(node.id) || { dx: 0, dy: 0 };
+          const nx = x + node.x + pin.dx, ny = y + node.y + pin.dy;
+          const nodeR = Math.max(16, Math.round(node.r * nScale));
+          const cInfo = resolveNodeColorInfo(node, baseHubColor);
+          node._colorGroup = cInfo.groupKey;
+          const nodeColor = cInfo.color;
           const ref = `${owner} data-key="${escapeAttr(node.id)}"`;
           const halo = node.byStatus.blocked ? 'blocked' : node.byStatus.doing ? 'doing' : node.level === 0 ? 'done' : '';
-          links.push(`<path ${ref} class="wire" stroke="${color}" fill="none"
-            d="M${x} ${y} Q${x+node.x*.5-node.y*.12} ${y+node.y*.5+node.x*.12} ${nx} ${ny}"/>`);
-          disks.push(`<g ${ref} class="sat ${halo}" style="transform:translate(${nx}px,${ny}px)"
+          const pinCls = pinnedOffsets.has(node.id) ? 'pinned' : '';
+          links.push(`<path ${ref} class="wire" stroke="${nodeColor}" fill="none"
+            d="M${x} ${y} Q${(x+nx)/2-(ny-y)*.12} ${(y+ny)/2+(nx-x)*.12} ${nx} ${ny}"/>`);
+          disks.push(`<g ${ref} class="sat ${halo} ${pinCls}" style="transform:translate(${nx}px,${ny}px)"
             tabindex="0" role="button" aria-label="${accessible(node)}">
-            <circle r="${node.r}" fill="var(--bg-surface)" stroke="${color}" stroke-width="2"/>
-            ${ring(node,node.r-9,9,true)}</g>`);
-          labels.push(`<g ${ref} class="caption" style="transform:translate(${nx}px,${ny+node.r}px)">
+            <circle r="${nodeR}" fill="var(--bg-surface)" stroke="${nodeColor}" stroke-width="2.2"/>
+            ${ring(node,Math.max(8, nodeR-9),9,true)}</g>`);
+          labels.push(`<g ${ref} class="caption" style="transform:translate(${nx}px,${ny+nodeR}px)">
             <text y="21" ${fitText(node.label,node.width)}>${escapeHtml(node.label)}</text>
             <text y="41" class="fraction">${fraction(node)}</text></g>`);
+
+          // Local Graph (3º nível): Tasks individuais orbitando o submódulo expandido
+          if (expandedSubmoduleId === node.id && node.tasks.length) {
+            const visibleTasks = node.tasks.slice(0, 24);
+            const ringR = Math.max(nodeR + 68, 72 + visibleTasks.length * 4.2);
+            micros.push(`<circle class="micro-ring" cx="${nx}" cy="${ny}" r="${ringR}"/>`);
+            visibleTasks.forEach((t, idx) => {
+              const ang = -Math.PI / 2 + (idx / visibleTasks.length) * Math.PI * 2;
+              const tx = nx + Math.cos(ang) * ringR;
+              const ty = ny + Math.sin(ang) * ringR;
+              const stColor = `var(--st-${t.status || 'todo'})`;
+              const shortTitle = t.title.length > 22 ? t.title.slice(0, 20) + '…' : t.title;
+              micros.push(`<line class="micro-wire" x1="${nx}" y1="${ny}" x2="${tx}" y2="${ty}" stroke="${stColor}"/>`);
+              micros.push(`<g class="micro-sat" data-task="${escapeAttr(t.id)}" data-micro-title="${escapeAttr(t.title)}" data-micro-status="${escapeAttr(t.status)}" style="transform:translate(${tx}px,${ty}px)" tabindex="0" role="button" aria-label="${escapeAttr(t.title)}">
+                <circle r="11" fill="var(--bg-surface)" stroke="${stColor}" stroke-width="2.2"/>
+                <circle r="4.5" fill="${stColor}"/>
+              </g>`);
+              micros.push(`<g class="micro-caption" style="transform:translate(${tx}px,${ty + 22}px)">
+                <text>${escapeHtml(shortTitle)}</text>
+              </g>`);
+            });
+          }
         }
       }
+      const coreRadii = [];
+      for (const hub of layout.hubs) {
+        const d = Math.hypot(hub.x, hub.y);
+        if (d > 140 && !coreRadii.some(r => Math.abs(r - d) < 12)) coreRadii.push(Math.round(d));
+      }
+      const coreTracks = coreRadii.length
+        ? `<g class="core-tracks">${coreRadii.map(r => `<circle cx="0" cy="0" r="${r}"/>`).join('')}</g>`
+        : '';
       el('map').setAttribute('viewBox',`${-layout.width/2} ${-layout.height/2} ${layout.width} ${layout.height}`);
-      updateScene([...tracks,...links,nucleus(data),...hubs,...disks,...labels].join(''));
+      updateScene([coreTracks,...tracks,...links,nucleus(data),...hubs,...disks,...labels,...micros].join(''));
     }
 
     function fitText(name, width) {
@@ -4672,14 +5692,42 @@ color: "#6366f1"
       el('selection').hidden = !node;
       if (!node) return;
       el('insights').classList.remove('open');
+      const isSub = !!findNode(node.id);
+      const isExpanded = expandedSubmoduleId === node.id;
       el('selection').innerHTML = `<section><button class="closeOrbit" aria-label="Fechar">×</button>
         <h3>${escapeHtml(node.name)}</h3>
         <p>${node.pct}% · ${fraction(node)} concluídas · ${fileLabel(node)}</p>
         <button class="btn" id="scopeKanban">${ICONS.kanban} Abrir Kanban</button>
+        ${isSub ? `<button class="btn ${isExpanded ? 'btn-primary' : ''}" id="scopeExpandTasks">${ICONS.sparkles} ${isExpanded ? 'Recolher Tasks do Mapa' : 'Expandir Tasks no Mapa'}</button>` : ''}
         ${statusOrder.filter(k => node.byStatus[k]).map(k => `<h4>${STATUS_META[k].label} · ${node.byStatus[k]}</h4>
         ${node.tasks.filter(t => t.status === k).map(taskButton).join('')}`).join('')}</section>`;
       el('selection').querySelector('button').onclick = () => showTasks();
       el('scopeKanban').onclick = () => openOrbitKanban(id);
+      if (isSub && el('scopeExpandTasks')) {
+        el('scopeExpandTasks').onclick = () => toggleExpandSubmodule(node.id);
+      }
+    }
+
+    function toggleExpandSubmodule(nodeId) {
+      if (expandedSubmoduleId === nodeId) {
+        expandedSubmoduleId = null;
+        redrawOrbitVisuals();
+        return;
+      }
+      expandedSubmoduleId = nodeId;
+      redrawOrbitVisuals();
+      const node = findNode(nodeId);
+      const hub = node && layout.hubs.find(h => h.nodes.includes(node));
+      if (node && hub) {
+        const hubPin = pinnedOffsets.get(hub.id) || { dx: 0, dy: 0 };
+        const pin = pinnedOffsets.get(node.id) || { dx: 0, dy: 0 };
+        const nx = hub.x + hubPin.dx + node.x + pin.dx;
+        const ny = hub.y + hubPin.dy + node.y + pin.dy;
+        const { max, baseScale } = getZoomBounds();
+        const targetZoom = Math.max(1.4, Math.min(max, 1.35 / Math.max(0.12, baseScale)));
+        Object.assign(camera, { x: -nx * targetZoom, y: -ny * targetZoom, zoom: targetZoom });
+        moveMap();
+      }
     }
 
     let hubTimer;
@@ -4694,9 +5742,11 @@ color: "#6366f1"
       const scale = map.getScreenCTM().a;
       const extentX = Math.max(...hub.boxes.map(b => Math.abs(b.x)+b.w)) + 15;
       const extentY = Math.max(...hub.boxes.map(b => Math.abs(b.y)+b.h)) + 15;
-      const zoom = Math.max(1, Math.min(2.5, map.clientWidth/(2*extentX*scale), map.clientHeight/(2*extentY*scale)));
+      const { max } = getZoomBounds();
+      const zoom = Math.max(1, Math.min(max, map.clientWidth/(2*extentX*scale), map.clientHeight/(2*extentY*scale)));
+      const hubPin = pinnedOffsets.get(hub.id) || { dx: 0, dy: 0 };
       focusedHub = hub.id;
-      Object.assign(camera,{x:-hub.x*zoom,y:-hub.y*zoom,zoom});
+      Object.assign(camera,{x:-(hub.x+hubPin.dx)*zoom,y:-(hub.y+hubPin.dy)*zoom,zoom});
       moveMap();
       applyHighlights();
     }
@@ -4742,6 +5792,9 @@ color: "#6366f1"
       el('orbitTip').hidden = true;
       layout.core = {...data, id:coreKey, name:el('crumbProject').textContent, x:0, y:0, r:130};
       drawMap(data);
+      applyOrbitVisualPrefs();
+      renderOrbitColorRules();
+      renderOrbitColorLegend();
       drawPanels(data,tasks);
       el('mobileTree').innerHTML = `<svg viewBox="-145 -145 290 290">${nucleus(data)}</svg>` +
         layout.hubs.map(h => `<details open><summary>${escapeHtml(h.name)} · ${h.pct}% · ${fraction(h)}</summary>
@@ -4756,7 +5809,9 @@ color: "#6366f1"
       for (const hub of layout.hubs) {
         hub.match = false;
         for (const node of hub.nodes) {
-          node.match = node.total && (!highlight || node.tasks.some(predicate));
+          const ruleOk = !highlight || node.tasks.some(predicate);
+          const colorOk = !colorGroupHighlight || node._colorGroup === colorGroupHighlight;
+          node.match = node.total && !node._hiddenByPref && ruleOk && colorOk;
           if (node.match) hub.match = true;
         }
       }
@@ -4767,6 +5822,7 @@ color: "#6366f1"
         const node = key && key !== owner ? findNode(key) : hub;
         if (!node) return;
         const active = hovered ? (key === hovered || (key === owner && hub.nodes.some(n => n.id === hovered)))
+          : expandedSubmoduleId ? (key === expandedSubmoduleId || key === owner)
           : node.match && (!focusedHub || owner === focusedHub);
         element.classList.toggle('dim', !active);
         element.classList.toggle('lit', !!hovered && active);
@@ -4775,15 +5831,28 @@ color: "#6366f1"
     }
 
     function inspect(target) {
+      if (target && target.classList.contains('micro-sat')) {
+        const tip = el('orbitTip');
+        const title = target.dataset.microTitle || '';
+        const st = target.dataset.microStatus || 'todo';
+        const meta = STATUS_META[st] || STATUS_META.todo;
+        tip.hidden = false;
+        tip.innerHTML = `<strong>${escapeHtml(title)}</strong><div>${dot(meta.color)}${escapeHtml(meta.label)} · Clique para abrir</div>`;
+        const rect = target.getBoundingClientRect();
+        tip.style.left = Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,rect.left+rect.width/2-tip.offsetWidth/2))+'px';
+        tip.style.top = (rect.top > tip.offsetHeight+12 ? rect.top-tip.offsetHeight-10 : rect.bottom+10)+'px';
+        return;
+      }
       const node = findNode(target?.dataset.key);
-      if (!node && !hovered) return;
+      if (!node && !hovered) { el('orbitTip').hidden = true; return; }
       hovered = node?.id;
       applyHighlights();
       const tip = el('orbitTip');
       tip.hidden = !node;
       if (!node) return;
       tip.innerHTML = `<strong>${escapeHtml(node.name)}</strong><p>${node.pct}% · ${fraction(node)} · ${fileLabel(node)}</p>` +
-        statusOrder.filter(k => node.byStatus[k]).map(k => `<div>${dot(STATUS_META[k].color)}${STATUS_META[k].label} · ${node.byStatus[k]}</div>`).join('');
+        statusOrder.filter(k => node.byStatus[k]).map(k => `<div>${dot(STATUS_META[k].color)}${STATUS_META[k].label} · ${node.byStatus[k]}</div>`).join('') +
+        `<div style="margin-top:4px;font-size:10.5px;color:var(--text-muted);">Alt+Clique para expandir tasks</div>`;
       const rect = target.getBoundingClientRect();
       tip.style.left = Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,rect.left+rect.width/2-tip.offsetWidth/2))+'px';
       tip.style.top = (rect.top > tip.offsetHeight+12 ? rect.top-tip.offsetHeight-10 : rect.bottom+10)+'px';
@@ -4791,20 +5860,24 @@ color: "#6366f1"
 
     function moveMap() {
       el('scene').style.transform = `translate(${camera.x}px,${camera.y}px) scale(${camera.zoom})`;
+      updateLabelFade();
     }
     function resetCamera() {
       clearTimeout(hubTimer);
       stopMotion();
       focusedHub = null;
+      expandedSubmoduleId = null;
       Object.assign(camera,{x:0,y:0,zoom:1});
+      if (layout) redrawOrbitVisuals();
       moveMap();
-      if (layout) applyHighlights();
     }
     function zoomBy(factor,x=0,y=0) {
-      const zoom = Math.max(.6,Math.min(2.5,camera.zoom*factor));
-      camera.x = x+(camera.x-x)*zoom/camera.zoom;
-      camera.y = y+(camera.y-y)*zoom/camera.zoom;
+      const { min, max } = getZoomBounds();
+      const zoom = Math.max(min, Math.min(max, camera.zoom * factor));
+      camera.x = x + (camera.x - x) * zoom / camera.zoom;
+      camera.y = y + (camera.y - y) * zoom / camera.zoom;
       camera.zoom = zoom;
+      markOrbitMoving();
       moveMap();
     }
 
@@ -4819,7 +5892,7 @@ color: "#6366f1"
       }
       const scene = el('scene');
       const bodies = new Map();
-      const tracks = Array.from(scene.querySelectorAll('.tracks'));
+      const tracks = Array.from(scene.querySelectorAll('.tracks[data-owner]'));
       const spokes = Array.from(scene.querySelectorAll('path:not(.wire)'));
       const captions = new Map(Array.from(scene.querySelectorAll('.caption'), g => [g.dataset.key,g]));
       const wires = new Map(Array.from(scene.querySelectorAll('.wire'), g => [g.dataset.key,g]));
@@ -4829,8 +5902,13 @@ color: "#6366f1"
         const parent = g.matches('.sat') ? bodies.get(g.dataset.owner) : bodies.get(coreKey);
         const x = item.x + (parent?.x || 0), y = item.y + (parent?.y || 0);
         const index = layout.hubs.indexOf(item);
-        bodies.set(id, {g, parent, x, y, r:item.r, mass:Math.max(1,item.mass),
-          dx:0,dy:0,vx:0,vy:0, tracks:tracks[index], spoke:spokes[index],
+        const pin = pinnedOffsets.get(id);
+        const initDx = pin ? pin.dx : 0;
+        const initDy = pin ? pin.dy : 0;
+        const nScale = Number(orbitPrefs.nodeScale || 1);
+        const scaledR = g.matches('.sat') ? Math.max(16, Math.round(item.r * nScale)) : item.r;
+        bodies.set(id, {id, g, parent, x, y, r:scaledR, mass:Math.max(1,item.mass),
+          dx:initDx, dy:initDy, vx:0, vy:0, tracks:tracks[index], spoke:spokes[index],
           caption:captions.get(id), wire:wires.get(id)});
       }
       scene.getAnimations({subtree:true}).filter(a => a.effect.getTiming().iterations !== Infinity).forEach(a => a.finish());
@@ -4860,7 +5938,9 @@ color: "#6366f1"
       cancelAnimationFrame(motion.frame);
       for (const body of motion.bodies.values()) {
         body.g.classList.remove('dragged');
-        body.dx = body.dy = 0;
+        const pin = pinnedOffsets.get(body.id);
+        body.dx = pin ? pin.dx : 0;
+        body.dy = pin ? pin.dy : 0;
         paintMotion(body);
       }
       motion = null;
@@ -4871,13 +5951,18 @@ color: "#6366f1"
       const bodies = [...motion.bodies.values()];
       const dt = Math.min(.024,(now-motion.last)/1000);
       motion.last = now;
+      const springMult = Number(orbitPrefs.spring || 1);
+      const repulsionMult = Number(orbitPrefs.repulsion || 1);
       for (const b of bodies) {
-        b.fx = -100*b.dx;
-        b.fy = -100*b.dy;
+        const pin = pinnedOffsets.get(b.id);
+        const tx = pin ? pin.dx : 0;
+        const ty = pin ? pin.dy : 0;
+        b.fx = -100 * springMult * (b.dx - tx);
+        b.fy = -100 * springMult * (b.dy - ty);
       }
       for (const b of bodies) {
         if (!b.parent) continue;
-        const strength = b.caption ? 86 : 54;
+        const strength = (b.caption ? 86 : 54) * springMult;
         const fx = strength*(b.parent.dx-b.dx), fy = strength*(b.parent.dy-b.dy);
         b.fx += fx;
         b.fy += fy;
@@ -4893,7 +5978,7 @@ color: "#6366f1"
           const distance = Math.hypot(x,y);
           const overlap = a.r+b.r+12-distance;
           if (overlap <= 0) continue;
-          const force = 560*overlap/Math.max(1,distance);
+          const force = 560 * repulsionMult * overlap / Math.max(1,distance);
           a.fx += x*force;
           a.fy += y*force;
           b.fx -= x*force;
@@ -4902,13 +5987,18 @@ color: "#6366f1"
       }
       let moving = false;
       for (const b of bodies) {
-        if (b !== held && !reduced) {
+        const pin = pinnedOffsets.get(b.id);
+        if (b !== held && !pin && !reduced) {
           const drag = Math.exp(-16*dt/Math.sqrt(b.mass));
           b.vx = (b.vx+b.fx*dt/b.mass)*drag;
           b.vy = (b.vy+b.fy*dt/b.mass)*drag;
           b.dx += b.vx*dt;
           b.dy += b.vy*dt;
           if (Math.hypot(b.dx,b.dy,b.vx,b.vy) > .15) moving = true;
+        } else if (pin && b !== held) {
+          b.dx = pin.dx;
+          b.dy = pin.dy;
+          b.vx = b.vy = 0;
         }
         paintMotion(b);
       }
@@ -4916,7 +6006,255 @@ color: "#6366f1"
       motion.frame = requestAnimationFrame(stepMotion);
     }
 
+    /* ---------------- TIMELAPSE DO PROJETO ---------------- */
+    function buildTimelapseSteps() {
+      const steps = [];
+      const history = getMergedHistoryEvents(state.tasks || []).slice().reverse();
+      if (history.length >= 2) {
+        for (const ev of history) {
+          const matched = findTaskForHistoryEvent(ev);
+          const hub = layout?.hubs.find(h => slugKey(h.name) === slugKey(ev.module || matched?.module || ''));
+          const node = hub?.nodes.find(n => slugKey(n.name) === slugKey(ev.submodule || matched?.submodule || ''));
+          const dateStr = ev.ts ? new Date(ev.ts).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : '';
+          steps.push({
+            label: `${dateStr ? dateStr + ' · ' : ''}${ev.title || ev.module || 'Evento'}`,
+            hubId: hub?.id || null,
+            nodeId: node?.id || null,
+          });
+        }
+        return steps;
+      }
+      // Fallback inteligente por ordem de hubs e submódulos (funciona mesmo sem histórico Git)
+      if (!layout) return [];
+      for (const hub of layout.hubs) {
+        steps.push({ label: `Módulo: ${hub.name}`, hubId: hub.id, nodeId: null });
+        const ordered = [...hub.nodes].sort((a, b) => (b.pct || 0) - (a.pct || 0));
+        for (const node of ordered) {
+          steps.push({
+            label: `${hub.name} · ${node.name} (${node.pct}%)`,
+            hubId: hub.id,
+            nodeId: node.id,
+          });
+        }
+      }
+      return steps;
+    }
+
+    function applyTimelapseStep(idx) {
+      if (!timelapse.active || !timelapse.steps.length) return;
+      timelapse.index = Math.max(0, Math.min(timelapse.steps.length - 1, idx));
+      const seenHubs = new Set();
+      const seenNodes = new Set();
+      for (let i = 0; i <= timelapse.index; i++) {
+        const s = timelapse.steps[i];
+        if (s.hubId) seenHubs.add(s.hubId);
+        if (s.nodeId) seenNodes.add(s.nodeId);
+      }
+      const cur = timelapse.steps[timelapse.index];
+      el('scene').querySelectorAll('[data-owner]').forEach(elem => {
+        const { owner, key } = elem.dataset;
+        const visible = key && key !== owner ? seenNodes.has(key) : seenHubs.has(owner);
+        elem.classList.toggle('tl-hidden', !visible);
+        elem.classList.toggle('tl-pulse', key === cur.nodeId || (!cur.nodeId && key === cur.hubId));
+      });
+      el('tlScrubber').max = Math.max(0, timelapse.steps.length - 1);
+      el('tlScrubber').value = timelapse.index;
+      el('tlLabel').textContent = cur.label;
+      el('tlCount').textContent = `${timelapse.index + 1} / ${timelapse.steps.length}`;
+    }
+
+    function stopTimelapseTimer() {
+      if (timelapse.timer) { clearInterval(timelapse.timer); timelapse.timer = null; }
+      timelapse.playing = false;
+      if (el('btnTlPlay')) el('btnTlPlay').innerHTML = `${ICONS.play}<span>Play</span>`;
+    }
+
+    function toggleTimelapsePlay() {
+      if (!timelapse.active) return;
+      if (timelapse.playing) {
+        stopTimelapseTimer();
+        return;
+      }
+      if (timelapse.index >= timelapse.steps.length - 1) timelapse.index = 0;
+      timelapse.playing = true;
+      el('btnTlPlay').innerHTML = `${ICONS.pause}<span>Pausar</span>`;
+      const intervalMs = Math.max(180, Math.round(750 / timelapse.speed));
+      applyTimelapseStep(timelapse.index);
+      timelapse.timer = setInterval(() => {
+        if (timelapse.index >= timelapse.steps.length - 1) {
+          stopTimelapseTimer();
+          return;
+        }
+        applyTimelapseStep(timelapse.index + 1);
+      }, intervalMs);
+    }
+
+    function openTimelapse() {
+      if (timelapse.active) return closeTimelapse();
+      timelapse.steps = buildTimelapseSteps();
+      if (!timelapse.steps.length) {
+        showToast('Nenhum dado disponível para o Timelapse.');
+        return;
+      }
+      timelapse.active = true;
+      timelapse.index = 0;
+      el('timelapseBar').hidden = false;
+      el('btnOrbitTimelapse').classList.add('active');
+      el('btnTlPlay').innerHTML = `${ICONS.play}<span>Play</span>`;
+      applyTimelapseStep(0);
+      toggleTimelapsePlay();
+    }
+
+    function closeTimelapse() {
+      stopTimelapseTimer();
+      timelapse.active = false;
+      if (el('timelapseBar')) el('timelapseBar').hidden = true;
+      if (el('btnOrbitTimelapse')) el('btnOrbitTimelapse').classList.remove('active');
+      el('scene')?.querySelectorAll('.tl-hidden,.tl-pulse').forEach(n => n.classList.remove('tl-hidden', 'tl-pulse'));
+    }
+
+    function bindOrbitSettings() {
+      el('btnOrbitSettings').innerHTML = `${ICONS.sliders}<span>Grafo</span>`;
+      el('btnOrbitTimelapse').innerHTML = `${ICONS.play}<span>Timelapse</span>`;
+      el('btnTlPlay').innerHTML = `${ICONS.play}<span>Play</span>`;
+      syncOrbitSettingsUI();
+
+      const togglePanel = force => {
+        const panel = el('orbitSettingsPanel');
+        const nextOpen = typeof force === 'boolean' ? force : panel.hidden;
+        panel.hidden = !nextOpen;
+        el('btnOrbitSettings').classList.toggle('active', nextOpen);
+        el('btnOrbitSettings').setAttribute('aria-expanded', String(nextOpen));
+        if (nextOpen) syncOrbitSettingsUI();
+      };
+      el('btnOrbitSettings').onclick = e => { e.stopPropagation(); togglePanel(); };
+      el('btnCloseOrbitSettings').onclick = () => togglePanel(false);
+
+      el('optLabelFade').oninput = e => {
+        orbitPrefs.labelFade = Number(e.target.value);
+        el('valLabelFade').textContent = orbitPrefs.labelFade.toFixed(2);
+        saveOrbitPrefs();
+        updateLabelFade();
+      };
+      el('optNodeScale').oninput = e => {
+        orbitPrefs.nodeScale = Number(e.target.value);
+        el('valNodeScale').textContent = orbitPrefs.nodeScale.toFixed(2) + '×';
+        saveOrbitPrefs();
+        redrawOrbitVisuals();
+      };
+      el('optLinkWidth').oninput = e => {
+        orbitPrefs.linkWidth = Number(e.target.value);
+        el('valLinkWidth').textContent = orbitPrefs.linkWidth.toFixed(2) + '×';
+        saveOrbitPrefs();
+        applyOrbitVisualPrefs();
+      };
+      el('optHideDone').onchange = e => {
+        orbitPrefs.hideDone = e.target.checked;
+        saveOrbitPrefs();
+        redrawOrbitVisuals();
+      };
+      el('optShowTracks').onchange = e => {
+        orbitPrefs.showTracks = e.target.checked;
+        saveOrbitPrefs();
+        applyOrbitVisualPrefs();
+      };
+      el('optShowCoreTrack').onchange = e => {
+        orbitPrefs.showCoreTrack = e.target.checked;
+        el('wrapCoreTrackOpacity').style.opacity = orbitPrefs.showCoreTrack ? '1' : '0.45';
+        saveOrbitPrefs();
+        applyOrbitVisualPrefs();
+      };
+      el('optCoreTrackOpacity').oninput = e => {
+        orbitPrefs.coreTrackOpacity = Number(e.target.value);
+        el('valCoreTrackOpacity').textContent = `${orbitPrefs.coreTrackOpacity}%`;
+        saveOrbitPrefs();
+        applyOrbitVisualPrefs();
+      };
+      el('optShowFractions').onchange = e => {
+        orbitPrefs.showFractions = e.target.checked;
+        saveOrbitPrefs();
+        applyOrbitVisualPrefs();
+      };
+      el('optColorMode').onchange = e => {
+        orbitPrefs.colorMode = e.target.value;
+        colorGroupHighlight = null;
+        if (orbitPrefs.colorMode === 'groups' && !orbitPrefs.colorRules.length) {
+          autoGenerateColorGroups(false);
+        }
+        saveOrbitPrefs();
+        renderOrbitColorRules();
+        redrawOrbitVisuals();
+      };
+      el('btnAutoColorGroups').onclick = () => {
+        autoGenerateColorGroups(false);
+        colorGroupHighlight = null;
+        renderOrbitColorRules();
+        redrawOrbitVisuals();
+      };
+      el('btnAddColorRule').onclick = () => {
+        const idx = orbitPrefs.colorRules.length;
+        orbitPrefs.colorRules.push({
+          id: `grp-${Date.now().toString(36)}`,
+          label: 'Nova regra',
+          query: '',
+          color: ORBIT_COLOR_SWATCHES[idx % ORBIT_COLOR_SWATCHES.length],
+        });
+        saveOrbitPrefs();
+        renderOrbitColorRules();
+        redrawOrbitVisuals();
+      };
+      el('optRepulsion').oninput = e => {
+        orbitPrefs.repulsion = Number(e.target.value);
+        el('valRepulsion').textContent = orbitPrefs.repulsion.toFixed(2) + '×';
+        saveOrbitPrefs();
+      };
+      el('optSpring').oninput = e => {
+        orbitPrefs.spring = Number(e.target.value);
+        el('valSpring').textContent = orbitPrefs.spring.toFixed(2) + '×';
+        saveOrbitPrefs();
+      };
+      el('optPinOnDrag').onchange = e => {
+        orbitPrefs.pinOnDrag = e.target.checked;
+        saveOrbitPrefs();
+        showToast(orbitPrefs.pinOnDrag ? 'Nós ficarão fixados onde você soltar.' : 'Nós voltam à órbita ao soltar (segure Shift para fixar).');
+      };
+      el('btnUnpinAll').onclick = () => {
+        pinnedOffsets.clear();
+        updateUnpinButton();
+        redrawOrbitVisuals();
+        showToast('Todos os nós fixados foram liberados.');
+      };
+      el('btnResetOrbitPrefs').onclick = () => {
+        orbitPrefs = { ...DEFAULT_ORBIT_PREFS, colorRules: [] };
+        colorGroupHighlight = null;
+        pinnedOffsets.clear();
+        saveOrbitPrefs();
+        syncOrbitSettingsUI();
+        redrawOrbitVisuals();
+        showToast('Configurações do gráfico restauradas.');
+      };
+
+      // Timelapse controls
+      el('btnOrbitTimelapse').onclick = e => { e.stopPropagation(); openTimelapse(); };
+      el('btnTlPlay').onclick = toggleTimelapsePlay;
+      el('btnTlClose').onclick = closeTimelapse;
+      el('tlScrubber').oninput = e => {
+        stopTimelapseTimer();
+        applyTimelapseStep(Number(e.target.value));
+      };
+      el('btnTlSpeed').onclick = () => {
+        const speeds = [1, 2, 4];
+        timelapse.speed = speeds[(speeds.indexOf(timelapse.speed) + 1) % speeds.length];
+        el('btnTlSpeed').textContent = `${timelapse.speed}×`;
+        if (timelapse.playing) {
+          stopTimelapseTimer();
+          toggleTimelapsePlay();
+        }
+      };
+    }
+
     function bindOrbit() {
+      bindOrbitSettings();
       const map = el('map');
       let drag, moved;
       map.onwheel = event => {
@@ -4955,19 +6293,26 @@ color: "#6366f1"
         } else {
           camera.x += dx/scale;
           camera.y += dy/scale;
+          markOrbitMoving();
           moveMap();
         }
       };
       map.onpointerup = map.onpointercancel = map.onlostpointercapture = e => {
         if (drag?.pointer !== e.pointerId) return;
-        if (motion) {
-          motion.held?.g.classList.remove('dragged');
+        if (motion && motion.held) {
+          const held = motion.held;
+          if (moved && held.id !== coreKey && (orbitPrefs.pinOnDrag || e.shiftKey)) {
+            pinnedOffsets.set(held.id, { dx: held.dx, dy: held.dy });
+            held.g.classList.add('pinned');
+            updateUnpinButton();
+          }
+          held.g.classList.remove('dragged');
           motion.held = null;
         }
         drag = null;
       };
       map.onmouseover = e => {
-        if (!motion) inspect(e.target.closest('.sat,.caption'));
+        if (!motion) inspect(e.target.closest('.micro-sat,.sat,.caption'));
       };
       map.onmouseleave = () => inspect();
       map.addEventListener('focusin', map.onmouseover);
@@ -4980,8 +6325,9 @@ color: "#6366f1"
         }
       };
       el('view-orbit').onclick = e => {
+        if (e.target.closest('#orbitSettingsPanel, #timelapseBar, #orbitToolbar')) return;
         if (map.contains(e.target) && moved) return;
-        const target = e.target.closest('[data-key],button');
+        const target = e.target.closest('[data-task],[data-key],button');
         if (!target) {
           if (map.contains(e.target) || e.target === el('space')) {
             inspect();
@@ -5009,6 +6355,11 @@ color: "#6366f1"
         }
         if (scale) zoomBy(Number(scale));
         if (!key) return;
+        if (e.altKey && findNode(key)) {
+          showTasks(key);
+          toggleExpandSubmodule(key);
+          return;
+        }
         if (e.detail === 2 && selected === key) return openOrbitKanban(key);
         inspect();
         if (key === coreKey && focusedHub) resetCamera();
@@ -5117,6 +6468,621 @@ color: "#6366f1"
       renderAll();
     }
 
+    /* ============================================================
+     * THEME STUDIO (Nativos + Catppuccin Mocha + Custom Themes)
+     * ============================================================ */
+    const THEME_STORAGE_KEY = 'rv-theme';
+    const CUSTOM_THEMES_KEY = 'rv-custom-themes';
+
+    const BUILTIN_THEMES = [
+      {
+        id: 'dark',
+        name: 'Dark (Zinc)',
+        desc: 'Alto contraste neutro estilo Linear/Vercel.',
+        base: 'dark',
+        preview: { canvas: '#09090b', sidebar: '#0c0c0f', surface: '#16161a', text: '#f4f4f5', accent: '#10b981' },
+      },
+      {
+        id: 'mocha',
+        name: 'Catppuccin Mocha',
+        desc: 'Conforto ocular com superfícies azul-acinzentadas quentes e tons pastéis.',
+        base: 'dark',
+        preview: { canvas: '#1e1e2e', sidebar: '#181825', surface: '#2b2b40', text: '#cdd6f4', accent: '#b4befe' },
+      },
+      {
+        id: 'light',
+        name: 'Light',
+        desc: 'Interface clara e nítida para ambientes bem iluminados.',
+        base: 'light',
+        preview: { canvas: '#fafafa', sidebar: '#f4f4f5', surface: '#ffffff', text: '#09090b', accent: '#09090b' },
+      },
+    ];
+
+    const DEFAULT_SEMANTIC_DARK = {
+      stBacklog: '#71717a', stTodo: '#3b82f6', stDoing: '#f59e0b',
+      stReview: '#a855f7', stBlocked: '#ef4444', stDone: '#10b981',
+      prioCritica: '#ef4444', prioAlta: '#f97316', prioMedia: '#eab308', prioBaixa: '#71717a',
+    };
+
+    const DEFAULT_SEMANTIC_MOCHA = {
+      stBacklog: '#7f849c', stTodo: '#89b4fa', stDoing: '#f9e2af',
+      stReview: '#cba6f7', stBlocked: '#f38ba8', stDone: '#a6e3a1',
+      prioCritica: '#f38ba8', prioAlta: '#fab387', prioMedia: '#f9e2af', prioBaixa: '#7f849c',
+    };
+
+    const DEFAULT_SEMANTIC_LIGHT = {
+      stBacklog: '#71717a', stTodo: '#2563eb', stDoing: '#d97706',
+      stReview: '#9333ea', stBlocked: '#dc2626', stDone: '#059669',
+      prioCritica: '#dc2626', prioAlta: '#ea580c', prioMedia: '#ca8a04', prioBaixa: '#71717a',
+    };
+
+    const THEME_SEEDS = {
+      mocha: {
+        name: 'Mocha Suave',
+        base: 'dark',
+        colors: { bgCanvas: '#1e1e2e', bgSurface: '#242436', textPrimary: '#cdd6f4', accent: '#b4befe', border: '#383a50', ...DEFAULT_SEMANTIC_MOCHA },
+      },
+      obsidian: {
+        name: 'Obsidian',
+        base: 'dark',
+        colors: { bgCanvas: '#1e1e1e', bgSurface: '#262626', textPrimary: '#dcddde', accent: '#8b7cf6', border: '#383838', ...DEFAULT_SEMANTIC_DARK },
+      },
+      dracula: {
+        name: 'Dracula',
+        base: 'dark',
+        colors: {
+          bgCanvas: '#282a36', bgSurface: '#303341', textPrimary: '#f8f8f2', accent: '#bd93f9', border: '#44475a',
+          stBacklog: '#6272a4', stTodo: '#8be9fd', stDoing: '#f1fa8c', stReview: '#bd93f9', stBlocked: '#ff5555', stDone: '#50fa7b',
+          prioCritica: '#ff5555', prioAlta: '#ffb86c', prioMedia: '#f1fa8c', prioBaixa: '#6272a4',
+        },
+      },
+      dark: {
+        name: 'Zinc Dark',
+        base: 'dark',
+        colors: { bgCanvas: '#09090b', bgSurface: '#111114', textPrimary: '#f4f4f5', accent: '#e4e4e7', border: '#27272a', ...DEFAULT_SEMANTIC_DARK },
+      },
+      light: {
+        name: 'Light Suave',
+        base: 'light',
+        colors: { bgCanvas: '#fafafa', bgSurface: '#ffffff', textPrimary: '#09090b', accent: '#18181b', border: '#e4e4e7', ...DEFAULT_SEMANTIC_LIGHT },
+      },
+    };
+
+    const THEME_CORE_FIELDS = [
+      { key: 'bgCanvas', label: 'Fundo (Canvas)' },
+      { key: 'bgSurface', label: 'Superfície (Cards)' },
+      { key: 'textPrimary', label: 'Texto Principal' },
+      { key: 'accent', label: 'Destaque (Accent)' },
+      { key: 'border', label: 'Bordas' },
+    ];
+
+    const THEME_SEMANTIC_FIELDS = [
+      { key: 'stDone', label: 'Concluído' },
+      { key: 'stDoing', label: 'Em Andamento' },
+      { key: 'stTodo', label: 'A Fazer' },
+      { key: 'stReview', label: 'Em Revisão' },
+      { key: 'stBlocked', label: 'Bloqueado' },
+      { key: 'stBacklog', label: 'Backlog' },
+      { key: 'prioCritica', label: 'Prio. Crítica' },
+      { key: 'prioAlta', label: 'Prio. Alta' },
+      { key: 'prioMedia', label: 'Prio. Média' },
+      { key: 'prioBaixa', label: 'Prio. Baixa' },
+    ];
+
+    const CUSTOM_THEME_CSS_VARS = [
+      '--bg-canvas', '--bg-sidebar', '--bg-surface', '--bg-surface-2', '--bg-hover', '--bg-subtle',
+      '--border', '--border-strong', '--text-primary', '--text-secondary', '--text-muted',
+      '--btn-primary-bg', '--btn-primary-fg', '--btn-primary-hover', '--accent', '--focus-ring',
+      '--shadow-modal', '--scroll-thumb', '--scroll-thumb-hover',
+      '--st-backlog', '--st-todo', '--st-doing', '--st-review', '--st-blocked', '--st-done',
+      '--prio-critica', '--prio-alta', '--prio-media', '--prio-baixa',
+    ];
+
+    const themeStudio = {
+      activeId: 'dark',
+      customThemes: [],
+      editingId: null,
+      previewing: false,
+      previousThemeId: null,
+      draftColors: {},
+    };
+
+    function normalizeHex(val, fallback = '#1e1e2e') {
+      if (typeof val !== 'string') return fallback;
+      const s = val.trim();
+      if (/^#[0-9a-fA-F]{6}$/.test(s)) return s.toLowerCase();
+      if (/^#[0-9a-fA-F]{3}$/.test(s)) {
+        return ('#' + s[1] + s[1] + s[2] + s[2] + s[3] + s[3]).toLowerCase();
+      }
+      return fallback;
+    }
+
+    function hexToRgb(hex) {
+      const h = normalizeHex(hex).slice(1);
+      return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+    }
+
+    function rgbToHex(r, g, b) {
+      const c = n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
+      return '#' + c(r) + c(g) + c(b);
+    }
+
+    function mixHex(hexA, hexB, weightB) {
+      const [r1, g1, b1] = hexToRgb(hexA);
+      const [r2, g2, b2] = hexToRgb(hexB);
+      const w = Math.max(0, Math.min(1, weightB));
+      return rgbToHex(r1 + (r2 - r1) * w, g1 + (g2 - g1) * w, b1 + (b2 - b1) * w);
+    }
+
+    function hexToRgba(hex, alpha) {
+      const [r, g, b] = hexToRgb(hex);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function relativeLuminance(hex) {
+      const [r, g, b] = hexToRgb(hex).map(v => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+
+    function bestContrastFg(hex) {
+      return relativeLuminance(hex) > 0.42 ? '#09090b' : '#fafafa';
+    }
+
+    function loadCustomThemes() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CUSTOM_THEMES_KEY) || '[]');
+        if (!Array.isArray(raw)) return [];
+        return raw.filter(t => t && typeof t.id === 'string' && typeof t.name === 'string' && t.colors && typeof t.colors === 'object');
+      } catch {
+        return [];
+      }
+    }
+
+    function persistCustomThemes() {
+      try { localStorage.setItem(CUSTOM_THEMES_KEY, JSON.stringify(themeStudio.customThemes)); } catch {}
+    }
+
+    function deriveCustomThemeVars(theme) {
+      const isLight = theme.base === 'light';
+      const c = theme.colors || {};
+      const semDef = isLight ? DEFAULT_SEMANTIC_LIGHT : DEFAULT_SEMANTIC_DARK;
+      const bgCanvas = normalizeHex(c.bgCanvas, isLight ? '#fafafa' : '#1e1e2e');
+      const bgSurface = normalizeHex(c.bgSurface, isLight ? '#ffffff' : '#242436');
+      const textPrimary = normalizeHex(c.textPrimary, isLight ? '#09090b' : '#cdd6f4');
+      const accent = normalizeHex(c.accent, isLight ? '#09090b' : '#b4befe');
+      const border = normalizeHex(c.border, isLight ? '#e4e4e7' : '#383a50');
+
+      const bgSidebar = isLight ? mixHex(bgCanvas, textPrimary, 0.035) : mixHex(bgCanvas, '#000000', 0.22);
+      const bgSurface2 = isLight ? mixHex(bgSurface, textPrimary, 0.025) : mixHex(bgSurface, textPrimary, 0.045);
+      const bgHover = isLight ? mixHex(bgSurface, textPrimary, 0.055) : mixHex(bgSurface, textPrimary, 0.09);
+      const borderStrong = mixHex(border, textPrimary, isLight ? 0.16 : 0.20);
+      const textSecondary = mixHex(textPrimary, bgCanvas, 0.30);
+      const textMuted = mixHex(textPrimary, bgCanvas, 0.50);
+      const btnFg = bestContrastFg(accent);
+      const btnHover = mixHex(accent, btnFg === '#09090b' ? '#ffffff' : '#000000', 0.14);
+
+      return {
+        '--bg-canvas': bgCanvas,
+        '--bg-sidebar': bgSidebar,
+        '--bg-surface': bgSurface,
+        '--bg-surface-2': bgSurface2,
+        '--bg-hover': bgHover,
+        '--bg-subtle': hexToRgba(textPrimary, 0.045),
+        '--border': border,
+        '--border-strong': borderStrong,
+        '--text-primary': textPrimary,
+        '--text-secondary': textSecondary,
+        '--text-muted': textMuted,
+        '--btn-primary-bg': accent,
+        '--btn-primary-fg': btnFg,
+        '--btn-primary-hover': btnHover,
+        '--accent': accent,
+        '--focus-ring': hexToRgba(accent, 0.35),
+        '--shadow-modal': isLight ? '0 24px 64px rgba(9, 9, 11, 0.16)' : '0 24px 64px rgba(0, 0, 0, 0.68)',
+        '--scroll-thumb': hexToRgba(textPrimary, 0.16),
+        '--scroll-thumb-hover': hexToRgba(textPrimary, 0.30),
+        '--st-backlog': normalizeHex(c.stBacklog, semDef.stBacklog),
+        '--st-todo': normalizeHex(c.stTodo, semDef.stTodo),
+        '--st-doing': normalizeHex(c.stDoing, semDef.stDoing),
+        '--st-review': normalizeHex(c.stReview, semDef.stReview),
+        '--st-blocked': normalizeHex(c.stBlocked, semDef.stBlocked),
+        '--st-done': normalizeHex(c.stDone, semDef.stDone),
+        '--prio-critica': normalizeHex(c.prioCritica, semDef.prioCritica),
+        '--prio-alta': normalizeHex(c.prioAlta, semDef.prioAlta),
+        '--prio-media': normalizeHex(c.prioMedia, semDef.prioMedia),
+        '--prio-baixa': normalizeHex(c.prioBaixa, semDef.prioBaixa),
+      };
+    }
+
+    function clearInlineThemeVars() {
+      const root = document.documentElement;
+      CUSTOM_THEME_CSS_VARS.forEach(v => root.style.removeProperty(v));
+    }
+
+    function syncThemeMetaColor() {
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (!meta) return;
+      const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg-canvas').trim();
+      if (bg) meta.setAttribute('content', bg);
+    }
+
+    function applyCustomThemeObject(themeObj, persist = false, isPreview = false) {
+      const root = document.documentElement;
+      const vars = deriveCustomThemeVars(themeObj);
+      root.setAttribute('data-theme', 'custom');
+      root.setAttribute('data-theme-mode', themeObj.base === 'light' ? 'light' : 'dark');
+      Object.entries(vars).forEach(([k, val]) => root.style.setProperty(k, val));
+      syncThemeMetaColor();
+      if (!isPreview && themeObj.id) {
+        themeStudio.activeId = themeObj.id;
+      }
+      if (persist && themeObj.id) {
+        try { localStorage.setItem(THEME_STORAGE_KEY, themeObj.id); } catch {}
+      }
+      if (state.activeView === 'charts' && state.tasks.length) renderCharts(getFilteredTasks());
+    }
+
+    function applyTheme(themeId, persist = true) {
+      const root = document.documentElement;
+      const builtin = BUILTIN_THEMES.find(t => t.id === themeId);
+      if (builtin) {
+        clearInlineThemeVars();
+        root.setAttribute('data-theme', builtin.id);
+        root.setAttribute('data-theme-mode', builtin.base);
+        themeStudio.activeId = builtin.id;
+        syncThemeMetaColor();
+        if (persist) {
+          try { localStorage.setItem(THEME_STORAGE_KEY, builtin.id); } catch {}
+        }
+        if (state.activeView === 'charts' && state.tasks.length) renderCharts(getFilteredTasks());
+        return;
+      }
+      const custom = themeStudio.customThemes.find(t => t.id === themeId);
+      if (custom) {
+        applyCustomThemeObject(custom, persist);
+        return;
+      }
+      applyTheme('dark', persist);
+    }
+
+    function initThemeSystem() {
+      themeStudio.customThemes = loadCustomThemes();
+      const saved = localStorage.getItem(THEME_STORAGE_KEY) || 'dark';
+      applyTheme(saved, false);
+    }
+
+    function renderThemeCardHtml(opts) {
+      const { id, name, desc, preview, active, isCustom } = opts;
+      return `
+        <div class="theme-card ${active ? 'active' : ''}" data-select-theme="${escapeAttr(id)}" role="button" tabindex="0">
+          <div class="theme-preview-bar" style="background:${preview.canvas};">
+            <div class="theme-preview-side" style="background:${preview.sidebar};"></div>
+            <div class="theme-preview-main">
+              <div class="theme-preview-card" style="background:${preview.surface};">
+                <span class="theme-preview-dot" style="background:${preview.accent};"></span>
+                <span class="theme-preview-line" style="background:${preview.text};"></span>
+              </div>
+              <div style="display:flex; gap:4px; align-items:center;">
+                <span class="theme-preview-line" style="background:${preview.text}; opacity:0.35; max-width:55%;"></span>
+                <span class="theme-preview-dot" style="background:${preview.accent}; width:5px; height:5px; margin-left:auto;"></span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="theme-card-head">
+              <span class="theme-card-title" title="${escapeAttr(name)}">${escapeHtml(name)}</span>
+              ${active ? '<span class="theme-active-pill">Ativo</span>' : ''}
+            </div>
+            ${desc ? `<div class="theme-card-desc">${escapeHtml(desc)}</div>` : ''}
+          </div>
+          ${isCustom ? `
+            <div class="theme-card-actions" onclick="event.stopPropagation()">
+              <button type="button" class="btn btn-ghost" data-edit-theme="${escapeAttr(id)}">Editar</button>
+              <button type="button" class="btn btn-ghost" data-dup-theme="${escapeAttr(id)}">Duplicar</button>
+              <button type="button" class="btn btn-ghost" data-export-theme="${escapeAttr(id)}">JSON</button>
+              <button type="button" class="btn btn-ghost" style="margin-left:auto; color:var(--st-blocked);" data-del-theme="${escapeAttr(id)}">Excluir</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderThemeGallery() {
+      const builtinGrid = el('builtinThemesGrid');
+      builtinGrid.innerHTML = BUILTIN_THEMES.map(t => renderThemeCardHtml({
+        id: t.id,
+        name: t.name,
+        desc: t.desc,
+        preview: t.preview,
+        active: themeStudio.activeId === t.id,
+        isCustom: false,
+      })).join('');
+
+      const customWrap = el('customThemesWrap');
+      if (!themeStudio.customThemes.length) {
+        customWrap.innerHTML = `
+          <div class="theme-empty-custom">
+            Nenhum tema personalizado salvo ainda. Clique em <strong>+ Novo Tema</strong> para montar sua paleta com preview ao vivo.
+          </div>
+        `;
+      } else {
+        customWrap.innerHTML = `<div class="theme-grid">${themeStudio.customThemes.map(t => {
+          const v = deriveCustomThemeVars(t);
+          return renderThemeCardHtml({
+            id: t.id,
+            name: t.name,
+            desc: t.base === 'light' ? 'Base clara · Personalizado' : 'Base escura · Personalizado',
+            preview: {
+              canvas: v['--bg-canvas'],
+              sidebar: v['--bg-sidebar'],
+              surface: v['--bg-surface'],
+              text: v['--text-primary'],
+              accent: v['--accent'],
+            },
+            active: themeStudio.activeId === t.id,
+            isCustom: true,
+          });
+        }).join('')}</div>`;
+      }
+
+      document.querySelectorAll('#themeGalleryView [data-select-theme]').forEach(card => {
+        const select = () => {
+          applyTheme(card.dataset.selectTheme, true);
+          renderThemeGallery();
+        };
+        card.onclick = select;
+        card.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(); } };
+      });
+      document.querySelectorAll('[data-edit-theme]').forEach(btn => {
+        btn.onclick = () => openThemeEditor(btn.dataset.editTheme);
+      });
+      document.querySelectorAll('[data-dup-theme]').forEach(btn => {
+        btn.onclick = () => duplicateCustomTheme(btn.dataset.dupTheme);
+      });
+      document.querySelectorAll('[data-export-theme]').forEach(btn => {
+        btn.onclick = () => exportCustomTheme(btn.dataset.exportTheme);
+      });
+      document.querySelectorAll('[data-del-theme]').forEach(btn => {
+        btn.onclick = () => deleteCustomTheme(btn.dataset.delTheme);
+      });
+    }
+
+    function openThemeModal() {
+      el('themeGalleryView').style.display = 'block';
+      el('themeEditorView').style.display = 'none';
+      themeStudio.previewing = false;
+      renderThemeGallery();
+      el('themeModal').classList.add('open');
+    }
+
+    function closeThemeModal() {
+      if (!el('themeModal').classList.contains('open')) return;
+      if (themeStudio.previewing && themeStudio.previousThemeId) {
+        applyTheme(themeStudio.previousThemeId, false);
+        themeStudio.previewing = false;
+      }
+      el('themeModal').classList.remove('open');
+    }
+
+    function renderColorFields(containerId, fields) {
+      const wrap = el(containerId);
+      wrap.innerHTML = fields.map(f => {
+        const val = normalizeHex(themeStudio.draftColors[f.key], '#1e1e2e');
+        return `
+          <div class="color-field">
+            <label for="tc_hex_${f.key}">${escapeHtml(f.label)}</label>
+            <div class="color-field-row">
+              <input type="color" id="tc_pick_${f.key}" value="${val}" data-color-key="${f.key}" />
+              <input type="text" class="input" id="tc_hex_${f.key}" value="${val}" maxlength="7" spellcheck="false" data-color-key="${f.key}" />
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('input[type="color"]').forEach(picker => {
+        picker.oninput = () => {
+          const key = picker.dataset.colorKey;
+          const hex = normalizeHex(picker.value);
+          themeStudio.draftColors[key] = hex;
+          el(`tc_hex_${key}`).value = hex;
+          previewEditorTheme();
+        };
+      });
+      wrap.querySelectorAll('input[type="text"]').forEach(txt => {
+        txt.oninput = () => {
+          const key = txt.dataset.colorKey;
+          const raw = txt.value.trim();
+          const withHash = raw.startsWith('#') ? raw : '#' + raw;
+          if (/^#[0-9a-fA-F]{6}$/.test(withHash)) {
+            const hex = withHash.toLowerCase();
+            themeStudio.draftColors[key] = hex;
+            el(`tc_pick_${key}`).value = hex;
+            previewEditorTheme();
+          }
+        };
+        txt.onblur = () => {
+          const key = txt.dataset.colorKey;
+          const hex = normalizeHex(txt.value.startsWith('#') ? txt.value : '#' + txt.value, themeStudio.draftColors[key]);
+          themeStudio.draftColors[key] = hex;
+          txt.value = hex;
+          el(`tc_pick_${key}`).value = hex;
+          previewEditorTheme();
+        };
+      });
+    }
+
+    function openThemeEditor(themeId) {
+      themeStudio.previousThemeId = themeStudio.activeId;
+      themeStudio.previewing = true;
+      themeStudio.editingId = themeId || null;
+
+      const existing = themeId ? themeStudio.customThemes.find(t => t.id === themeId) : null;
+      const seed = existing || THEME_SEEDS.mocha;
+
+      el('themeEditorTitle').textContent = existing ? `Editar Tema — ${existing.name}` : 'Novo Tema Personalizado';
+      el('themeEditId').value = existing ? existing.id : '';
+      el('themeEditName').value = existing ? existing.name : '';
+      el('themeEditBase').value = seed.base === 'light' ? 'light' : 'dark';
+      el('themeAdvancedDetails').open = false;
+
+      const semDef = seed.base === 'light' ? DEFAULT_SEMANTIC_LIGHT : DEFAULT_SEMANTIC_DARK;
+      themeStudio.draftColors = { ...semDef, ...(seed.colors || {}) };
+
+      renderColorFields('themeCoreColorsGrid', THEME_CORE_FIELDS);
+      renderColorFields('themeSemanticColorsGrid', THEME_SEMANTIC_FIELDS);
+
+      el('themeGalleryView').style.display = 'none';
+      el('themeEditorView').style.display = 'block';
+      previewEditorTheme();
+      setTimeout(() => el('themeEditName').focus(), 20);
+    }
+
+    function applyThemeEditorSeed(seedKey) {
+      const seed = THEME_SEEDS[seedKey];
+      if (!seed) return;
+      el('themeEditBase').value = seed.base;
+      if (!el('themeEditName').value.trim()) {
+        el('themeEditName').value = seed.name;
+      }
+      themeStudio.draftColors = { ...seed.colors };
+      renderColorFields('themeCoreColorsGrid', THEME_CORE_FIELDS);
+      renderColorFields('themeSemanticColorsGrid', THEME_SEMANTIC_FIELDS);
+      previewEditorTheme();
+    }
+
+    function resetEditorSemanticColors() {
+      const base = el('themeEditBase').value;
+      const semDef = base === 'light' ? DEFAULT_SEMANTIC_LIGHT : DEFAULT_SEMANTIC_DARK;
+      Object.assign(themeStudio.draftColors, semDef);
+      renderColorFields('themeSemanticColorsGrid', THEME_SEMANTIC_FIELDS);
+      previewEditorTheme();
+    }
+
+    function previewEditorTheme() {
+      applyCustomThemeObject({
+        id: themeStudio.editingId || '__preview__',
+        name: el('themeEditName').value.trim() || 'Preview',
+        base: el('themeEditBase').value,
+        colors: { ...themeStudio.draftColors },
+      }, false, true);
+    }
+
+    function cancelThemeEditor() {
+      if (themeStudio.previewing && themeStudio.previousThemeId) {
+        applyTheme(themeStudio.previousThemeId, false);
+        themeStudio.previewing = false;
+      }
+      el('themeEditorView').style.display = 'none';
+      el('themeGalleryView').style.display = 'block';
+      renderThemeGallery();
+    }
+
+    function handleSaveCustomTheme(e) {
+      e.preventDefault();
+      const name = el('themeEditName').value.trim();
+      if (!name) {
+        showToast('Informe um nome para o tema.');
+        el('themeEditName').focus();
+        return;
+      }
+      const base = el('themeEditBase').value === 'light' ? 'light' : 'dark';
+      const id = themeStudio.editingId || `custom-${Date.now().toString(36)}`;
+      const themeObj = { id, name, base, colors: { ...themeStudio.draftColors } };
+
+      const idx = themeStudio.customThemes.findIndex(t => t.id === id);
+      if (idx >= 0) themeStudio.customThemes[idx] = themeObj;
+      else themeStudio.customThemes.push(themeObj);
+
+      persistCustomThemes();
+      themeStudio.previewing = false;
+      applyTheme(id, true);
+      el('themeEditorView').style.display = 'none';
+      el('themeGalleryView').style.display = 'block';
+      renderThemeGallery();
+      showToast(`Tema "${name}" salvo e aplicado.`);
+    }
+
+    function duplicateCustomTheme(id) {
+      const src = themeStudio.customThemes.find(t => t.id === id);
+      if (!src) return;
+      const copy = {
+        id: `custom-${Date.now().toString(36)}`,
+        name: `${src.name} (cópia)`.slice(0, 40),
+        base: src.base,
+        colors: { ...src.colors },
+      };
+      themeStudio.customThemes.push(copy);
+      persistCustomThemes();
+      renderThemeGallery();
+      showToast(`Tema duplicado como "${copy.name}".`);
+    }
+
+    function deleteCustomTheme(id) {
+      const target = themeStudio.customThemes.find(t => t.id === id);
+      if (!target) return;
+      themeStudio.customThemes = themeStudio.customThemes.filter(t => t.id !== id);
+      persistCustomThemes();
+      if (themeStudio.activeId === id) {
+        applyTheme('dark', true);
+      }
+      renderThemeGallery();
+      showToast(`Tema "${target.name}" removido.`);
+    }
+
+    function exportCustomTheme(id) {
+      const target = themeStudio.customThemes.find(t => t.id === id);
+      if (!target) return;
+      const payload = {
+        schema: 'repolens-theme-v1',
+        name: target.name,
+        base: target.base,
+        colors: target.colors,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const slug = target.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tema';
+      a.href = url;
+      a.download = `${slug}.repolens-theme.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Tema "${target.name}" exportado.`);
+    }
+
+    async function handleImportCustomTheme(e) {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!data || typeof data.name !== 'string' || !data.colors || typeof data.colors !== 'object') {
+          throw new Error('Formato inválido');
+        }
+        const base = data.base === 'light' ? 'light' : 'dark';
+        const semDef = base === 'light' ? DEFAULT_SEMANTIC_LIGHT : DEFAULT_SEMANTIC_DARK;
+        const cleanColors = { ...semDef };
+        [...THEME_CORE_FIELDS, ...THEME_SEMANTIC_FIELDS].forEach(f => {
+          if (data.colors[f.key]) cleanColors[f.key] = normalizeHex(data.colors[f.key], cleanColors[f.key] || '#1e1e2e');
+        });
+        const imported = {
+          id: `custom-${Date.now().toString(36)}`,
+          name: data.name.trim().slice(0, 40) || 'Tema Importado',
+          base,
+          colors: cleanColors,
+        };
+        themeStudio.customThemes.push(imported);
+        persistCustomThemes();
+        applyTheme(imported.id, true);
+        renderThemeGallery();
+        showToast(`Tema "${imported.name}" importado e aplicado.`);
+      } catch {
+        showToast('Arquivo JSON de tema inválido.');
+      }
+    }
+
     function bindEvents() {
       document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
         btn.onclick = () => switchView(btn.dataset.view);
@@ -5150,17 +7116,21 @@ color: "#6366f1"
       };
       document.getElementById('btnMobileMenu').onclick = () => document.getElementById('sidebar').classList.toggle('open');
 
-      // Theme
-      const saved = localStorage.getItem('rv-theme') || 'dark';
-      document.documentElement.setAttribute('data-theme', saved);
-      document.getElementById('btnTheme').innerHTML = saved === 'dark' ? ICONS.sun : ICONS.moon;
-      document.getElementById('btnTheme').onclick = () => {
-        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', next);
-        localStorage.setItem('rv-theme', next);
-        document.getElementById('btnTheme').innerHTML = next === 'dark' ? ICONS.sun : ICONS.moon;
-        if (state.activeView === 'charts') renderCharts(getFilteredTasks());
-      };
+      // Theme Studio
+      initThemeSystem();
+      document.getElementById('btnTheme').innerHTML = ICONS.palette;
+      document.getElementById('btnTheme').onclick = openThemeModal;
+      document.getElementById('themeModal').onclick = e => { if (e.target.id === 'themeModal') closeThemeModal(); };
+      document.getElementById('btnNewCustomTheme').onclick = () => openThemeEditor(null);
+      document.getElementById('btnBackToThemes').onclick = cancelThemeEditor;
+      document.getElementById('btnCancelThemeEdit').onclick = cancelThemeEditor;
+      document.getElementById('themeEditorForm').onsubmit = handleSaveCustomTheme;
+      document.getElementById('themeEditBase').onchange = () => previewEditorTheme();
+      document.getElementById('btnResetSemanticColors').onclick = resetEditorSemanticColors;
+      document.getElementById('themeImportInput').onchange = handleImportCustomTheme;
+      document.querySelectorAll('[data-theme-seed]').forEach(btn => {
+        btn.onclick = () => applyThemeEditorSeed(btn.dataset.themeSeed);
+      });
 
       // Filters
       document.getElementById('searchInput').oninput = e => { state.filters.search = e.target.value; renderAll(); };
@@ -5241,8 +7211,8 @@ color: "#6366f1"
       document.getElementById('taskModal').onclick = e => { if (e.target.id === 'taskModal') closeTaskModal(); };
       document.getElementById('createModal').onclick = e => { if (e.target.id === 'createModal') closeCreateModal(); };
       document.addEventListener('keydown', e => {
-        if (e.key === 'Escape') { closeGitPopover(); closeTaskModal(); closeCreateModal(); return; }
-        if (el('projectDialog').open) return;
+        if (e.key === 'Escape') { closeGitPopover(); closeTaskModal(); closeCreateModal(); closeThemeModal(); return; }
+        if (el('projectDialog').open || el('themeModal').classList.contains('open')) return;
         const tag = (e.target.tagName || '').toLowerCase();
         if (['input', 'textarea', 'select'].includes(tag)) return;
         if (e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); openCreateModal('todo'); }
