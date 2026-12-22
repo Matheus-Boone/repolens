@@ -151,11 +151,12 @@ Instale e configure o RepoLens neste repositório seguindo skills/repolens/SKILL
 ### Prompt Pronto de 1 Clique — Atualização (projetos que já têm RepoLens)
 
 ```text
-Atualize o RepoLens para a v1.4.1 neste repositório seguindo skills/repolens/SKILL.md:
-1. Atualize o visualizador do RepoLens (`git submodule update --remote tools/repolens`, ou copie o novo `repolens.html` caso use instalação avulsa);
-2. Preserve 100% das tasks, status, sub-tasks e notas existentes em todos os `ROADMAP*.md`, adicionando os IDs lógicos `@tl:` faltantes (`@tl:01`, `@tl:02`, ... ou `@tl:1.1`, `@tl:1.2`) em ordem de importância arquitetural (fundação -> core -> módulos principais -> integrações -> backlog);
-3. Atualize o bloco `## Governança do Roadmap (RepoLens)` em `AGENTS.md`, `CLAUDE.md`, `.agent/rules/GEMINI.md`, `.cursor/rules/` ou `.github/copilot-instructions.md` para garantir que futuros agentes incrementem `@tl:` ao criar novas tasks ou submódulos;
-4. Opcionalmente, atualize `roadmap.history.json` executando `python tools/repolens/history.py . --since-roadmap`.
+Atualize o RepoLens para a v1.4.1 neste repositório seguindo skills/repolens/SKILL.md (passos obrigatórios):
+1. Atualize o visualizador do RepoLens (`git submodule update --remote tools/repolens`, ou atualize/copie o novo `repolens.html` caso use instalação central/avulsa);
+2. Revise o roadmap existente (`ROADMAP*.md`) — ou crie `docs/ROADMAP.md` se não existir — reconciliando com o estado real do repositório, preservando 100% das tasks, sub-tasks e notas e conferindo o frontmatter YAML + tags (`@mod:`, `@sub:`, `@status:`, `@prio:`, `@area:`, `@agent:`);
+3. Crie e aplique o novo padrão de Timeline Lógica de IA (`@tl:`) em TODOS os módulos, submódulos e tasks, atribuindo IDs lógicos fictícios (`@tl:01`, `@tl:02`, ... ou hierárquicos `@tl:1.1`, `@tl:1.2`) em ordem arquitetural (fundação -> core -> módulos principais -> integrações -> backlog), sem depender do histórico Git pré-RepoLens na animação Orbital/Fluxo e garantindo que nenhum nó fique sem `@tl:`;
+4. Atualize o bloco de governança contínua (`## Governança do Roadmap (RepoLens)`) em `AGENTS.md`, `CLAUDE.md`, `.agent/rules/GEMINI.md`, `.cursor/rules/` ou `.github/copilot-instructions.md` (criando `AGENTS.md` se nenhum existir), reforçando a obrigação de seguir e incrementar `@tl:` em todas as novas entregas;
+5. Opcionalmente, execute `python tools/repolens/history.py . --since-roadmap` para alinhar `roadmap.history.json` ao novo padrão.
 ```
 
 ---

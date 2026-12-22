@@ -151,11 +151,12 @@ Install and onboard RepoLens in this repository following skills/repolens/SKILL.
 ### 1-Click Update Prompt (projects that already use RepoLens)
 
 ```text
-Update RepoLens to v1.4.1 in this repository following skills/repolens/SKILL.md:
-1. Update the RepoLens viewer (`git submodule update --remote tools/repolens`, or copy the latest `repolens.html` if installed standalone);
-2. Preserve 100% of existing tasks, statuses, subtasks, and notes across all `ROADMAP*.md` files, adding missing logical AI Timeline IDs (`@tl:01`, `@tl:02`, ... or `@tl:1.1`, `@tl:1.2`) ordered by architectural importance (foundation -> core -> key modules -> integrations -> backlog);
-3. Update the `## Governança do Roadmap (RepoLens)` / RepoLens governance block in `AGENTS.md`, `CLAUDE.md`, `.agent/rules/GEMINI.md`, `.cursor/rules/`, or `.github/copilot-instructions.md` so future agents increment `@tl:` when creating new tasks or submodules;
-4. Optionally refresh `roadmap.history.json` with `python tools/repolens/history.py . --since-roadmap`.
+Update RepoLens to v1.4.1 in this repository following skills/repolens/SKILL.md (mandatory steps):
+1. Update the RepoLens viewer (`git submodule update --remote tools/repolens`, or pull/copy the latest `repolens.html` if installed standalone);
+2. Review all existing `ROADMAP*.md` files (or create `docs/ROADMAP.md` if none exists), reconciling them with the real repository state while preserving 100% of existing tasks, subtasks, and notes, and verifying YAML frontmatter + inline tags (`@mod:`, `@sub:`, `@status:`, `@prio:`, `@area:`, `@agent:`);
+3. Create and apply the new AI Logical Timeline standard (`@tl:`) across EVERY module, submodule, and task — assigning logical fictional IDs (`@tl:01`, `@tl:02`, ... or hierarchical `@tl:1.1`, `@tl:1.2`) ordered by architectural importance (foundation -> core -> key modules -> integrations -> backlog), completely decoupled from pre-RepoLens git history so no node is left without `@tl:`;
+4. Update the continuous governance block (`## Governança do Roadmap (RepoLens)` / RepoLens governance) in `AGENTS.md`, `CLAUDE.md`, `.agent/rules/GEMINI.md`, `.cursor/rules/`, or `.github/copilot-instructions.md` (creating `AGENTS.md` if none exists), explicitly requiring all future agents to follow and increment `@tl:` when creating new tasks or submodules;
+5. Optionally refresh `roadmap.history.json` with `python tools/repolens/history.py . --since-roadmap` to align the technical history with the new standard.
 ```
 
 ---
