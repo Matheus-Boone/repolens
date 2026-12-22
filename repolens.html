@@ -1420,7 +1420,24 @@
     #scene, #mobileTree svg { fill:var(--text-primary); text-anchor:middle; font-size:18px; font-weight:600 }
     .tracks { fill:none; stroke:var(--border-strong); stroke-width:1.6 }
     .core-tracks { fill:none; stroke:var(--text-secondary); stroke-width:1.25; stroke-dasharray:6 8; opacity:var(--orbit-core-opacity, .35); vector-effect:non-scaling-stroke; pointer-events:none; transition:opacity .18s }
-    .core-tracks circle { vector-effect:non-scaling-stroke }
+    .core-tracks circle { vector-effect:non-scaling-stroke; animation:coreTrackDrift 45s linear infinite }
+    @keyframes coreTrackDrift { from { stroke-dashoffset:0 } to { stroke-dashoffset:-280 } }
+    .nucleus-vignette { pointer-events:none }
+    .nucleus-aura { pointer-events:none; animation:ambientBreath 6s ease-in-out infinite alternate }
+    @keyframes ambientBreath { from { opacity:.35; transform:scale(.98) } to { opacity:.8; transform:scale(1.03) } }
+    .nucleus-ring-cw { fill:none; stroke:var(--border-strong); stroke-width:.75; stroke-dasharray:5 9; pointer-events:none; animation:orbitSpinCW 48s linear infinite }
+    .nucleus-ring-ccw { fill:none; stroke:var(--text-muted); stroke-width:.75; stroke-dasharray:2 10; opacity:.55; pointer-events:none; animation:orbitSpinCCW 64s linear infinite }
+    @keyframes orbitSpinCW { from { transform:rotate(0deg) } to { transform:rotate(360deg) } }
+    @keyframes orbitSpinCCW { from { transform:rotate(360deg) } to { transform:rotate(0deg) } }
+    .nucleus-sonar { fill:none; stroke:var(--st-done); stroke-width:2; pointer-events:none; animation:nucleusSonar .8s cubic-bezier(.16,1,.3,1) forwards }
+    @keyframes nucleusSonar { from { opacity:.75; transform:scale(.92) } to { opacity:0; transform:scale(1.65) } }
+    .blocked-radar { fill:none; stroke:var(--st-blocked); stroke-width:1.6; pointer-events:none; animation:blockedRadarPulse 3.4s ease-out infinite }
+    @keyframes blockedRadarPulse { 0% { opacity:.65; transform:scale(1) } 70% { opacity:0; transform:scale(1.55) } 100% { opacity:0; transform:scale(1.55) } }
+    #view-orbit.ambient-off :is(.core-tracks circle, .nucleus-aura, .nucleus-ring-cw, .nucleus-ring-ccw, .blocked-radar, .sat.doing, .flow-ring-outer-dash) {
+      animation:none !important;
+    }
+    #orbitDock.dock-ignite { animation:dockRise .48s cubic-bezier(.22,1,.36,1) both }
+    @keyframes dockRise { from { opacity:0; transform:translate(-50%, 16px) } to { opacity:1; transform:translate(-50%, 0) } }
     .wire { stroke-width:calc(2px * var(--orbit-link-width, 1)); opacity:.34 }
     #scene path.spoke { stroke-width:calc(2px * var(--orbit-link-width, 1)) }
     #scene.hide-tracks .tracks { opacity:0 !important; pointer-events:none }
@@ -1437,13 +1454,37 @@
     #scene .micro-sat:hover > circle:first-child { stroke:var(--text-primary); stroke-width:2.5 }
     #scene .micro-caption { font-size:12px; font-weight:500; pointer-events:none; fill:var(--text-secondary) }
     #scene .micro-caption text { paint-order:stroke; stroke:var(--bg-canvas); stroke-width:4px; stroke-linejoin:round }
-    #scene .tl-hidden { opacity:.09 !important; filter:grayscale(1) !important }
-    #scene .tl-pulse > circle:first-child { stroke:var(--accent) !important; stroke-width:4 !important }
+    #scene .tl-hidden { opacity:0 !important; pointer-events:none }
+    #scene .tl-pulse > circle:first-child { stroke:var(--accent) !important; stroke-width:3.5 !important }
+    #scene .tl-draw { stroke-dasharray:100 100; animation:orbitBeamDraw .55s cubic-bezier(.22,1,.36,1) forwards }
+    @keyframes orbitBeamDraw { from { stroke-dashoffset:100 } to { stroke-dashoffset:0 } }
+    #scene .tl-arrival-ring { fill:none; stroke-width:2.5; pointer-events:none; animation:orbitArrivalPulse .65s cubic-bezier(.16,1,.3,1) forwards }
+    @keyframes orbitArrivalPulse { from { opacity:.9; transform:scale(.85) } to { opacity:0; transform:scale(1.45) } }
+    #scene .beam-particle { pointer-events:none; filter:url(#orbitPulseGlow) }
 
-    /* Orbit Floating Toolbar & Obsidian-style Graph Settings Panel */
+    /* Orbit Floating Toolbar & Segmented Mode Switcher */
     #orbitToolbar {
-      position:absolute; top:12px; right:14px; z-index:4;
+      position:absolute; top:12px; right:14px; z-index:6;
       display:flex; align-items:center; gap:6px;
+    }
+    .orbit-mode-switch {
+      display:inline-flex; align-items:center; padding:2px; gap:2px;
+      height:30px; border-radius:var(--radius-sm);
+      background:color-mix(in srgb, var(--bg-surface) 92%, transparent);
+      backdrop-filter:blur(10px);
+      border:1px solid var(--border-strong);
+    }
+    .orbit-mode-switch button {
+      height:24px !important; width:auto !important; padding:0 10px !important;
+      border-radius:4px !important; font-size:11.5px !important; font-weight:600;
+      color:var(--text-secondary) !important; background:transparent !important;
+      border:1px solid transparent !important; display:inline-flex !important;
+      align-items:center; gap:5px; transition:background .15s, color .15s, border-color .15s;
+    }
+    .orbit-mode-switch button:hover { color:var(--text-primary) !important; background:var(--bg-hover) !important }
+    .orbit-mode-switch button.active {
+      background:var(--bg-surface-2) !important; color:var(--text-primary) !important;
+      border-color:var(--border-strong) !important; outline:none !important;
     }
     #orbitToolbar .btn {
       background:color-mix(in srgb, var(--bg-surface) 92%, transparent);
@@ -1525,25 +1566,371 @@
     .os-actions-row { display:flex; gap:6px; flex-wrap:wrap }
     .os-actions-row .btn { flex:1; justify-content:center; height:26px; font-size:11px; padding:0 8px }
 
-    /* Timelapse Bar */
+    /* Vertical Logical Timeline Ruler (left edge of #space) */
     #timelapseBar {
-      position:absolute; bottom:58px; left:50%; transform:translateX(-50%); z-index:4;
-      width:min(520px, calc(100% - 28px));
-      padding:9px 12px; border-radius:11px;
-      background:color-mix(in srgb, var(--bg-surface) 95%, transparent);
-      backdrop-filter:blur(10px);
+      position:absolute; top:54px; left:14px; bottom:84px; z-index:5;
+      width:244px; max-height:calc(100% - 138px);
+      padding:10px; border-radius:12px;
+      background:color-mix(in srgb, var(--bg-surface) 84%, transparent);
+      backdrop-filter:blur(16px);
       border:1px solid var(--border-strong); box-shadow:var(--shadow-modal);
-      display:flex; flex-direction:column; gap:6px;
+      display:flex; flex-direction:column; gap:8px;
     }
     #timelapseBar[hidden] { display:none }
-    .tl-row { display:flex; align-items:center; gap:8px }
-    .tl-row input[type="range"] { flex:1; accent-color:var(--accent); cursor:pointer }
+    .tl-head {
+      display:flex; align-items:center; justify-content:space-between; gap:6px;
+      padding-bottom:6px; border-bottom:1px solid var(--border);
+    }
+    .tl-head-title {
+      font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em;
+      color:var(--text-primary); display:flex; align-items:center; gap:6px;
+    }
+    .tl-row { display:flex; align-items:center; gap:6px }
+    .tl-row input[type="range"] { flex:1; accent-color:var(--accent); cursor:pointer; height:4px }
     .tl-meta {
-      display:flex; justify-content:space-between; align-items:center; gap:10px;
+      display:flex; justify-content:space-between; align-items:center; gap:8px;
       font-size:11px; color:var(--text-muted);
     }
-    .tl-label { color:var(--text-primary); font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-    .tl-count { font-family:'JetBrains Mono',monospace; flex-shrink:0 }
+    .tl-label { color:var(--text-primary); font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11.5px }
+    .tl-count { font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums; flex-shrink:0; font-size:11px; color:var(--text-secondary) }
+    .tl-rail-wrap {
+      position:relative; flex:1; min-height:0; overflow-y:auto; padding:4px 2px 4px 18px;
+    }
+    .tl-rail-track {
+      position:absolute; left:7px; top:8px; bottom:8px; width:2px;
+      background:var(--border); border-radius:999px; pointer-events:none;
+    }
+    .tl-rail-fill {
+      position:absolute; left:7px; top:8px; width:2px; height:0%;
+      background:linear-gradient(180deg, var(--st-done), var(--accent));
+      border-radius:999px; pointer-events:none; transition:height .28s cubic-bezier(.22,1,.36,1);
+    }
+    .tl-step-btn {
+      position:relative; width:100% !important; display:flex !important; align-items:center; gap:7px;
+      padding:6px 8px !important; margin-bottom:3px; border-radius:7px !important;
+      border:1px solid transparent !important; text-align:left;
+      transition:background .15s, border-color .15s, opacity .15s;
+    }
+    .tl-step-btn::before {
+      content:''; position:absolute; left:-14px; top:50%; transform:translateY(-50%);
+      width:7px; height:7px; border-radius:50%;
+      background:var(--bg-surface); border:1.5px solid var(--border-strong);
+      transition:background .18s, border-color .18s, transform .18s;
+    }
+    .tl-step-btn.passed::before { background:var(--st-done); border-color:var(--st-done) }
+    .tl-step-btn.active {
+      background:color-mix(in srgb, var(--accent) 11%, var(--bg-surface-2)) !important;
+      border-color:var(--border-strong) !important; outline:none !important;
+    }
+    .tl-step-btn.active::before {
+      background:var(--accent); border-color:var(--accent); transform:translateY(-50%) scale(1.3);
+    }
+    .tl-step-btn.future { opacity:.52 }
+    .tl-step-code {
+      font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums;
+      font-size:10px; font-weight:600; padding:1px 5px; border-radius:4px;
+      background:var(--bg-subtle); border:1px solid var(--border); color:var(--text-secondary);
+      flex-shrink:0;
+    }
+    .tl-step-btn.active .tl-step-code { border-color:var(--accent); color:var(--text-primary) }
+    .tl-step-name {
+      flex:1; min-width:0; font-size:11.5px; color:var(--text-primary);
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .tl-step-btn.kind-hub .tl-step-name { font-weight:600 }
+    .tl-step-pct {
+      font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums;
+      font-size:10px; color:var(--text-muted); flex-shrink:0;
+    }
+
+    /* Bottom Floating KPI Dock & Immediate Attention Alert Panel */
+    #orbitDock {
+      position:absolute; bottom:14px; left:50%; transform:translateX(-50%); z-index:5;
+      display:flex; align-items:center; gap:2px; padding:6px 8px;
+      border-radius:12px;
+      background:color-mix(in srgb, var(--bg-surface) 80%, transparent);
+      backdrop-filter:blur(16px);
+      border:1px solid var(--border-strong);
+      box-shadow:0 12px 32px rgba(0,0,0,.28);
+      max-width:calc(100% - 28px);
+    }
+    .dock-kpi {
+      display:flex; flex-direction:column; align-items:flex-start; justify-content:center;
+      padding:3px 12px; min-width:86px; position:relative;
+    }
+    .dock-kpi + .dock-kpi::before {
+      content:''; position:absolute; left:0; top:6px; bottom:6px; width:1px; background:var(--border);
+    }
+    .dock-kpi-label {
+      font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.05em;
+      color:var(--text-muted); line-height:1.2;
+    }
+    .dock-kpi-val {
+      font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums;
+      font-size:16px; font-weight:700; color:var(--text-primary); line-height:1.25;
+      display:inline-flex; align-items:center; gap:5px;
+    }
+    .dock-kpi-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0 }
+    .dock-sep { width:1px; height:28px; background:var(--border-strong); margin:0 6px; flex-shrink:0 }
+    #btnDockAlerts {
+      height:32px !important; width:auto !important; padding:0 11px !important;
+      border-radius:8px !important; font-size:11.5px !important; font-weight:600;
+      border:1px solid var(--border-strong) !important;
+      background:var(--bg-subtle) !important; color:var(--text-secondary) !important;
+      display:inline-flex !important; align-items:center; gap:6px; white-space:nowrap;
+      transition:border-color .15s, background .15s, color .15s;
+    }
+    #btnDockAlerts:hover, #btnDockAlerts[aria-expanded="true"] {
+      color:var(--text-primary) !important; background:var(--bg-hover) !important;
+      border-color:var(--st-blocked) !important;
+    }
+    #btnDockAlerts .alert-pill-count {
+      font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums;
+      font-size:10.5px; font-weight:700; padding:1px 6px; border-radius:999px;
+      background:color-mix(in srgb, var(--st-blocked) 18%, transparent);
+      color:var(--st-blocked);
+    }
+    #btnDockAlerts.zero .alert-pill-count {
+      background:var(--bg-subtle); color:var(--text-muted);
+    }
+
+    #orbitAlertsPanel {
+      position:absolute; bottom:74px; left:50%; transform:translateX(-50%); z-index:6;
+      width:min(440px, calc(100% - 28px)); max-height:270px;
+      display:flex; flex-direction:column;
+      border-radius:12px; overflow:hidden;
+      background:color-mix(in srgb, var(--bg-surface) 92%, transparent);
+      backdrop-filter:blur(16px);
+      border:1px solid var(--border-strong);
+      border-top:2px solid var(--st-blocked);
+      box-shadow:var(--shadow-modal);
+    }
+    #orbitAlertsPanel[hidden] { display:none }
+    .alerts-head {
+      display:flex; align-items:center; justify-content:space-between; gap:8px;
+      padding:9px 12px; border-bottom:1px solid var(--border);
+      background:linear-gradient(180deg, color-mix(in srgb, var(--st-blocked) 9%, transparent), transparent);
+    }
+    .alerts-head strong {
+      font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em;
+      color:var(--text-primary); display:inline-flex; align-items:center; gap:6px;
+    }
+    .alerts-list { overflow-y:auto; padding:6px; display:flex; flex-direction:column; gap:3px }
+    .alert-row {
+      width:100% !important; display:flex !important; align-items:center; gap:8px;
+      padding:7px 9px !important; border-radius:7px !important;
+      border:1px solid transparent !important; text-align:left;
+    }
+    .alert-row:hover { background:var(--bg-hover) !important; border-color:var(--border) !important }
+    .alert-row-body { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px }
+    .alert-row-title { font-size:12px; font-weight:600; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+    .alert-row-meta { font-size:10.5px; color:var(--text-muted); font-family:'JetBrains Mono',monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+    .alert-empty { padding:16px; text-align:center; font-size:12px; color:var(--text-muted) }
+
+    /* ============================================================
+     * DASHBOARD 2: HORIZONTAL FLOW TREE MODE (#flowView)
+     * ============================================================ */
+    #map[hidden], #controls[hidden], #orbitZoomBadge[hidden], #btnOrbitSettings[hidden], #flowView[hidden] { display:none !important }
+    #flowView {
+      position:relative; width:100%; flex:1; min-height:0;
+      display:flex; flex-direction:column; padding:58px 24px 96px;
+      overflow:hidden;
+    }
+    .flow-header {
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      margin-bottom:14px; flex-wrap:wrap; z-index:2;
+    }
+    .flow-crumb {
+      display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--text-secondary);
+    }
+    .flow-crumb strong { color:var(--text-primary); font-weight:600 }
+    .flow-back-btn {
+      height:26px !important; width:auto !important; padding:0 9px !important;
+      border-radius:6px !important; border:1px solid var(--border-strong) !important;
+      background:var(--bg-surface) !important; color:var(--text-secondary) !important;
+      font-size:11.5px !important; font-weight:500; gap:5px;
+    }
+    .flow-back-btn:hover { color:var(--text-primary) !important; background:var(--bg-hover) !important }
+    .flow-group-switch {
+      display:inline-flex; align-items:center; padding:2px; gap:2px;
+      border-radius:var(--radius-sm); background:var(--bg-surface);
+      border:1px solid var(--border-strong);
+    }
+    .flow-group-switch button {
+      height:24px !important; width:auto !important; padding:0 10px !important;
+      border-radius:4px !important; font-size:11.5px !important; font-weight:600;
+      color:var(--text-secondary) !important; background:transparent !important;
+      border:1px solid transparent !important;
+    }
+    .flow-group-switch button.active {
+      background:var(--bg-surface-2) !important; color:var(--text-primary) !important;
+      border-color:var(--border-strong) !important; outline:none !important;
+    }
+    .flow-stage {
+      position:relative; flex:1; min-height:0; min-width:0;
+      display:grid; grid-template-columns:226px minmax(230px, 1fr) minmax(280px, 1fr);
+      gap:36px; align-items:center;
+    }
+    #flowEdgesSvg {
+      position:absolute; inset:0; width:100%; height:100%;
+      pointer-events:none; z-index:0; overflow:visible;
+    }
+    .flow-edge {
+      fill:none; stroke-width:1.6; opacity:.45;
+      transition:opacity .2s, stroke-width .2s;
+    }
+    .flow-edge.active { opacity:.95; stroke-width:2.1 }
+    .flow-edge.draw {
+      stroke-dasharray:100 100;
+      animation:orbitBeamDraw .5s cubic-bezier(.22,1,.36,1) forwards;
+    }
+    .flow-col {
+      position:relative; z-index:1; max-height:100%; overflow-y:auto; min-width:0;
+      display:flex; flex-direction:column; gap:8px; padding:4px 2px;
+    }
+    .flow-entering .flow-group-card,
+    .flow-entering .flow-task-card {
+      animation:flowCardEnter .38s cubic-bezier(.22,1,.36,1) both;
+      animation-delay:calc(var(--card-idx, 0) * 35ms);
+    }
+    @keyframes flowCardEnter { from { opacity:0; transform:translateY(8px) } to { opacity:1; transform:translateY(0) } }
+    .flow-ring-outer-dash {
+      fill:none; stroke:var(--border-strong); stroke-width:1; stroke-dasharray:3 7;
+      transform-origin:58px 58px; animation:orbitSpinCW 36s linear infinite;
+    }
+    .flow-col-root { justify-content:center; align-items:center; overflow:visible }
+    .flow-root-card {
+      width:100%; padding:18px 14px; border-radius:14px;
+      background:color-mix(in srgb, var(--bg-surface) 86%, transparent);
+      backdrop-filter:blur(14px);
+      border:1px solid var(--border-strong);
+      display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px;
+      box-shadow:0 8px 28px rgba(0,0,0,.18);
+    }
+    .flow-ring-wrap { position:relative; width:116px; height:116px; display:grid; place-items:center }
+    .flow-ring-wrap::before {
+      content:''; position:absolute; inset:-14px; border-radius:50%; pointer-events:none;
+      background:radial-gradient(circle, color-mix(in srgb, var(--st-done) 16%, transparent) 0%, transparent 68%);
+    }
+    .flow-ring-wrap svg { width:116px; height:116px; transform:rotate(-90deg) }
+    .flow-ring-track { fill:none; stroke:var(--border); stroke-width:7 }
+    .flow-ring-arc {
+      fill:none; stroke-width:7; stroke-linecap:round;
+      transition:stroke-dashoffset .55s cubic-bezier(.22,1,.36,1);
+    }
+    .flow-ring-center {
+      position:absolute; inset:0; display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+    }
+    .flow-ring-pct {
+      font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums;
+      font-size:24px; font-weight:800; color:var(--text-primary); line-height:1;
+    }
+    .flow-ring-frac {
+      font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums;
+      font-size:11px; color:var(--text-muted); margin-top:4px;
+    }
+    .flow-root-title { font-size:14px; font-weight:700; color:var(--text-primary); line-height:1.3 }
+    .flow-root-sub { font-size:11px; color:var(--text-muted) }
+    .flow-root-badge {
+      display:inline-flex; align-items:center; gap:6px;
+      padding:3px 10px; border-radius:999px;
+      font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums;
+      font-size:10.5px; font-weight:700; letter-spacing:.04em;
+      border:1px solid var(--border-strong); background:var(--bg-subtle);
+    }
+    .flow-root-badge.blocked { color:var(--st-blocked); border-color:color-mix(in srgb, var(--st-blocked) 45%, transparent); background:color-mix(in srgb, var(--st-blocked) 10%, transparent) }
+    .flow-root-badge.pending { color:var(--st-doing); border-color:color-mix(in srgb, var(--st-doing) 40%, transparent); background:color-mix(in srgb, var(--st-doing) 10%, transparent) }
+    .flow-root-badge.done { color:var(--st-done); border-color:color-mix(in srgb, var(--st-done) 40%, transparent); background:color-mix(in srgb, var(--st-done) 10%, transparent) }
+
+    .flow-group-card {
+      width:100% !important; display:flex !important; flex-direction:column; align-items:stretch !important;
+      gap:6px; padding:11px 13px !important; border-radius:10px !important;
+      background:color-mix(in srgb, var(--bg-surface) 84%, transparent) !important;
+      backdrop-filter:blur(12px);
+      border:1px solid var(--border) !important;
+      border-left:2px solid var(--mod-accent, var(--border-strong)) !important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+      transition:border-color .16s, background .16s, transform .16s, box-shadow .16s;
+      position:relative;
+    }
+    [data-theme="light"] .flow-group-card { box-shadow:inset 0 1px 0 rgba(255,255,255,.75), 0 1px 3px rgba(9,9,11,.04) }
+    .flow-group-card:hover {
+      border-color:var(--border-strong) !important;
+      border-left-color:var(--mod-accent, var(--accent)) !important;
+      background:color-mix(in srgb, var(--bg-surface-2) 92%, transparent) !important;
+    }
+    .flow-group-card.active {
+      border-color:color-mix(in srgb, var(--mod-accent, var(--accent)) 60%, var(--border-strong)) !important;
+      border-left-color:var(--mod-accent, var(--accent)) !important;
+      background:color-mix(in srgb, var(--mod-accent, var(--accent)) 8%, var(--bg-surface-2)) !important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.1), 0 0 0 1px color-mix(in srgb, var(--mod-accent, var(--accent)) 35%, transparent), 0 8px 24px color-mix(in srgb, var(--mod-accent, var(--accent)) 14%, transparent);
+      outline:none !important;
+    }
+    .flow-explore-btn {
+      font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:600;
+      padding:2px 7px; border-radius:5px; border:1px solid var(--border-strong);
+      background:var(--bg-subtle); color:var(--text-secondary);
+      transition:border-color .15s, color .15s, background .15s; flex-shrink:0;
+    }
+    .flow-explore-btn:hover { border-color:var(--accent); color:var(--text-primary); background:var(--bg-hover) }
+    .flow-group-top { display:flex; align-items:baseline; justify-content:space-between; gap:8px }
+    .flow-group-count {
+      font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums;
+      font-size:18px; font-weight:700; color:var(--text-primary); line-height:1;
+    }
+    .flow-group-pct {
+      font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums;
+      font-size:11px; color:var(--text-muted);
+    }
+    .flow-group-name {
+      font-size:12.5px; font-weight:600; color:var(--text-primary);
+      display:flex; align-items:center; justify-content:space-between; gap:6px;
+    }
+    .flow-group-mod-tag {
+      font-size:10px; font-weight:500; color:var(--text-muted);
+      padding:1px 6px; border-radius:4px; border:1px solid var(--border);
+      white-space:nowrap; max-width:110px; overflow:hidden; text-overflow:ellipsis;
+    }
+    .flow-group-bar {
+      height:3px; width:100%; border-radius:999px; background:var(--border); overflow:hidden;
+      display:flex; gap:1px;
+    }
+    .flow-group-bar span { display:block; height:100%; transition:width .35s ease }
+
+    .flow-task-card {
+      width:100% !important; display:flex !important; align-items:center; gap:9px;
+      padding:9px 11px !important; border-radius:9px !important;
+      background:color-mix(in srgb, var(--bg-surface) 84%, transparent) !important;
+      backdrop-filter:blur(10px);
+      border:1px solid var(--border) !important;
+      transition:border-color .15s, background .15s;
+    }
+    .flow-task-card:hover {
+      border-color:var(--border-strong) !important;
+      background:var(--bg-hover) !important;
+    }
+    .flow-task-body { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px }
+    .flow-task-title {
+      font-size:12px; font-weight:500; color:var(--text-primary);
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .flow-task-meta { display:flex; align-items:center; gap:5px; flex-wrap:wrap }
+    .flow-pill {
+      font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums;
+      font-size:10px; padding:1px 6px; border-radius:4px;
+      border:1px solid var(--border); background:var(--bg-subtle); color:var(--text-secondary);
+    }
+    .flow-pill.blocked { color:var(--st-blocked); border-color:color-mix(in srgb, var(--st-blocked) 40%, transparent) }
+    .flow-empty {
+      padding:20px; text-align:center; font-size:12px; color:var(--text-muted);
+      border:1px dashed var(--border); border-radius:10px;
+    }
+    @media(max-width:980px) {
+      .flow-stage { grid-template-columns:1fr; gap:16px; overflow-y:auto; align-items:start }
+      #flowEdgesSvg { display:none }
+      .flow-col { max-height:none; overflow:visible }
+    }
     #scopeExpandTasks { margin-top:8px; width:100% }
     #scopeExpandTasks.btn-primary { background:var(--btn-primary-bg); color:var(--btn-primary-fg); border-color:transparent }
     #scene :is(path,.tracks) { pointer-events:none }
@@ -1588,7 +1975,7 @@
     #scene .lit { opacity:1; stroke-width:3 }
     #scene :is(.lit,.sat:focus-visible,.hub:focus-visible)>circle:first-child { stroke:var(--text-primary); stroke-width:4 }
     .fraction { fill:var(--text-secondary); font-size:16px; font-weight:500 }
-    .caption text { paint-order:stroke; stroke:var(--bg-canvas); stroke-width:5px; stroke-linejoin:round }
+    .caption text, .hub text { paint-order:stroke; stroke:var(--bg-canvas); stroke-width:4px; stroke-linejoin:round }
     .nucleus { filter:drop-shadow(0 0 23px #10b98140) }
     .hub { filter:drop-shadow(0 0 18px color-mix(in srgb,var(--tint) 50%,transparent)) }
     .sat.done { filter:drop-shadow(0 0 12px #10b981aa) }
@@ -1596,8 +1983,83 @@
     .sat.doing { filter:drop-shadow(0 0 10px #f59e0b); animation:amber 3s ease-in-out infinite alternate }
     @keyframes amber { to { filter:drop-shadow(0 0 22px #f59e0b) } }
     #insights,#selection { width:280px; overflow:auto; padding:18px 16px 16px 0; font-size:13px; color:var(--text-secondary) }
-    #selection { position:absolute; inset:0 0 0 auto; width:min(280px,100%); padding:14px; background:var(--bg-canvas); z-index:6 }
-    #scopeKanban { margin-top:12px; width:100% }
+    #selection {
+      position:absolute; inset:0 0 0 auto; width:min(332px,100%); padding:14px;
+      background:color-mix(in srgb, var(--bg-surface) 88%, transparent);
+      backdrop-filter:blur(16px);
+      border-left:1px solid var(--border-strong);
+      z-index:7;
+    }
+    #selection > section {
+      background:transparent !important; border:none !important; padding:4px !important; margin:0 !important;
+    }
+    .sel-head { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:10px }
+    .sel-head-info { min-width:0; flex:1 }
+    .sel-head h3 { margin:0 0 5px !important; font-size:15px !important; line-height:1.25; color:var(--text-primary) }
+    .sel-meta-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:11px; color:var(--text-muted) }
+    .sel-actions { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 12px }
+    .sel-actions .btn { flex:1; justify-content:center; height:29px; font-size:11.5px; gap:5px; padding:0 8px }
+    .sel-progress-card {
+      padding:12px; border-radius:10px; border:1px solid var(--border);
+      background:var(--bg-subtle); margin-bottom:10px;
+    }
+    .sel-progress-top { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:10px }
+    .sel-big-pct {
+      font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums;
+      font-size:28px; font-weight:800; color:var(--text-primary); line-height:1;
+    }
+    .sel-frac {
+      font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums;
+      font-size:11.5px; color:var(--text-muted);
+    }
+    .sel-bar-stack {
+      display:flex; flex-direction:column; gap:3px; width:100%;
+    }
+    #view-orbit .sel-bar-item {
+      display:block !important; width:100% !important; height:5px !important;
+      min-height:5px !important; padding:0 !important; margin:0 !important;
+      border:none !important; border-radius:999px !important;
+      cursor:pointer; opacity:.92;
+      transition:opacity .15s ease, transform .15s ease, filter .15s ease;
+    }
+    #view-orbit .sel-bar-item:hover {
+      opacity:1; filter:brightness(1.14); transform:scaleY(1.25);
+    }
+    .sel-kpi-grid {
+      display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:12px;
+    }
+    .sel-kpi-box {
+      padding:8px 10px; border-radius:8px; border:1px solid var(--border);
+      background:var(--bg-surface-2); display:flex; flex-direction:column; gap:2px;
+    }
+    .sel-kpi-box span { font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:var(--text-muted); font-weight:600 }
+    .sel-kpi-box strong {
+      font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums;
+      font-size:15px; font-weight:700; color:var(--text-primary);
+    }
+    .sel-attention-box {
+      padding:9px 10px; border-radius:9px; margin-bottom:12px;
+      border:1px solid color-mix(in srgb, var(--st-blocked) 35%, var(--border));
+      border-top:2px solid var(--st-blocked);
+      background:color-mix(in srgb, var(--st-blocked) 6%, var(--bg-surface-2));
+    }
+    .sel-attention-box h4 {
+      margin:0 0 6px !important; font-size:11px !important; text-transform:uppercase;
+      letter-spacing:.05em; color:var(--st-blocked) !important;
+    }
+    .sel-task-btn {
+      padding:6px 7px !important; border-radius:6px !important; gap:6px;
+      align-items:center !important;
+    }
+    .sel-task-btn .sel-task-title {
+      flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+      font-size:12px; color:var(--text-primary);
+    }
+    .sel-task-tag {
+      font-family:'JetBrains Mono',monospace; font-size:9.5px; color:var(--text-muted);
+      padding:1px 4px; border-radius:3px; border:1px solid var(--border); flex-shrink:0;
+    }
+    #scopeKanban { margin-top:0; width:auto }
     #space .chosen { opacity:1; cursor:grab }
     #map:focus, #map [tabindex]:focus { outline:none }
     #scene .chosen:focus-visible .selectionRing { stroke-width:4 }
@@ -1863,8 +2325,8 @@
     @media(max-width:1060px) {
       .git-grid { grid-template-columns:1fr }
     }
-    #legend { padding:9px 14px; margin:0 8px 18px; display:flex; justify-content:center; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--text-secondary) }
-    #controls { position:absolute; top:14px; left:14px; display:flex; gap:4px }
+    #legend { display:none }
+    #controls { position:absolute; top:14px; left:14px; display:flex; gap:4px; z-index:4 }
     #controls button { height:28px; padding:0 9px; color:var(--text-secondary) }
     #orbitTip { position:fixed; z-index:35; padding:12px 16px; line-height:1.7; pointer-events:none; box-shadow:var(--shadow-modal); overflow-wrap:anywhere; max-width:260px }
     #orbitMessage:not(:empty) { position:absolute; top:15%; padding:9px 16px; background:var(--bg-surface); border-radius:8px }
@@ -2053,8 +2515,13 @@
           <section class="view-panel active" id="view-orbit">
             <div id="space">
               <div id="orbitToolbar">
+                <div class="orbit-mode-switch" role="tablist" aria-label="Modo de visualização">
+                  <button type="button" id="btnModeOrbital" class="active" role="tab" aria-selected="true" title="Visão Orbital radial">Orbital</button>
+                  <button type="button" id="btnModeFlow" role="tab" aria-selected="false" title="Visão Fluxo horizontal">Fluxo</button>
+                </div>
                 <span id="orbitZoomBadge" title="Nível de zoom atual">100%</span>
-                <button class="btn" id="btnOrbitTimelapse" title="Animação cronológica do projeto (Timelapse)"></button>
+                <button class="btn" id="btnOrbitReplay" title="Reproduzir apresentação inicial"></button>
+                <button class="btn" id="btnOrbitTimelapse" title="Timeline lógica do projeto"></button>
                 <button class="btn" id="btnOrbitSettings" title="Personalizar gráfico orbital" aria-expanded="false" aria-controls="orbitSettingsPanel"></button>
               </div>
               <div id="orbitSettingsPanel" hidden role="region" aria-label="Configurações do gráfico orbital">
@@ -2086,6 +2553,7 @@
                       <input type="range" id="optCoreTrackOpacity" min="5" max="100" step="5" value="35" />
                     </label>
                     <label class="os-toggle"><span>Mostrar frações (3/5)</span><input type="checkbox" id="optShowFractions" checked /></label>
+                    <label class="os-toggle"><span>Animação em loop</span><input type="checkbox" id="optAmbientLoop" checked /></label>
                   </div>
                 </details>
 
@@ -2135,18 +2603,73 @@
               </div>
 
               <svg id="map" aria-label="Mapa orbital do roadmap"><g id="scene"></g></svg>
+              <div id="flowView" hidden aria-label="Árvore de fluxo horizontal">
+                <div class="flow-header">
+                  <div class="flow-crumb" id="flowCrumb"></div>
+                  <div class="flow-group-switch" role="tablist" aria-label="Agrupar fluxo por">
+                    <button type="button" data-flow-group="modules" class="active" aria-selected="true">Módulos</button>
+                    <button type="button" data-flow-group="submodules" aria-selected="false">Submódulos</button>
+                    <button type="button" data-flow-group="phases" aria-selected="false">Fases</button>
+                    <button type="button" data-flow-group="status" aria-selected="false">Status</button>
+                  </div>
+                </div>
+                <div class="flow-stage" id="flowStage">
+                  <svg id="flowEdgesSvg" aria-hidden="true"></svg>
+                  <div class="flow-col flow-col-root" id="flowColRoot"></div>
+                  <div class="flow-col" id="flowColGroups"></div>
+                  <div class="flow-col" id="flowColTasks"></div>
+                </div>
+              </div>
               <div id="mobileTree"></div>
-              <div id="timelapseBar" hidden>
+              <div id="timelapseBar" hidden role="region" aria-label="Timeline Lógica">
+                <div class="tl-head">
+                  <span class="tl-head-title">Timeline Lógica</span>
+                  <span class="tl-count" id="tlCount">0 / 0</span>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btnTlClose" style="height:22px; padding:0 6px;" aria-label="Fechar timeline">×</button>
+                </div>
                 <div class="tl-row">
                   <button type="button" class="btn btn-primary btn-sm" id="btnTlPlay" style="height:26px; padding:0 10px;"></button>
-                  <input type="range" id="tlScrubber" min="0" max="100" value="0" />
-                  <button type="button" class="btn btn-sm" id="btnTlSpeed" style="height:26px; padding:0 8px; font-family:'JetBrains Mono',monospace;">1×</button>
-                  <button type="button" class="btn btn-ghost btn-sm" id="btnTlClose" style="height:26px; padding:0 6px;">×</button>
+                  <input type="range" id="tlScrubber" min="0" max="100" value="0" aria-label="Progresso da timeline" />
+                  <button type="button" class="btn btn-sm" id="btnTlSpeed" style="height:26px; padding:0 7px; font-family:'JetBrains Mono',monospace;">2×</button>
                 </div>
                 <div class="tl-meta">
                   <span class="tl-label" id="tlLabel">Pronto para iniciar</span>
-                  <span class="tl-count" id="tlCount">0 / 0</span>
                 </div>
+                <div class="tl-rail-wrap" id="tlRailWrap">
+                  <div class="tl-rail-track"></div>
+                  <div class="tl-rail-fill" id="tlRailFill"></div>
+                  <div id="tlRailList"></div>
+                </div>
+              </div>
+              <div id="orbitAlertsPanel" hidden role="region" aria-label="Atenção imediata">
+                <div class="alerts-head">
+                  <strong><span class="dock-kpi-dot" style="background:var(--st-blocked)"></span>Atenção Imediata</strong>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btnCloseAlertsPanel" style="height:22px; padding:0 6px; font-size:11px;">Fechar</button>
+                </div>
+                <div class="alerts-list" id="orbitAlertsList"></div>
+              </div>
+              <div id="orbitDock" role="region" aria-label="Indicadores do roadmap">
+                <div class="dock-kpi">
+                  <span class="dock-kpi-label">Progresso</span>
+                  <span class="dock-kpi-val" id="dockPct">0%</span>
+                </div>
+                <div class="dock-kpi">
+                  <span class="dock-kpi-label">Concluídas</span>
+                  <span class="dock-kpi-val"><span class="dock-kpi-dot" style="background:var(--st-done)"></span><span id="dockDone">0</span></span>
+                </div>
+                <div class="dock-kpi">
+                  <span class="dock-kpi-label">Em Andamento</span>
+                  <span class="dock-kpi-val"><span class="dock-kpi-dot" style="background:var(--st-doing)"></span><span id="dockDoing">0</span></span>
+                </div>
+                <div class="dock-kpi">
+                  <span class="dock-kpi-label">Bloqueios</span>
+                  <span class="dock-kpi-val"><span class="dock-kpi-dot" style="background:var(--st-blocked)"></span><span id="dockBlocked">0</span></span>
+                </div>
+                <span class="dock-sep"></span>
+                <button type="button" id="btnDockAlerts" aria-expanded="false" aria-controls="orbitAlertsPanel">
+                  <span>Atenção</span>
+                  <span class="alert-pill-count" id="dockAlertCount">0</span>
+                </button>
               </div>
               <div id="legend"></div>
               <div id="controls">
@@ -2573,6 +3096,8 @@
       clock: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
       chevronDown: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
       gitBranch: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>',
+      flow: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 12h4c2.5 0 2.5-6 5-6"/><path d="M7.5 12h4c2.5 0 2.5 6 5 6"/></svg>',
+      arrowLeft: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
       externalLink: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
     };
 
@@ -2839,6 +3364,7 @@
             due: tags.due || '',
             est: tags.est || '',
             blocker: tags.blocker || '',
+            tl: tags.tl || '',
             subtasks: [],
           };
 
@@ -2893,6 +3419,7 @@
       state.docs = parsedDocs;
       state.tasks = parsedDocs.flatMap(d => d.tasks);
       state.phases = parsedDocs.flatMap(d => d.phases);
+      orbitBigBangRan = false;
 
       const project = parsedDocs.find(d => d.meta.project)?.meta.project || 'RepoLens';
       document.getElementById('projectTitle').textContent = project;
@@ -4191,6 +4718,7 @@
         `\`@prio:${data.prio}\``,
         data.area ? `\`@area:${data.area}\`` : '',
         data.owner ? `\`@agent:${data.owner}\`` : '',
+        data.tl ? `\`@tl:${data.tl}\`` : '',
         data.due ? `\`@due:${data.due}\`` : '',
         data.blocker ? `\`@blocker:${data.blocker}\`` : '',
       ].filter(Boolean).join(' ');
@@ -5050,24 +5578,44 @@
 
 
     function loadDemoData() {
-      const demo = `---
+      const demoCore = `---
 project: Workspace Demo
 module: Core Platform
 color: "#6366f1"
 ---
 ## Fase 1 — Fundação [id:f1]
-**Objetivo:** Base de dados, autenticação e CI/CD em produção.
-- [x] **1.1 Setup inicial e Docker** \`@prio:alta\` \`@area:infra\` \`@owner:equipe\`
-- [ ] **1.2 Autenticação RBAC** \`@status:doing\` \`@prio:critica\` \`@area:backend\` \`@owner:ana\` \`@due:2026-12-22\`
-  - [x] Login e sessão
-  - [ ] Middleware de permissões
-- [ ] **1.3 Webhook de parceiro** \`@status:blocked\` \`@prio:critica\` \`@area:infra\` \`@blocker:Aguardando liberação de IP\`
+**Objetivo:** Base de dados, autenticação e infraestrutura produtiva.
+- [x] **1.1 Setup inicial e Docker** \`@sub:Infraestrutura\` \`@prio:alta\` \`@area:infra\` \`@agent:claude-opus\` \`@tl:01\`
+- [x] **1.2 Pipeline CI/CD e Observabilidade** \`@sub:Infraestrutura\` \`@prio:alta\` \`@area:infra\` \`@agent:claude-opus\` \`@tl:02\`
+- [x] **1.3 Modelo de dados multi-tenant** \`@sub:Banco de Dados\` \`@prio:critica\` \`@area:backend\` \`@agent:gemini-2.5-pro\` \`@tl:03\`
+- [ ] **1.4 Autenticação RBAC** \`@sub:Segurança\` \`@status:doing\` \`@prio:critica\` \`@area:backend\` \`@agent:claude-sonnet\` \`@due:2026-12-22\` \`@tl:04\`
+  - [x] Login e sessão JWT
+  - [ ] Middleware de permissões granulares
+- [ ] **1.5 Webhook de parceiro** \`@sub:Integrações\` \`@status:blocked\` \`@prio:critica\` \`@area:infra\` \`@agent:gpt-4.1\` \`@blocker:Aguardando liberação de IP\` \`@tl:05\`
+
+## Fase 2 — Escala & Resiliência [id:f2]
+- [ ] **2.1 Fila assíncrona de eventos** \`@sub:Integrações\` \`@status:review\` \`@prio:alta\` \`@area:backend\` \`@agent:gemini-2.5-pro\` \`@tl:06\`
+- [ ] **2.2 Cache distribuído de sessão** \`@sub:Segurança\` \`@status:todo\` \`@prio:media\` \`@area:backend\` \`@agent:claude-sonnet\` \`@tl:07\`
+`;
+      const demoExp = `---
+project: Workspace Demo
+module: Experiência & IA
+color: "#10b981"
+---
+## Fase 1 — Interface & Fluxo [id:e1]
+- [x] **3.1 Design System Zinc Neutral** \`@sub:UI Precision\` \`@prio:alta\` \`@area:frontend\` \`@agent:gemini-2.5-pro\` \`@tl:08\`
+- [ ] **3.2 Dashboard Orbital e Fluxo** \`@sub:UI Precision\` \`@status:doing\` \`@prio:alta\` \`@area:frontend\` \`@agent:gemini-2.5-pro\` \`@tl:09\`
+- [ ] **3.3 Copiloto de Triagem Automática** \`@sub:Agentes IA\` \`@status:todo\` \`@prio:critica\` \`@area:ia\` \`@agent:claude-opus\` \`@tl:10\`
+- [ ] **3.4 Auditoria semântica de PRs** \`@sub:Agentes IA\` \`@status:backlog\` \`@prio:baixa\` \`@area:ia\` \`@agent:gpt-4.1\` \`@tl:11\`
 `;
       setProject(null);
       state.mode = 'demo';
       document.getElementById('sourceLabel').textContent = 'Demo';
       updateSyncIndicator('Demo', true);
-      rebuildStateFromDocs([parseMarkdownDoc('ROADMAP_DEMO.md', demo, 0)]);
+      rebuildStateFromDocs([
+        parseMarkdownDoc('ROADMAP_CORE.md', demoCore, 0),
+        parseMarkdownDoc('ROADMAP_EXP.md', demoExp, 1),
+      ]);
     }
 
     function startAutoSyncLoop() {
@@ -5198,6 +5746,7 @@ color: "#6366f1"
       showCoreTrack: true,
       coreTrackOpacity: 35,
       showFractions: true,
+      ambientLoop: true,
       colorMode: 'module', // module | health | agent | area | groups
       colorRules: [],      // [{ id, label, query, color }]
       repulsion: 1.0,
@@ -5214,7 +5763,53 @@ color: "#6366f1"
     let expandedSubmoduleId = null;
     let colorGroupHighlight = null; // id/key do grupo clicado na legenda
     let orbitMovingTimer = null;
-    const timelapse = { active: false, playing: false, index: 0, speed: 1, timer: null, steps: [] };
+    const timelapse = { active: false, playing: false, index: 0, speed: 2, timer: null, steps: [], prevRevealed: new Set() };
+    let orbitMode = 'orbital'; // 'orbital' | 'flow'
+    let flowGroupBy = 'modules'; // 'modules' | 'submodules' | 'phases' | 'status'
+    let flowFocusedHubId = null;
+    let flowSelectedGroupKey = null;
+    let orbitAlertsOpen = false;
+    let tlUserPanned = false;
+    let orbitBigBangRan = false;
+    let ignitionTimers = [];
+    let ignitionActive = false;
+    const activeExpansions = new Map();
+    let expansionFrame = null;
+    let ambientTimer = null;
+    let ambientDoingCursor = 0;
+    let flowAmbientTimer = null;
+    let camAnimFrame = null;
+    let dockAnimFrame = null;
+    let flowResizeObserver = null;
+    const dockCurrent = { pct: 0, done: 0, doing: 0, blocked: 0 };
+
+    function compareTlCodes(a, b) {
+      const sa = String(a || '').trim().toLowerCase();
+      const sb = String(b || '').trim().toLowerCase();
+      if (sa === sb) return 0;
+      if (!sa) return 1;
+      if (!sb) return -1;
+      const pa = sa.split(/[.\-_/]+/).filter(Boolean);
+      const pb = sb.split(/[.\-_/]+/).filter(Boolean);
+      const len = Math.max(pa.length, pb.length);
+      for (let i = 0; i < len; i++) {
+        if (i >= pa.length) return -1;
+        if (i >= pb.length) return 1;
+        const na = /^\d+$/.test(pa[i]) ? Number(pa[i]) : NaN;
+        const nb = /^\d+$/.test(pb[i]) ? Number(pb[i]) : NaN;
+        if (!Number.isNaN(na) && !Number.isNaN(nb)) {
+          if (na !== nb) return na - nb;
+        } else {
+          const cmp = pa[i].localeCompare(pb[i], 'pt-BR');
+          if (cmp !== 0) return cmp;
+        }
+      }
+      return 0;
+    }
+
+    function isReducedMotion() {
+      return matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
 
     function loadOrbitPrefs() {
       try {
@@ -5425,6 +6020,11 @@ color: "#6366f1"
       });
     }
 
+    function syncAmbientState() {
+      const enabled = orbitPrefs.ambientLoop !== false && !isReducedMotion() && document.visibilityState !== 'hidden';
+      el('view-orbit')?.classList.toggle('ambient-off', !enabled);
+    }
+
     function applyOrbitVisualPrefs() {
       const scene = el('scene');
       if (!scene) return;
@@ -5433,6 +6033,7 @@ color: "#6366f1"
       scene.classList.toggle('hide-tracks', !orbitPrefs.showTracks);
       scene.classList.toggle('hide-core-tracks', !orbitPrefs.showCoreTrack);
       scene.classList.toggle('hide-fractions', !orbitPrefs.showFractions);
+      syncAmbientState();
       updateLabelFade();
     }
 
@@ -5459,6 +6060,7 @@ color: "#6366f1"
       el('valCoreTrackOpacity').textContent = `${coreOp}%`;
       el('wrapCoreTrackOpacity').style.opacity = orbitPrefs.showCoreTrack !== false ? '1' : '0.45';
       el('optShowFractions').checked = !!orbitPrefs.showFractions;
+      if (el('optAmbientLoop')) el('optAmbientLoop').checked = orbitPrefs.ambientLoop !== false;
       el('optColorMode').value = orbitPrefs.colorMode || 'module';
       el('optRepulsion').value = orbitPrefs.repulsion;
       el('valRepulsion').textContent = Number(orbitPrefs.repulsion).toFixed(2) + '×';
@@ -5535,35 +6137,51 @@ color: "#6366f1"
 
     function nucleus(data) {
       return `<g class="nucleus" data-key="${coreKey}" tabindex="0" role="button" aria-label="${accessible(layout.core)}">
+        <circle class="nucleus-aura" r="154" fill="url(#coreVignette)"/>
+        <circle class="nucleus-ring-cw" r="138"/>
+        <circle class="nucleus-ring-ccw" r="146"/>
         <circle r="130" fill="var(--bg-surface)"/>
         ${ring(data,117,26)}
-        <text y="-2" font-size="49" font-weight="800">${data.pct}%</text>
+        <text class="nucleus-pct-text" y="-2" font-size="49" font-weight="800">${data.pct}%</text>
         <text y="26" fill="var(--st-done)" letter-spacing="2" font-size="14">CONCLUÍDO</text>
         <text y="52" class="fraction">${fraction(data)}</text></g>`;
     }
 
     function drawMap(data) {
+      finishAllExpansions();
+      const defs = [
+        '<filter id="orbitPulseGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>',
+        '<radialGradient id="coreVignette" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="var(--st-done)" stop-opacity=".14"/><stop offset="62%" stop-color="var(--accent)" stop-opacity=".04"/><stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/></radialGradient>'
+      ];
       const tracks = [], links = [], hubs = [], disks = [], labels = [], micros = [];
       const nScale = Number(orbitPrefs.nodeScale || 1);
-      for (const hub of layout.hubs) {
+      const maxHubTasks = Math.max(1, ...layout.hubs.map(h => h.total || 1));
+      layout.hubs.forEach((hub, hubIdx) => {
         const hubPin = pinnedOffsets.get(hub.id) || { dx: 0, dy: 0 };
         const x = hub.x + hubPin.dx, y = hub.y + hubPin.dy;
-        const hubR = Math.round(hub.r * Math.min(1.2, Math.max(0.8, nScale)));
+        const volFactor = 0.88 + 0.28 * Math.sqrt((hub.total || 1) / maxHubTasks);
+        const hubR = Math.round(hub.r * volFactor * Math.min(1.2, Math.max(0.8, nScale)));
         const baseHubColor = CSS.supports('color',hub.color) ? escapeAttr(hub.color) : 'var(--accent)';
         const hubColorInfo = orbitPrefs.colorMode === 'health' ? resolveNodeColorInfo(hub, baseHubColor) : { color: baseHubColor };
         const color = hubColorInfo.color;
+        const gradId = `grad-spoke-${hubIdx}`;
+        defs.push(`<linearGradient id="${gradId}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${x}" y2="${y}"><stop offset="0%" stop-color="var(--text-muted)" stop-opacity=".35"/><stop offset="100%" stop-color="${color}" stop-opacity=".92"/></linearGradient>`);
         const owner = `data-owner="${escapeAttr(hub.id)}"`;
         const key = `data-key="${escapeAttr(hub.id)}"`;
         const hubPinnedCls = pinnedOffsets.has(hub.id) ? 'pinned' : '';
+        const isActiveSpoke = (hub.byStatus?.doing || 0) > 0 || (hub.pct || 0) > 0;
         tracks.push(`<g ${owner} class="tracks">${hub.radii.map(r => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`);
-        links.push(`<path ${owner} class="spoke" d="M0 0 L${x} ${y}" stroke="${color}" stroke-width="2" opacity=".7"/>`);
+        if (isActiveSpoke) {
+          links.push(`<path ${owner} data-spoke-glow-for="${escapeAttr(hub.id)}" class="spoke-glow" d="M0 0 L${x} ${y}" stroke="${color}" stroke-width="3.2" opacity=".22" filter="url(#orbitPulseGlow)"/>`);
+        }
+        links.push(`<path ${owner} data-spoke-for="${escapeAttr(hub.id)}" data-edge-color="${color}" pathLength="100" class="spoke" d="M0 0 L${x} ${y}" stroke="url(#${gradId})" stroke-width="${isActiveSpoke ? '1.25' : '1'}" opacity="${isActiveSpoke ? '.88' : '.34'}"/>`);
         hubs.push(`<g ${owner} ${key} role="button" tabindex="0" aria-label="${accessible(hub)}"
           class="hub ${hubPinnedCls}" style="--tint:${color};transform:translate(${x}px,${y}px)">
-          <circle r="${hubR}" stroke="${color}" fill="var(--bg-canvas)"/>
-          <circle r="${hubR-3}" stroke="var(--border-strong)" stroke-width="6" fill="${color}" fill-opacity=".1"/>
-          <circle r="${hubR-3}" stroke="${color}" stroke-width="6" fill="none" pathLength="100"
-            transform="rotate(-90)" stroke-dasharray="${100*hub.done/(hub.total || 1)} 100"/>
-          <text y="-3" font-weight="700" ${fitText(hub.name,hubR*2-18)}>${escapeHtml(hub.name)}</text>
+          <circle r="${hubR}" stroke="var(--border-strong)" stroke-width="1" fill="var(--bg-canvas)"/>
+          <circle r="${hubR-3}" stroke="var(--border)" stroke-width="5" fill="${color}" fill-opacity=".07"/>
+          ${ring(hub, hubR - 3, 5)}
+          <circle r="${Math.max(12, hubR - 10)}" fill="none" stroke="${color}" stroke-width="1.35" opacity=".68"/>
+          <text y="-3" font-weight="700" ${fitText(hub.name,hubR*2-22)}>${escapeHtml(hub.name)}</text>
           <text y="20" class="fraction">${hub.pct}% · ${fraction(hub)}</text></g>`);
         for (const node of hub.nodes) {
           if (orbitPrefs.hideDone && node.total > 0 && node.done === node.total && expandedSubmoduleId !== node.id) {
@@ -5580,10 +6198,11 @@ color: "#6366f1"
           const ref = `${owner} data-key="${escapeAttr(node.id)}"`;
           const halo = node.byStatus.blocked ? 'blocked' : node.byStatus.doing ? 'doing' : node.level === 0 ? 'done' : '';
           const pinCls = pinnedOffsets.has(node.id) ? 'pinned' : '';
-          links.push(`<path ${ref} class="wire" stroke="${nodeColor}" fill="none"
+          links.push(`<path ${ref} data-edge-color="${nodeColor}" pathLength="100" class="wire" stroke="${nodeColor}" fill="none"
             d="M${x} ${y} Q${(x+nx)/2-(ny-y)*.12} ${(y+ny)/2+(nx-x)*.12} ${nx} ${ny}"/>`);
           disks.push(`<g ${ref} class="sat ${halo} ${pinCls}" style="transform:translate(${nx}px,${ny}px)"
             tabindex="0" role="button" aria-label="${accessible(node)}">
+            ${halo === 'blocked' ? `<circle class="blocked-radar" r="${nodeR + 3}"/>` : ''}
             <circle r="${nodeR}" fill="var(--bg-surface)" stroke="${nodeColor}" stroke-width="2.2"/>
             ${ring(node,Math.max(8, nodeR-9),9,true)}</g>`);
           labels.push(`<g ${ref} class="caption" style="transform:translate(${nx}px,${ny+nodeR}px)">
@@ -5612,7 +6231,7 @@ color: "#6366f1"
             });
           }
         }
-      }
+      });
       const coreRadii = [];
       for (const hub of layout.hubs) {
         const d = Math.hypot(hub.x, hub.y);
@@ -5621,8 +6240,9 @@ color: "#6366f1"
       const coreTracks = coreRadii.length
         ? `<g class="core-tracks">${coreRadii.map(r => `<circle cx="0" cy="0" r="${r}"/>`).join('')}</g>`
         : '';
+      const coreVignetteBg = '<circle class="nucleus-vignette" cx="0" cy="0" r="340" fill="url(#coreVignette)" opacity=".65"/>';
       el('map').setAttribute('viewBox',`${-layout.width/2} ${-layout.height/2} ${layout.width} ${layout.height}`);
-      updateScene([coreTracks,...tracks,...links,nucleus(data),...hubs,...disks,...labels,...micros].join(''));
+      updateScene([`<defs>${defs.join('')}</defs>`,coreVignetteBg,coreTracks,...tracks,...links,nucleus(data),...hubs,...disks,...labels,...micros].join(''));
     }
 
     function fitText(name, width) {
@@ -5694,15 +6314,136 @@ color: "#6366f1"
       el('insights').classList.remove('open');
       const isSub = !!findNode(node.id);
       const isExpanded = expandedSubmoduleId === node.id;
-      el('selection').innerHTML = `<section><button class="closeOrbit" aria-label="Fechar">×</button>
-        <h3>${escapeHtml(node.name)}</h3>
-        <p>${node.pct}% · ${fraction(node)} concluídas · ${fileLabel(node)}</p>
-        <button class="btn" id="scopeKanban">${ICONS.kanban} Abrir Kanban</button>
-        ${isSub ? `<button class="btn ${isExpanded ? 'btn-primary' : ''}" id="scopeExpandTasks">${ICONS.sparkles} ${isExpanded ? 'Recolher Tasks do Mapa' : 'Expandir Tasks no Mapa'}</button>` : ''}
+      const nodeTasks = node.tasks || [];
+      const doneN = node.byStatus?.done || 0;
+      const doingN = node.byStatus?.doing || 0;
+      const pendingN = (node.byStatus?.todo || 0) + (node.byStatus?.backlog || 0) + (node.byStatus?.review || 0);
+      const blockedN = node.byStatus?.blocked || 0;
+      const healthStatus = blockedN > 0 ? 'blocked' : node.pct === 100 && node.total > 0 ? 'done' : doingN > 0 ? 'doing' : 'todo';
+      const urgentList = attentionTasks(nodeTasks).slice(0, 4);
+
+      const MAX_BARS = 15;
+      const barStatusOrder = ['done', 'review', 'doing', 'blocked', 'todo', 'backlog'];
+      const barItems = [];
+      if (nodeTasks.length > 0 && nodeTasks.length <= MAX_BARS) {
+        const rankOf = st => { const i = barStatusOrder.indexOf(st); return i === -1 ? 99 : i; };
+        const sorted = [...nodeTasks].sort((a, b) => rankOf(a.status) - rankOf(b.status));
+        for (const t of sorted) {
+          const st = barStatusOrder.includes(t.status) ? t.status : 'todo';
+          const meta = STATUS_META[st] || STATUS_META.todo;
+          barItems.push({ status: st, taskId: t.id, title: `${t.title} · ${meta.label}` });
+        }
+      } else if (nodeTasks.length > MAX_BARS) {
+        const counts = new Map();
+        for (const t of nodeTasks) {
+          const st = barStatusOrder.includes(t.status) ? t.status : 'todo';
+          counts.set(st, (counts.get(st) || 0) + 1);
+        }
+        const activeStatuses = barStatusOrder.filter(st => (counts.get(st) || 0) > 0);
+        const alloc = new Map(activeStatuses.map(st => [st, 1]));
+        let remaining = MAX_BARS - activeStatuses.length;
+        const totalTasks = nodeTasks.length;
+        if (remaining > 0) {
+          const extras = activeStatuses.map(st => {
+            const ideal = ((counts.get(st) || 0) / totalTasks) * remaining;
+            const whole = Math.floor(ideal);
+            return { st, whole, frac: ideal - whole };
+          });
+          let assigned = 0;
+          for (const e of extras) {
+            alloc.set(e.st, (alloc.get(e.st) || 0) + e.whole);
+            assigned += e.whole;
+          }
+          extras.sort((a, b) => b.frac - a.frac);
+          for (let i = 0; i < remaining - assigned; i++) {
+            const target = extras[i % extras.length];
+            alloc.set(target.st, (alloc.get(target.st) || 0) + 1);
+          }
+        }
+        for (const st of activeStatuses) {
+          const nBars = alloc.get(st) || 0;
+          const cnt = counts.get(st) || 0;
+          const pct = Math.round((cnt / totalTasks) * 100);
+          const meta = STATUS_META[st] || STATUS_META.todo;
+          for (let i = 0; i < nBars; i++) {
+            barItems.push({ status: st, taskId: null, title: `${meta.label}: ${cnt} tasks (${pct}%)` });
+          }
+        }
+      }
+
+      const barStackHtml = barItems.length
+        ? `<div class="sel-bar-stack" aria-label="Distribuição de status das tasks (${barItems.length} barras)">${barItems.map((item, idx) => {
+            const c = `var(--st-${item.status})`;
+            const prevSt = idx > 0 ? barItems[idx - 1].status : item.status;
+            const nextSt = idx < barItems.length - 1 ? barItems[idx + 1].status : item.status;
+            const startColor = prevSt !== item.status
+              ? `color-mix(in srgb, var(--st-${prevSt}) 45%, ${c})`
+              : `color-mix(in srgb, ${c} 78%, var(--bg-surface))`;
+            const endColor = nextSt !== item.status
+              ? `color-mix(in srgb, var(--st-${nextSt}) 45%, ${c})`
+              : `color-mix(in srgb, ${c} 88%, var(--text-primary))`;
+            const bg = `linear-gradient(90deg, ${startColor} 0%, ${c} 52%, ${endColor} 100%)`;
+            const attr = item.taskId ? `data-task="${escapeAttr(item.taskId)}"` : `data-sel-status="${escapeAttr(item.status)}"`;
+            return `<button type="button" class="sel-bar-item" ${attr} style="background:${bg}" title="${escapeAttr(item.title)}"></button>`;
+          }).join('')}</div>`
+        : '';
+
+      const richTaskBtn = t => `<button class="sel-task-btn" data-task="${escapeAttr(t.id)}" title="${escapeAttr(t.title)}">
+        ${dot(STATUS_META[t.status].color)}
+        <span class="sel-task-title">${escapeHtml(t.title)}</span>
+        ${t.tl ? `<span class="sel-task-tag">@tl:${escapeHtml(t.tl)}</span>` : ''}
+        ${t.owner ? `<span class="sel-task-tag">${escapeHtml(t.owner)}</span>` : ''}
+      </button>`;
+
+      el('selection').innerHTML = `<section>
+        <div class="sel-head">
+          <div class="sel-head-info">
+            <h3>${escapeHtml(node.name)}</h3>
+            <div class="sel-meta-row">
+              ${renderStatusBadge(healthStatus)}
+              <span class="mono">${fileLabel(node)}</span>
+            </div>
+          </div>
+          <button class="closeOrbit" aria-label="Fechar">×</button>
+        </div>
+        <div class="sel-actions">
+          <button class="btn btn-primary" id="scopeFlow">${ICONS.flow}<span>Ver em Fluxo</span></button>
+          <button class="btn" id="scopeKanban">${ICONS.kanban}<span>Kanban</span></button>
+        </div>
+        ${isSub && orbitMode === 'orbital' ? `<button class="btn ${isExpanded ? 'btn-primary' : ''}" id="scopeExpandTasks" style="margin-top:0;margin-bottom:10px;">${ICONS.sparkles} ${isExpanded ? 'Recolher Tasks no Mapa' : 'Expandir Tasks no Mapa'}</button>` : ''}
+        <div class="sel-progress-card">
+          <div class="sel-progress-top">
+            <span class="sel-big-pct">${node.pct}%</span>
+            <span class="sel-frac">${fraction(node)} concluídas</span>
+          </div>
+          ${barStackHtml}
+        </div>
+        <div class="sel-kpi-grid">
+          <div class="sel-kpi-box"><span>Concluídas</span><strong style="color:var(--st-done)">${doneN}</strong></div>
+          <div class="sel-kpi-box"><span>Em Andamento</span><strong style="color:var(--st-doing)">${doingN}</strong></div>
+          <div class="sel-kpi-box"><span>Pendentes</span><strong style="color:var(--st-todo)">${pendingN}</strong></div>
+          <div class="sel-kpi-box"><span>Bloqueadas</span><strong style="color:var(--st-blocked)">${blockedN}</strong></div>
+        </div>
+        ${urgentList.length ? `<div class="sel-attention-box">
+          <h4>Atenção Imediata (${urgentList.length})</h4>
+          ${urgentList.map(richTaskBtn).join('')}
+        </div>` : ''}
         ${statusOrder.filter(k => node.byStatus[k]).map(k => `<h4>${STATUS_META[k].label} · ${node.byStatus[k]}</h4>
-        ${node.tasks.filter(t => t.status === k).map(taskButton).join('')}`).join('')}</section>`;
-      el('selection').querySelector('button').onclick = () => showTasks();
+        ${nodeTasks.filter(t => t.status === k).map(richTaskBtn).join('')}`).join('')}
+      </section>`;
+
+      el('selection').querySelector('.closeOrbit').onclick = () => showTasks();
       el('scopeKanban').onclick = () => openOrbitKanban(id);
+      el('scopeFlow').onclick = () => {
+        if (id === coreKey) {
+          openFlowForHub(null, null);
+        } else if (layout.hubsById.has(id)) {
+          openFlowForHub(id, null);
+        } else {
+          const parentHub = layout.hubs.find(h => h.nodes.some(n => n.id === id));
+          openFlowForHub(parentHub ? parentHub.id : null, node.name);
+        }
+      };
       if (isSub && el('scopeExpandTasks')) {
         el('scopeExpandTasks').onclick = () => toggleExpandSubmodule(node.id);
       }
@@ -5725,8 +6466,7 @@ color: "#6366f1"
         const ny = hub.y + hubPin.dy + node.y + pin.dy;
         const { max, baseScale } = getZoomBounds();
         const targetZoom = Math.max(1.4, Math.min(max, 1.35 / Math.max(0.12, baseScale)));
-        Object.assign(camera, { x: -nx * targetZoom, y: -ny * targetZoom, zoom: targetZoom });
-        moveMap();
+        animateViewTo(-nx * targetZoom, -ny * targetZoom, targetZoom, 480);
       }
     }
 
@@ -5746,9 +6486,20 @@ color: "#6366f1"
       const zoom = Math.max(1, Math.min(max, map.clientWidth/(2*extentX*scale), map.clientHeight/(2*extentY*scale)));
       const hubPin = pinnedOffsets.get(hub.id) || { dx: 0, dy: 0 };
       focusedHub = hub.id;
-      Object.assign(camera,{x:-(hub.x+hubPin.dx)*zoom,y:-(hub.y+hubPin.dy)*zoom,zoom});
-      moveMap();
       applyHighlights();
+      animateViewTo(-(hub.x+hubPin.dx)*zoom, -(hub.y+hubPin.dy)*zoom, zoom, 520);
+    }
+
+    function focusSubmoduleCamera(node) {
+      if (!node || !layout) return;
+      const hub = layout.hubs.find(h => h.nodes.includes(node));
+      if (!hub) return;
+      const hubPin = pinnedOffsets.get(hub.id) || { dx: 0, dy: 0 };
+      const pin = pinnedOffsets.get(node.id) || { dx: 0, dy: 0 };
+      const nx = hub.x + hubPin.dx + node.x + pin.dx;
+      const ny = hub.y + hubPin.dy + node.y + pin.dy;
+      const targetZoom = Math.max(1.25, Math.min(2.2, camera.zoom < 1.25 ? 1.45 : camera.zoom));
+      animateViewTo(-nx * targetZoom, -ny * targetZoom, targetZoom, 480);
     }
 
     function openOrbitKanban(id) {
@@ -5802,6 +6553,24 @@ color: "#6366f1"
       showTasks(selected);
       applyHighlights();
       moveMap();
+      updateOrbitDock({
+        pct: data.pct || 0,
+        done: data.byStatus?.done || 0,
+        doing: data.byStatus?.doing || 0,
+        blocked: data.byStatus?.blocked || 0,
+      }, false);
+      renderOrbitAlerts(tasks);
+      if (orbitMode === 'flow') {
+        renderFlowView();
+      } else if (!orbitBigBangRan && layout.hubs.length) {
+        orbitBigBangRan = true;
+        runBigBangCascade();
+      }
+      if (timelapse.active) {
+        timelapse.steps = buildTimelapseSteps();
+        renderTimelapseRail();
+        applyTimelapseStep(Math.min(timelapse.index, Math.max(0, timelapse.steps.length - 1)));
+      }
     }
 
     function applyHighlights() {
@@ -5862,14 +6631,57 @@ color: "#6366f1"
       el('scene').style.transform = `translate(${camera.x}px,${camera.y}px) scale(${camera.zoom})`;
       updateLabelFade();
     }
-    function resetCamera() {
+    function cancelCameraAnimation() {
+      if (camAnimFrame) { cancelAnimationFrame(camAnimFrame); camAnimFrame = null; }
+    }
+
+    function animateViewTo(targetX, targetY, targetK, durationMs = 480) {
+      cancelCameraAnimation();
+      const { min, max } = getZoomBounds();
+      const tz = Math.max(min, Math.min(max, targetK));
+      if (isReducedMotion() || durationMs <= 0) {
+        Object.assign(camera, { x: targetX, y: targetY, zoom: tz });
+        moveMap();
+        return;
+      }
+      const sx = camera.x, sy = camera.y, sz = camera.zoom;
+      if (Math.abs(targetX - sx) < 0.5 && Math.abs(targetY - sy) < 0.5 && Math.abs(tz - sz) < 0.002) {
+        Object.assign(camera, { x: targetX, y: targetY, zoom: tz });
+        moveMap();
+        return;
+      }
+      const t0 = performance.now();
+      const step = now => {
+        const p = Math.min(1, (now - t0) / durationMs);
+        const e = 1 - Math.pow(1 - p, 3);
+        camera.x = sx + (targetX - sx) * e;
+        camera.y = sy + (targetY - sy) * e;
+        camera.zoom = sz + (tz - sz) * e;
+        moveMap();
+        if (p < 1) camAnimFrame = requestAnimationFrame(step);
+        else camAnimFrame = null;
+      };
+      camAnimFrame = requestAnimationFrame(step);
+    }
+
+    function resetCamera(instant = false) {
       clearTimeout(hubTimer);
+      cancelCameraAnimation();
+      tlUserPanned = false;
       stopMotion();
+      const hadExpanded = !!expandedSubmoduleId;
       focusedHub = null;
       expandedSubmoduleId = null;
-      Object.assign(camera,{x:0,y:0,zoom:1});
-      if (layout) redrawOrbitVisuals();
-      moveMap();
+      if (layout && hadExpanded) redrawOrbitVisuals();
+      else if (layout) applyHighlights();
+      animateViewTo(0, 0, 1, instant ? 0 : 440);
+    }
+
+    function zoomBySmooth(factor) {
+      const { min, max } = getZoomBounds();
+      const targetZoom = Math.max(min, Math.min(max, camera.zoom * factor));
+      const ratio = targetZoom / camera.zoom;
+      animateViewTo(camera.x * ratio, camera.y * ratio, targetZoom, 300);
     }
     function zoomBy(factor,x=0,y=0) {
       const { min, max } = getZoomBounds();
@@ -5893,7 +6705,7 @@ color: "#6366f1"
       const scene = el('scene');
       const bodies = new Map();
       const tracks = Array.from(scene.querySelectorAll('.tracks[data-owner]'));
-      const spokes = Array.from(scene.querySelectorAll('path:not(.wire)'));
+      const spokes = Array.from(scene.querySelectorAll('path.spoke'));
       const captions = new Map(Array.from(scene.querySelectorAll('.caption'), g => [g.dataset.key,g]));
       const wires = new Map(Array.from(scene.querySelectorAll('.wire'), g => [g.dataset.key,g]));
       for (const g of scene.querySelectorAll('.nucleus,.hub,.sat')) {
@@ -5934,6 +6746,7 @@ color: "#6366f1"
     }
 
     function stopMotion() {
+      finishAllExpansions();
       if (!motion) return;
       cancelAnimationFrame(motion.frame);
       for (const body of motion.bodies.values()) {
@@ -6006,61 +6819,1073 @@ color: "#6366f1"
       motion.frame = requestAnimationFrame(stepMotion);
     }
 
-    /* ---------------- TIMELAPSE DO PROJETO ---------------- */
-    function buildTimelapseSteps() {
-      const steps = [];
-      const history = getMergedHistoryEvents(state.tasks || []).slice().reverse();
-      if (history.length >= 2) {
-        for (const ev of history) {
-          const matched = findTaskForHistoryEvent(ev);
-          const hub = layout?.hubs.find(h => slugKey(h.name) === slugKey(ev.module || matched?.module || ''));
-          const node = hub?.nodes.find(n => slugKey(n.name) === slugKey(ev.submodule || matched?.submodule || ''));
-          const dateStr = ev.ts ? new Date(ev.ts).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : '';
-          steps.push({
-            label: `${dateStr ? dateStr + ' · ' : ''}${ev.title || ev.module || 'Evento'}`,
-            hubId: hub?.id || null,
-            nodeId: node?.id || null,
-          });
-        }
-        return steps;
+    /* ---------------- BIG BANG, DOCK, ALERTS & FLOW TREE ---------------- */
+    function animateDockValues(target, smooth = true) {
+      if (dockAnimFrame) { cancelAnimationFrame(dockAnimFrame); dockAnimFrame = null; }
+      const paint = v => {
+        if (el('dockPct')) el('dockPct').textContent = `${Math.round(v.pct)}%`;
+        if (el('dockDone')) el('dockDone').textContent = String(Math.round(v.done));
+        if (el('dockDoing')) el('dockDoing').textContent = String(Math.round(v.doing));
+        if (el('dockBlocked')) el('dockBlocked').textContent = String(Math.round(v.blocked));
+      };
+      if (!smooth || isReducedMotion()) {
+        Object.assign(dockCurrent, target);
+        paint(dockCurrent);
+        return;
       }
-      // Fallback inteligente por ordem de hubs e submódulos (funciona mesmo sem histórico Git)
-      if (!layout) return [];
-      for (const hub of layout.hubs) {
-        steps.push({ label: `Módulo: ${hub.name}`, hubId: hub.id, nodeId: null });
-        const ordered = [...hub.nodes].sort((a, b) => (b.pct || 0) - (a.pct || 0));
-        for (const node of ordered) {
-          steps.push({
-            label: `${hub.name} · ${node.name} (${node.pct}%)`,
-            hubId: hub.id,
-            nodeId: node.id,
-          });
-        }
-      }
-      return steps;
+      const start = { ...dockCurrent };
+      const t0 = performance.now();
+      const dur = 360;
+      const tick = now => {
+        const p = Math.min(1, (now - t0) / dur);
+        const e = 1 - Math.pow(1 - p, 3);
+        dockCurrent.pct = start.pct + (target.pct - start.pct) * e;
+        dockCurrent.done = start.done + (target.done - start.done) * e;
+        dockCurrent.doing = start.doing + (target.doing - start.doing) * e;
+        dockCurrent.blocked = start.blocked + (target.blocked - start.blocked) * e;
+        paint(dockCurrent);
+        if (p < 1) dockAnimFrame = requestAnimationFrame(tick);
+        else dockAnimFrame = null;
+      };
+      dockAnimFrame = requestAnimationFrame(tick);
     }
 
-    function applyTimelapseStep(idx) {
+    function updateOrbitDock(metrics, smooth = true) {
+      animateDockValues({
+        pct: metrics.pct || 0,
+        done: metrics.done || 0,
+        doing: metrics.doing || 0,
+        blocked: metrics.blocked || 0,
+      }, smooth);
+    }
+
+    function renderOrbitAlerts(tasks) {
+      const list = attentionTasks(tasks || []);
+      const badge = el('dockAlertCount');
+      const btn = el('btnDockAlerts');
+      if (badge) badge.textContent = String(list.length);
+      if (btn) btn.classList.toggle('zero', list.length === 0);
+      const container = el('orbitAlertsList');
+      if (!container) return;
+      if (!list.length) {
+        container.innerHTML = '<div class="alert-empty">Nenhuma task bloqueada ou crítica em aberto.</div>';
+        return;
+      }
+      container.innerHTML = list.slice(0, 12).map(t => {
+        const stColor = STATUS_META[t.status]?.color || 'var(--st-blocked)';
+        const metaBits = [
+          t.status === 'blocked' ? 'Bloqueada' : 'Crítica',
+          t.module,
+          t.submodule,
+          t.blocker ? t.blocker : (t.owner ? `@${t.owner}` : '')
+        ].filter(Boolean).join(' · ');
+        return `<button type="button" class="alert-row" data-alert-task="${escapeAttr(t.id)}">
+          ${dot(stColor)}
+          <span class="alert-row-body">
+            <span class="alert-row-title">${escapeHtml(t.title)}</span>
+            <span class="alert-row-meta">${escapeHtml(metaBits)}</span>
+          </span>
+        </button>`;
+      }).join('');
+    }
+
+    function toggleOrbitAlerts(force) {
+      const panel = el('orbitAlertsPanel');
+      if (!panel) return;
+      const next = typeof force === 'boolean' ? force : panel.hidden;
+      orbitAlertsOpen = next;
+      panel.hidden = !next;
+      el('btnDockAlerts')?.setAttribute('aria-expanded', String(next));
+    }
+
+    function focusTaskOnCanvas(taskId) {
+      const task = (state.tasks || []).find(t => t.id === taskId);
+      if (!task || !layout) return openTaskModal(taskId);
+      const hub = layout.hubs.find(h => slugKey(h.name) === slugKey(task.module));
+      const node = hub?.nodes.find(n => slugKey(n.name) === slugKey(task.submodule));
+      toggleOrbitAlerts(false);
+      if (orbitMode === 'flow') {
+        if (hub) {
+          flowFocusedHubId = hub.id;
+          flowGroupBy = 'submodules';
+          flowSelectedGroupKey = node ? `sub::${hub.id}::${node.name}` : null;
+          renderFlowView();
+        }
+        openTaskModal(taskId);
+        return;
+      }
+      if (node && hub) {
+        showTasks(node.id);
+        const hubPin = pinnedOffsets.get(hub.id) || { dx: 0, dy: 0 };
+        const pin = pinnedOffsets.get(node.id) || { dx: 0, dy: 0 };
+        const nx = hub.x + hubPin.dx + node.x + pin.dx;
+        const ny = hub.y + hubPin.dy + node.y + pin.dy;
+        animateViewTo(-nx * 1.45, -ny * 1.45, 1.45, 500);
+      } else if (hub) {
+        showTasks(hub.id);
+        centerModule(hub);
+      }
+      openTaskModal(taskId);
+    }
+
+    function spawnBeamParticle(pathEl, color, onArrive) {
+      if (!pathEl || isReducedMotion()) {
+        if (onArrive) onArrive();
+        return;
+      }
+      const svgParent = pathEl.parentNode;
+      if (!svgParent || typeof pathEl.getTotalLength !== 'function') {
+        if (onArrive) onArrive();
+        return;
+      }
+      let len = 0;
+      try { len = pathEl.getTotalLength(); } catch { len = 0; }
+      if (!len) { if (onArrive) onArrive(); return; }
+      const ns = 'http://www.w3.org/2000/svg';
+      const c = document.createElementNS(ns, 'circle');
+      c.setAttribute('r', '3.6');
+      c.setAttribute('fill', color || 'var(--accent)');
+      c.setAttribute('class', 'beam-particle');
+      svgParent.appendChild(c);
+      const t0 = performance.now();
+      const dur = 520;
+      const step = now => {
+        if (!c.isConnected) return;
+        const p = Math.min(1, (now - t0) / dur);
+        const e = 1 - Math.pow(1 - p, 3);
+        const pt = pathEl.getPointAtLength(len * e);
+        c.setAttribute('cx', pt.x.toFixed(1));
+        c.setAttribute('cy', pt.y.toFixed(1));
+        c.setAttribute('opacity', p > 0.8 ? String((1 - p) * 5) : '0.95');
+        if (p < 1) requestAnimationFrame(step);
+        else {
+          c.remove();
+          if (onArrive) onArrive();
+        }
+      };
+      requestAnimationFrame(step);
+    }
+
+    function triggerArrivalPulse(groupEl, color) {
+      if (!groupEl || isReducedMotion()) return;
+      const firstCircle = groupEl.querySelector('circle');
+      const r = Number(firstCircle?.getAttribute('r') || 28);
+      const ns = 'http://www.w3.org/2000/svg';
+      const ringEl = document.createElementNS(ns, 'circle');
+      ringEl.setAttribute('r', String(r + 4));
+      ringEl.setAttribute('stroke', color || 'var(--accent)');
+      ringEl.setAttribute('class', 'tl-arrival-ring');
+      groupEl.appendChild(ringEl);
+      setTimeout(() => ringEl.remove(), 700);
+    }
+
+    /* ---------------- 60FPS PHYSICAL BIG BANG EXPANSION ENGINE ---------------- */
+    function stepExpansions(now) {
+      for (const [id, task] of Array.from(activeExpansions.entries())) {
+        const elapsed = now - task.start;
+        if (elapsed < 0) continue;
+        const p = Math.min(1, elapsed / task.dur);
+        const e = 1 - Math.pow(1 - p, 3);
+        task.update(p, e);
+        if (p >= 1) {
+          activeExpansions.delete(id);
+          if (task.finish) task.finish(false);
+        }
+      }
+      if (activeExpansions.size > 0) {
+        expansionFrame = requestAnimationFrame(stepExpansions);
+      } else {
+        expansionFrame = null;
+      }
+    }
+
+    function scheduleExpansion(id, dur, delay, update, finish) {
+      if (activeExpansions.has(id)) {
+        const prev = activeExpansions.get(id);
+        activeExpansions.delete(id);
+        if (prev.finish) prev.finish(true);
+      }
+      if (isReducedMotion() || dur <= 0) {
+        if (finish) finish(true);
+        return;
+      }
+      update(0, 0);
+      activeExpansions.set(id, {
+        start: performance.now() + (delay || 0),
+        dur,
+        update,
+        finish,
+      });
+      if (!expansionFrame) expansionFrame = requestAnimationFrame(stepExpansions);
+    }
+
+    function finishAllExpansions() {
+      if (expansionFrame) { cancelAnimationFrame(expansionFrame); expansionFrame = null; }
+      for (const [, task] of Array.from(activeExpansions.entries())) {
+        if (task.finish) task.finish(true);
+      }
+      activeExpansions.clear();
+    }
+
+    function getHubFinalPos(hub) {
+      const pin = pinnedOffsets.get(hub.id) || { dx: 0, dy: 0 };
+      return { x: hub.x + pin.dx, y: hub.y + pin.dy };
+    }
+
+    function getSatFinalPos(hub, node) {
+      const hp = getHubFinalPos(hub);
+      const pin = pinnedOffsets.get(node.id) || { dx: 0, dy: 0 };
+      const nScale = Number(orbitPrefs.nodeScale || 1);
+      const nodeR = Math.max(16, Math.round(node.r * nScale));
+      return { hx: hp.x, hy: hp.y, nx: hp.x + node.x + pin.dx, ny: hp.y + node.y + pin.dy, nodeR };
+    }
+
+    function expandCoreTracks(dur = 520, delay = 0) {
+      const scene = el('scene');
+      const ct = scene?.querySelector('.core-tracks');
+      if (!ct) return;
+      ct.style.transformOrigin = '0px 0px';
+      scheduleExpansion('core-tracks', dur, delay,
+        (p, e) => {
+          const sc = 0.05 + 0.95 * e;
+          ct.style.transform = `scale(${sc.toFixed(3)})`;
+          ct.style.opacity = String((e * (Number(orbitPrefs.coreTrackOpacity ?? 35) / 100)).toFixed(3));
+        },
+        () => {
+          ct.style.transform = '';
+          ct.style.transformOrigin = '';
+          ct.style.opacity = '';
+        }
+      );
+    }
+
+    function expandHubTracks(hubId, hx, hy, dur = 420, delay = 0) {
+      const scene = el('scene');
+      const tr = scene?.querySelector(`.tracks[data-owner="${CSS.escape(hubId)}"]`);
+      if (!tr) return;
+      tr.style.transformOrigin = `${hx}px ${hy}px`;
+      scheduleExpansion(`tracks:${hubId}`, dur, delay,
+        (p, e) => {
+          const sc = 0.05 + 0.95 * e;
+          tr.style.transform = `scale(${sc.toFixed(3)})`;
+          tr.style.opacity = String(e.toFixed(3));
+        },
+        () => {
+          tr.style.transform = '';
+          tr.style.transformOrigin = '';
+          tr.style.opacity = '';
+        }
+      );
+    }
+
+    function expandHubFromCenter(hub, dur = 580, delay = 0, expandTracksOnArrive = true) {
+      const scene = el('scene');
+      if (!scene || !hub) return;
+      const esc = CSS.escape(hub.id);
+      const hubEl = scene.querySelector(`.hub[data-key="${esc}"]`);
+      const spokeEl = scene.querySelector(`path.spoke[data-spoke-for="${esc}"]`);
+      const glowEl = scene.querySelector(`path.spoke-glow[data-spoke-glow-for="${esc}"]`);
+      if (!hubEl) return;
+      const { x: hx, y: hy } = getHubFinalPos(hub);
+      const color = spokeEl?.dataset.edgeColor || hub.color || 'var(--accent)';
+      if (expandTracksOnArrive) {
+        const tr = scene.querySelector(`.tracks[data-owner="${esc}"]`);
+        if (tr && !isReducedMotion()) { tr.style.opacity = '0'; tr.style.transformOrigin = `${hx}px ${hy}px`; tr.style.transform = 'scale(0.05)'; }
+      }
+      scheduleExpansion(`hub:${hub.id}`, dur, delay,
+        (p, e) => {
+          const cx = hx * e, cy = hy * e;
+          const sc = 0.25 + 0.75 * e;
+          const op = Math.min(1, p * 2.8);
+          hubEl.style.transform = `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px) scale(${sc.toFixed(3)})`;
+          hubEl.style.opacity = op.toFixed(3);
+          const d = `M0 0 L${cx.toFixed(1)} ${cy.toFixed(1)}`;
+          if (spokeEl) { spokeEl.setAttribute('d', d); spokeEl.style.opacity = op.toFixed(3); }
+          if (glowEl) { glowEl.setAttribute('d', d); glowEl.style.opacity = (op * 0.22).toFixed(3); }
+        },
+        cancelled => {
+          hubEl.style.transform = `translate(${hx}px,${hy}px)`;
+          hubEl.style.opacity = '';
+          const finalD = `M0 0 L${hx} ${hy}`;
+          if (spokeEl) { spokeEl.setAttribute('d', finalD); spokeEl.style.opacity = ''; }
+          if (glowEl) { glowEl.setAttribute('d', finalD); glowEl.style.opacity = ''; }
+          if (!cancelled) {
+            triggerArrivalPulse(hubEl, color);
+            if (expandTracksOnArrive) expandHubTracks(hub.id, hx, hy, Math.round(dur * 0.72), 0);
+          } else if (expandTracksOnArrive) {
+            const tr = scene.querySelector(`.tracks[data-owner="${esc}"]`);
+            if (tr) { tr.style.transform = ''; tr.style.transformOrigin = ''; tr.style.opacity = ''; }
+          }
+        }
+      );
+    }
+
+    function expandSatFromHub(hub, node, dur = 480, delay = 0) {
+      const scene = el('scene');
+      if (!scene || !hub || !node) return;
+      const esc = CSS.escape(node.id);
+      const satEl = scene.querySelector(`.sat[data-key="${esc}"]`);
+      const wireEl = scene.querySelector(`path.wire[data-key="${esc}"]`);
+      const capEl = scene.querySelector(`.caption[data-key="${esc}"]`);
+      if (!satEl) return;
+      const { hx, hy, nx, ny, nodeR } = getSatFinalPos(hub, node);
+      const color = wireEl?.dataset.edgeColor || hub.color || 'var(--accent)';
+      scheduleExpansion(`sat:${node.id}`, dur, delay,
+        (p, e) => {
+          const cx = hx + (nx - hx) * e;
+          const cy = hy + (ny - hy) * e;
+          const sc = 0.2 + 0.8 * e;
+          const op = Math.min(1, p * 2.5);
+          satEl.style.transform = `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px) scale(${sc.toFixed(3)})`;
+          satEl.style.opacity = op.toFixed(3);
+          if (capEl) {
+            capEl.style.transform = `translate(${cx.toFixed(1)}px,${(cy + nodeR * sc).toFixed(1)}px)`;
+            capEl.style.opacity = Math.max(0, (p - 0.35) / 0.65).toFixed(3);
+          }
+          if (wireEl) {
+            const qx = (hx + cx) / 2 - (cy - hy) * 0.12;
+            const qy = (hy + cy) / 2 + (cx - hx) * 0.12;
+            wireEl.setAttribute('d', `M${hx} ${hy} Q${qx.toFixed(1)} ${qy.toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)}`);
+            wireEl.style.opacity = (op * 0.55).toFixed(3);
+          }
+        },
+        cancelled => {
+          satEl.style.transform = `translate(${nx}px,${ny}px)`;
+          satEl.style.opacity = '';
+          if (capEl) {
+            capEl.style.transform = `translate(${nx}px,${ny + nodeR}px)`;
+            capEl.style.opacity = '';
+          }
+          if (wireEl) {
+            const qx = (hx + nx) / 2 - (ny - hy) * 0.12;
+            const qy = (hy + ny) / 2 + (nx - hx) * 0.12;
+            wireEl.setAttribute('d', `M${hx} ${hy} Q${qx} ${qy} ${nx} ${ny}`);
+            wireEl.style.opacity = '';
+          }
+          if (!cancelled) triggerArrivalPulse(satEl, color);
+        }
+      );
+    }
+
+    function cancelIgnition() {
+      finishAllExpansions();
+      if (!ignitionActive && !ignitionTimers.length) return;
+      ignitionTimers.forEach(t => clearTimeout(t));
+      ignitionTimers = [];
+      ignitionActive = false;
+      const scene = el('scene');
+      if (scene) {
+        scene.querySelectorAll('.tl-hidden').forEach(n => { if (!timelapse.active) n.classList.remove('tl-hidden'); });
+        const pctEl = scene.querySelector('.nucleus-pct-text');
+        if (pctEl && layout?.core) pctEl.textContent = `${layout.core.pct}%`;
+      }
+      el('orbitDock')?.classList.remove('dock-ignite');
+    }
+
+    function runIgnitionSequence() {
+      cancelIgnition();
+      if (isReducedMotion() || !layout || !layout.hubs.length || orbitMode !== 'orbital') return;
+      const scene = el('scene');
+      if (!scene) return;
+      ignitionActive = true;
+      scene.getAnimations({ subtree: true }).filter(a => a.effect?.getTiming().iterations !== Infinity).forEach(a => a.cancel());
+
+      // 1. 0-260ms: Nucleus scale + sonar wave + % count-up
+      const nuc = scene.querySelector('.nucleus');
+      const pctEl = scene.querySelector('.nucleus-pct-text');
+      const targetPct = layout.core?.pct || 0;
+      if (nuc) {
+        nuc.animate([{ opacity: 0, transform: 'scale(.72)' }, { opacity: 1, transform: 'scale(1)' }], {
+          duration: 360, easing: 'cubic-bezier(.16,1,.3,1)'
+        });
+        const ns = 'http://www.w3.org/2000/svg';
+        const sonar = document.createElementNS(ns, 'circle');
+        sonar.setAttribute('r', '132');
+        sonar.setAttribute('class', 'nucleus-sonar');
+        nuc.appendChild(sonar);
+        ignitionTimers.push(setTimeout(() => sonar.remove(), 840));
+      }
+      if (pctEl && targetPct > 0) {
+        const t0 = performance.now();
+        const tickPct = now => {
+          if (!ignitionActive || !pctEl.isConnected) return;
+          const p = Math.min(1, (now - t0) / 560);
+          const e = 1 - Math.pow(1 - p, 3);
+          pctEl.textContent = `${Math.round(targetPct * e)}%`;
+          if (p < 1) requestAnimationFrame(tickPct);
+        };
+        requestAnimationFrame(tickPct);
+      }
+
+      // 2. 160-780ms: Core orbit expands + all Hubs physically launch from (0,0) stretching their spokes
+      expandCoreTracks(560, 140);
+      const stepsOrdered = buildTimelapseSteps();
+      const hubOrder = stepsOrdered.filter(s => s.kind === 'hub').map(s => layout.hubsById.get(s.hubId)).filter(Boolean);
+      const hubsToExpand = hubOrder.length ? hubOrder : layout.hubs;
+      hubsToExpand.forEach((hub, i) => {
+        expandHubFromCenter(hub, 580, 160 + i * 55, true);
+      });
+
+      // 3. 520-1280ms: Satellites physically launch from their parent Hub (hx,hy) in @tl: order
+      const satPairs = [];
+      const seenSat = new Set();
+      for (const st of stepsOrdered) {
+        if (st.kind === 'node' && st.hubId && st.nodeId && !seenSat.has(st.nodeId)) {
+          const h = layout.hubsById.get(st.hubId);
+          const n = findNode(st.nodeId);
+          if (h && n && !n._hiddenByPref) { satPairs.push([h, n]); seenSat.add(st.nodeId); }
+        }
+      }
+      for (const h of layout.hubs) {
+        for (const n of h.nodes) {
+          if (!n._hiddenByPref && !seenSat.has(n.id)) { satPairs.push([h, n]); seenSat.add(n.id); }
+        }
+      }
+      const satStagger = satPairs.length > 16 ? Math.max(12, Math.floor(320 / satPairs.length)) : 30;
+      satPairs.forEach(([h, n], i) => {
+        expandSatFromHub(h, n, 480, 520 + i * satStagger);
+      });
+
+      // 4. 1100-1450ms: Dock rises smoothly with KPI count-up
+      const dock = el('orbitDock');
+      if (dock) {
+        dock.style.opacity = '0';
+        ignitionTimers.push(setTimeout(() => {
+          if (!ignitionActive) return;
+          dock.style.opacity = '';
+          dock.classList.remove('dock-ignite');
+          void dock.getBoundingClientRect();
+          dock.classList.add('dock-ignite');
+          if (layout?.core) {
+            Object.assign(dockCurrent, { pct: 0, done: 0, doing: 0, blocked: 0 });
+            updateOrbitDock({
+              pct: layout.core.pct || 0,
+              done: layout.core.byStatus?.done || 0,
+              doing: layout.core.byStatus?.doing || 0,
+              blocked: layout.core.byStatus?.blocked || 0,
+            }, true);
+          }
+        }, 980));
+      }
+
+      ignitionTimers.push(setTimeout(() => {
+        ignitionActive = false;
+        ignitionTimers = [];
+        if (dock) { dock.style.opacity = ''; dock.classList.remove('dock-ignite'); }
+      }, 1550));
+    }
+
+    function runBigBangCascade() {
+      runIgnitionSequence();
+    }
+
+    function startAmbientTelemetryLoop() {
+      if (ambientTimer) clearInterval(ambientTimer);
+      ambientTimer = setInterval(() => {
+        if (document.visibilityState === 'hidden' || orbitPrefs.ambientLoop === false || isReducedMotion()) return;
+        if (state.activeView !== 'orbit' || timelapse.active || !layout) return;
+
+        if (orbitMode === 'orbital') {
+          const scene = el('scene');
+          if (!scene) return;
+          const doingSats = Array.from(scene.querySelectorAll('.sat.doing'));
+          if (!doingSats.length) return;
+          const sat = doingSats[ambientDoingCursor % doingSats.length];
+          ambientDoingCursor++;
+          const hubId = sat.dataset.owner;
+          const nodeId = sat.dataset.key;
+          const spoke = scene.querySelector(`path.spoke[data-spoke-for="${CSS.escape(hubId || '')}"]`);
+          const wire = scene.querySelector(`path.wire[data-key="${CSS.escape(nodeId || '')}"]`);
+          const color = 'var(--st-doing)';
+          if (spoke && wire) {
+            spawnBeamParticle(spoke, color, () => {
+              if (document.visibilityState === 'hidden' || orbitMode !== 'orbital') return;
+              spawnBeamParticle(wire, color);
+            });
+          } else if (wire) {
+            spawnBeamParticle(wire, color);
+          }
+        } else if (orbitMode === 'flow') {
+          const svg = el('flowEdgesSvg');
+          if (!svg) return;
+          const activeGroupPath = svg.querySelector('path.flow-edge.active[id^="fedge-g-"]');
+          if (activeGroupPath) {
+            spawnBeamParticle(activeGroupPath, activeGroupPath.getAttribute('stroke') || 'var(--accent)');
+          }
+        }
+      }, 3400);
+    }
+
+    /* ---------------- DASHBOARD 2: HORIZONTAL FLOW TREE ---------------- */
+    function setOrbitMode(mode) {
+      const next = mode === 'flow' ? 'flow' : 'orbital';
+      orbitMode = next;
+      const isFlow = next === 'flow';
+      el('btnModeOrbital')?.classList.toggle('active', !isFlow);
+      el('btnModeOrbital')?.setAttribute('aria-selected', String(!isFlow));
+      el('btnModeFlow')?.classList.toggle('active', isFlow);
+      el('btnModeFlow')?.setAttribute('aria-selected', String(isFlow));
+      if (el('map')) {
+        el('map').toggleAttribute('hidden', isFlow);
+        el('map').style.display = isFlow ? 'none' : '';
+      }
+      if (el('controls')) el('controls').hidden = isFlow;
+      if (el('orbitZoomBadge')) el('orbitZoomBadge').hidden = isFlow;
+      if (el('btnOrbitSettings')) el('btnOrbitSettings').hidden = isFlow;
+      if (el('orbitSettingsPanel') && isFlow) el('orbitSettingsPanel').hidden = true;
+      if (el('flowView')) el('flowView').hidden = !isFlow;
+      if (isFlow) {
+        if (!flowFocusedHubId && layout?.hubs.length > 1 && flowGroupBy === 'submodules' && !flowSelectedGroupKey) {
+          flowGroupBy = 'modules';
+        }
+        renderFlowView(true);
+      } else {
+        moveMap();
+      }
+    }
+
+    function openFlowForHub(hubId = null, preselectSubmoduleName = null) {
+      flowFocusedHubId = hubId || null;
+      if (hubId) {
+        flowGroupBy = 'submodules';
+        flowSelectedGroupKey = preselectSubmoduleName ? `sub::${hubId}::${preselectSubmoduleName}` : null;
+      } else {
+        flowGroupBy = layout?.hubs.length > 1 ? 'modules' : 'submodules';
+        flowSelectedGroupKey = null;
+      }
+      showTasks();
+      setOrbitMode('flow');
+    }
+
+    function getFlowScopeData() {
+      if (!layout) return null;
+      const hub = flowFocusedHubId ? layout.hubsById.get(flowFocusedHubId) : null;
+      if (flowFocusedHubId && !hub) flowFocusedHubId = null;
+      const scopeTasks = hub ? hub.tasks : (layout.core?.tasks || []);
+      const scopeSummary = summarize(scopeTasks);
+      return {
+        hub,
+        title: hub ? hub.name : (layout.core?.name || 'Projeto'),
+        subtitle: hub ? `Módulo · ${hub.nodes.length} submódulos` : `Projeto · ${layout.hubs.length} módulos`,
+        accentColor: hub ? (CSS.supports('color', hub.color) ? hub.color : 'var(--accent)') : 'var(--st-done)',
+        tasks: scopeTasks,
+        summary: scopeSummary,
+      };
+    }
+
+    function renderMultiStatusBar(summary) {
+      const order = ['done', 'review', 'doing', 'blocked', 'todo', 'backlog'];
+      const total = Math.max(1, summary.total || 0);
+      const segs = order.filter(st => (summary.byStatus?.[st] || 0) > 0).map(st => {
+        const w = (100 * summary.byStatus[st]) / total;
+        return `<span style="width:${w.toFixed(2)}%;background:var(--st-${st})"></span>`;
+      });
+      return `<div class="flow-group-bar">${segs.join('')}</div>`;
+    }
+
+    function buildFlowGroups(scope) {
+      const groups = [];
+      if (flowGroupBy === 'modules' && !scope.hub) {
+        for (const h of layout.hubs) {
+          const s = summarize(h.tasks);
+          groups.push({
+            key: `mod::${h.id}`,
+            kind: 'module',
+            label: h.name,
+            moduleTag: `${h.nodes.length} sub`,
+            hubId: h.id,
+            submodules: h.nodes,
+            color: CSS.supports('color', h.color) ? h.color : 'var(--accent)',
+            tasks: h.tasks,
+            summary: s,
+          });
+        }
+      } else if (flowGroupBy === 'submodules' || (flowGroupBy === 'modules' && scope.hub)) {
+        const hubs = scope.hub ? [scope.hub] : layout.hubs;
+        for (const h of hubs) {
+          for (const n of h.nodes) {
+            const s = summarize(n.tasks);
+            groups.push({
+              key: `sub::${h.id}::${n.name}`,
+              kind: 'submodule',
+              label: n.name,
+              moduleTag: !scope.hub && layout.hubs.length > 1 ? h.name : '',
+              hubId: h.id,
+              nodeId: n.id,
+              color: CSS.supports('color', h.color) ? h.color : 'var(--accent)',
+              tasks: n.tasks,
+              summary: s,
+            });
+          }
+        }
+      } else if (flowGroupBy === 'phases') {
+        const byPhase = new Map();
+        for (const t of scope.tasks) {
+          const pName = t.phaseName || 'Geral';
+          if (!byPhase.has(pName)) byPhase.set(pName, []);
+          byPhase.get(pName).push(t);
+        }
+        for (const [pName, pTasks] of byPhase.entries()) {
+          const s = summarize(pTasks);
+          groups.push({
+            key: `phase::${pName}`,
+            kind: 'phase',
+            label: pName,
+            moduleTag: '',
+            color: s.byStatus.blocked ? 'var(--st-blocked)' : s.pct === 100 ? 'var(--st-done)' : 'var(--st-todo)',
+            tasks: pTasks,
+            summary: s,
+          });
+        }
+      } else {
+        for (const st of statusOrder) {
+          const stTasks = scope.tasks.filter(t => t.status === st);
+          if (!stTasks.length) continue;
+          const s = summarize(stTasks);
+          groups.push({
+            key: `status::${st}`,
+            kind: 'status',
+            label: STATUS_META[st].label,
+            moduleTag: '',
+            color: STATUS_META[st].color,
+            tasks: stTasks,
+            summary: s,
+          });
+        }
+      }
+      return groups;
+    }
+
+    function renderFlowView(withEnterAnim = false) {
+      if (!layout || !el('flowView') || orbitMode !== 'flow') return;
+      const scope = getFlowScopeData();
+      if (!scope) return;
+
+      if (withEnterAnim && !isReducedMotion()) {
+        el('flowView').classList.remove('flow-entering');
+        void el('flowView').getBoundingClientRect();
+        el('flowView').classList.add('flow-entering');
+        setTimeout(() => el('flowView')?.classList.remove('flow-entering'), 950);
+      }
+
+      // Header breadcrumb & group switch sync
+      const crumb = el('flowCrumb');
+      if (crumb) {
+        crumb.innerHTML = scope.hub
+          ? `<button type="button" class="flow-back-btn" id="btnFlowBack">${ICONS.arrowLeft}<span>Voltar ao Projeto</span></button>
+             <span>/</span><strong>${escapeHtml(scope.hub.name)}</strong>`
+          : `<strong>${escapeHtml(scope.title)}</strong><span>·</span><span>${layout.hubs.length} módulos · ${scope.tasks.length} tasks</span>`;
+      }
+      const effectiveGroupBy = (flowGroupBy === 'modules' && scope.hub) ? 'submodules' : flowGroupBy;
+      el('flowView').querySelectorAll('[data-flow-group]').forEach(btn => {
+        const active = btn.dataset.flowGroup === effectiveGroupBy;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+
+      // Column 1: Root node with multi-status segmented SVG ring + slow outer dashed ring
+      const s = scope.summary;
+      const r = 46;
+      const ringOrder = ['done', 'review', 'doing', 'blocked', 'todo', 'backlog'];
+      const activeSegs = ringOrder.filter(k => (s.byStatus?.[k] || 0) > 0);
+      let segOffset = 0;
+      const ringArcs = activeSegs.map(k => {
+        const len = 100 * (s.byStatus[k] / Math.max(1, s.total));
+        const gap = activeSegs.length === 1 ? 0 : Math.min(len * 0.14, 2.2);
+        const arc = `<circle class="flow-ring-arc" cx="58" cy="58" r="${r}" pathLength="100"
+          stroke="var(--st-${k})" stroke-dasharray="${Math.max(0.5, len - gap).toFixed(2)} 100"
+          stroke-dashoffset="${(-segOffset - gap / 2).toFixed(2)}"/>`;
+        segOffset += len;
+        return arc;
+      }).join('');
+
+      const blockedN = s.byStatus.blocked || 0;
+      const pendingN = (s.total || 0) - (s.byStatus.done || 0);
+      const badgeCls = blockedN > 0 ? 'blocked' : pendingN > 0 ? 'pending' : 'done';
+      const badgeText = blockedN > 0 ? `BLOQUEIOS ${blockedN}` : pendingN > 0 ? `PENDENTES ${pendingN}` : 'CONCLUÍDO';
+
+      el('flowColRoot').innerHTML = `<div class="flow-root-card" id="flowRootCard">
+        <div class="flow-ring-wrap">
+          <svg viewBox="0 0 116 116">
+            <circle class="flow-ring-outer-dash" cx="58" cy="58" r="54"/>
+            <circle class="flow-ring-track" cx="58" cy="58" r="${r}"/>
+            ${ringArcs}
+          </svg>
+          <div class="flow-ring-center">
+            <span class="flow-ring-pct">${s.pct}%</span>
+            <span class="flow-ring-frac">${s.done}/${s.total}</span>
+          </div>
+        </div>
+        <div class="flow-root-title">${escapeHtml(scope.title)}</div>
+        <div class="flow-root-sub">${escapeHtml(scope.subtitle)}</div>
+        <span class="flow-root-badge ${badgeCls}">${badgeText}</span>
+      </div>`;
+
+      // Column 2: Group cards
+      const groups = buildFlowGroups(scope);
+      if (!groups.length) {
+        el('flowColGroups').innerHTML = '<div class="flow-empty">Nenhum grupo disponível.</div>';
+        el('flowColTasks').innerHTML = '<div class="flow-empty">Sem tasks para exibir.</div>';
+        if (el('flowEdgesSvg')) el('flowEdgesSvg').innerHTML = '';
+        return;
+      }
+      if (!flowSelectedGroupKey || !groups.some(g => g.key === flowSelectedGroupKey)) {
+        flowSelectedGroupKey = groups[0].key;
+      }
+      const activeGroup = groups.find(g => g.key === flowSelectedGroupKey) || groups[0];
+
+      el('flowColGroups').innerHTML = groups.map((g, idx) => {
+        const isActive = g.key === activeGroup.key;
+        const accent = g.color || 'var(--border-strong)';
+        const isModCard = g.kind === 'module';
+        return `<button type="button" class="flow-group-card ${isActive ? 'active' : ''}" style="--mod-accent:${escapeAttr(accent)};--card-idx:${idx}" data-flow-select="${escapeAttr(g.key)}" data-flow-color="${escapeAttr(accent)}" data-flow-weight="${g.tasks.length}" ${isModCard ? `data-flow-hub="${escapeAttr(g.hubId)}"` : ''} title="${escapeAttr(`${g.label} · ${g.summary.pct}% (${g.summary.done}/${g.summary.total})`)}">
+          <div class="flow-group-top">
+            <span class="flow-group-count">${g.tasks.length}</span>
+            <span class="flow-group-pct">${g.summary.pct}% · ${g.summary.done}/${g.summary.total}</span>
+          </div>
+          <div class="flow-group-name">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(g.label)}</span>
+            ${isModCard
+              ? `<span class="flow-explore-btn" data-flow-explore="${escapeAttr(g.hubId)}" title="Explorar submódulos e tasks">Explorar →</span>`
+              : (g.moduleTag ? `<span class="flow-group-mod-tag">${escapeHtml(g.moduleTag)}</span>` : '')}
+          </div>
+          ${renderMultiStatusBar(g.summary)}
+        </button>`;
+      }).join('');
+
+      // Column 3: Submodules (when in 'modules' mode) OR individual Tasks
+      if (activeGroup.kind === 'module' && activeGroup.submodules) {
+        const subs = activeGroup.submodules;
+        el('flowColTasks').innerHTML = subs.length
+          ? subs.map((n, idx) => {
+              const ns = summarize(n.tasks);
+              const stColor = ns.byStatus.blocked ? 'var(--st-blocked)' : ns.byStatus.doing ? 'var(--st-doing)' : ns.pct === 100 ? 'var(--st-done)' : 'var(--st-todo)';
+              return `<button type="button" class="flow-task-card" style="--card-idx:${idx}" data-flow-drill-hub="${escapeAttr(activeGroup.hubId)}" data-flow-drill-sub="${escapeAttr(n.name)}" data-flow-color="${stColor}" title="${escapeAttr(`${n.name} · ${ns.pct}% (${ns.done}/${ns.total})`)}">
+                ${dot(stColor)}
+                <span class="flow-task-body">
+                  <span class="flow-task-title">${escapeHtml(n.name)}</span>
+                  <span class="flow-task-meta">
+                    <span class="flow-pill">${ns.pct}% · ${ns.done}/${ns.total}</span>
+                    ${ns.byStatus.blocked ? `<span class="flow-pill blocked">${ns.byStatus.blocked} bloq</span>` : ''}
+                    <span class="flow-pill">Ver tasks →</span>
+                  </span>
+                  ${renderMultiStatusBar(ns)}
+                </span>
+              </button>`;
+            }).join('')
+          : '<div class="flow-empty">Nenhum submódulo neste módulo.</div>';
+      } else {
+        const sortedTasks = [...activeGroup.tasks].sort((a, b) => {
+          if (a.tl && b.tl) return compareTlCodes(a.tl, b.tl);
+          if (a.tl) return -1;
+          if (b.tl) return 1;
+          return (STATUS_META[a.status]?.order || 0) - (STATUS_META[b.status]?.order || 0);
+        });
+        el('flowColTasks').innerHTML = sortedTasks.length
+          ? sortedTasks.map((t, idx) => {
+              const stColor = STATUS_META[t.status]?.color || 'var(--st-todo)';
+              return `<button type="button" class="flow-task-card" style="--card-idx:${idx}" data-flow-task="${escapeAttr(t.id)}" data-flow-color="${stColor}" title="${escapeAttr(`${t.title} · ${STATUS_META[t.status]?.label || t.status}`)}">
+                ${dot(stColor)}
+                <span class="flow-task-body">
+                  <span class="flow-task-title">${escapeHtml(t.title)}</span>
+                  <span class="flow-task-meta">
+                    <span class="flow-pill ${t.status === 'blocked' ? 'blocked' : ''}">${escapeHtml(STATUS_META[t.status]?.label || t.status)}</span>
+                    ${t.tl ? `<span class="flow-pill">@tl:${escapeHtml(t.tl)}</span>` : ''}
+                    ${t.owner ? `<span class="flow-pill">@${escapeHtml(t.owner)}</span>` : ''}
+                  </span>
+                </span>
+              </button>`;
+            }).join('')
+          : '<div class="flow-empty">Nenhuma task neste grupo.</div>';
+      }
+
+      requestAnimationFrame(() => drawFlowEdges(true));
+    }
+
+    function drawFlowEdges(animate = false) {
+      const svg = el('flowEdgesSvg');
+      const stage = el('flowStage');
+      const rootCard = el('flowRootCard');
+      if (!svg || !stage || !rootCard || orbitMode !== 'flow') return;
+      const stageRect = stage.getBoundingClientRect();
+      if (!stageRect.width || !stageRect.height) return;
+      svg.setAttribute('viewBox', `0 0 ${stageRect.width} ${stageRect.height}`);
+
+      const relPoint = (rect, side) => ({
+        x: (side === 'right' ? rect.right : rect.left) - stageRect.left,
+        y: rect.top + rect.height / 2 - stageRect.top,
+      });
+
+      const rootRight = relPoint(rootCard.getBoundingClientRect(), 'right');
+      const groupCards = Array.from(el('flowColGroups').querySelectorAll('.flow-group-card'));
+      const taskCards = Array.from(el('flowColTasks').querySelectorAll('.flow-task-card'));
+      const maxWeight = Math.max(1, ...groupCards.map(c => Number(c.dataset.flowWeight || 1)));
+      const edgeDefs = [
+        '<filter id="flowDotGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+      ];
+      const paths = [];
+      let activeCardRect = null;
+      let activeColor = 'var(--accent)';
+
+      groupCards.forEach((card, idx) => {
+        const rect = card.getBoundingClientRect();
+        if (rect.bottom < stageRect.top || rect.top > stageRect.bottom) return;
+        const dst = relPoint(rect, 'left');
+        const isActive = card.classList.contains('active');
+        const color = card.dataset.flowColor || 'var(--border-strong)';
+        const weight = Number(card.dataset.flowWeight || 1);
+        const strokeW = (1.5 + 1.7 * Math.sqrt(weight / maxWeight)).toFixed(2);
+        if (isActive) {
+          activeCardRect = rect;
+          activeColor = color;
+        }
+        const gradId = `fgrad-g-${idx}`;
+        edgeDefs.push(`<linearGradient id="${gradId}" gradientUnits="userSpaceOnUse" x1="${rootRight.x.toFixed(1)}" y1="${rootRight.y.toFixed(1)}" x2="${dst.x.toFixed(1)}" y2="${dst.y.toFixed(1)}"><stop offset="0%" stop-color="var(--text-muted)" stop-opacity="${isActive ? '.55' : '.28'}"/><stop offset="100%" stop-color="${color}" stop-opacity="${isActive ? '.95' : '.52'}"/></linearGradient>`);
+        const dx = Math.max(24, (dst.x - rootRight.x) * 0.52);
+        const d = `M ${rootRight.x.toFixed(1)} ${rootRight.y.toFixed(1)} C ${(rootRight.x + dx).toFixed(1)} ${rootRight.y.toFixed(1)}, ${(dst.x - dx).toFixed(1)} ${dst.y.toFixed(1)}, ${dst.x.toFixed(1)} ${dst.y.toFixed(1)}`;
+        paths.push(`<path id="fedge-g-${idx}" pathLength="100" class="flow-edge ${isActive ? 'active' : ''} ${animate ? 'draw' : ''}" stroke="url(#${gradId})" style="stroke-width:${strokeW}px" d="${d}"/>`);
+      });
+
+      if (activeCardRect) {
+        const src = relPoint(activeCardRect, 'right');
+        taskCards.forEach((card, idx) => {
+          const rect = card.getBoundingClientRect();
+          if (rect.bottom < stageRect.top || rect.top > stageRect.bottom) return;
+          const dst = relPoint(rect, 'left');
+          const color = card.dataset.flowColor || activeColor;
+          const dx = Math.max(24, (dst.x - src.x) * 0.52);
+          const d = `M ${src.x.toFixed(1)} ${src.y.toFixed(1)} C ${(src.x + dx).toFixed(1)} ${src.y.toFixed(1)}, ${(dst.x - dx).toFixed(1)} ${dst.y.toFixed(1)}, ${dst.x.toFixed(1)} ${dst.y.toFixed(1)}`;
+          paths.push(`<path id="fedge-t-${idx}" pathLength="100" class="flow-edge active ${animate ? 'draw' : ''}" stroke="${color}" d="${d}"/>`);
+        });
+      }
+
+      svg.innerHTML = `<defs>${edgeDefs.join('')}</defs>${paths.join('')}`;
+
+      if (animate && !isReducedMotion()) {
+        const activeGroupPath = svg.querySelector('path.flow-edge.active[id^="fedge-g-"]');
+        if (activeGroupPath) spawnBeamParticle(activeGroupPath, activeColor);
+        const firstTaskPaths = Array.from(svg.querySelectorAll('path[id^="fedge-t-"]')).slice(0, 3);
+        firstTaskPaths.forEach((p, i) => {
+          setTimeout(() => spawnBeamParticle(p, p.getAttribute('stroke') || activeColor), i * 80);
+        });
+      }
+    }
+
+    /* ---------------- TIMELINE LÓGICA (@tl: + AUTO) ---------------- */
+    function logicalScore(item) {
+      const doneAll = item.total > 0 && item.done === item.total;
+      if (doneAll) return 4;
+      if ((item.byStatus?.doing || 0) + (item.byStatus?.review || 0) > 0) return 3;
+      if ((item.byStatus?.blocked || 0) > 0) return 2;
+      return 1;
+    }
+
+    function minExplicitTl(tasks) {
+      const explicit = (tasks || []).map(t => t.tl).filter(Boolean);
+      if (!explicit.length) return '';
+      explicit.sort(compareTlCodes);
+      return explicit[0];
+    }
+
+    function buildTimelapseSteps() {
+      if (!layout || !layout.hubs.length) return [];
+      let autoCounter = 0;
+      const nextAutoId = () => `tl-auto-${String(++autoCounter).padStart(2, '0')}`;
+
+      const hubEntries = layout.hubs.map(hub => ({
+        hub,
+        explicitTl: minExplicitTl(hub.tasks),
+        score: logicalScore(hub),
+      }));
+
+      hubEntries.sort((a, b) => {
+        if (a.explicitTl && b.explicitTl) return compareTlCodes(a.explicitTl, b.explicitTl);
+        if (a.explicitTl) return -1;
+        if (b.explicitTl) return 1;
+        return b.score - a.score || (b.hub.pct || 0) - (a.hub.pct || 0) || a.hub.name.localeCompare(b.hub.name, 'pt-BR');
+      });
+
+      const rawSteps = [];
+      for (const hEntry of hubEntries) {
+        const hub = hEntry.hub;
+        const hubTlId = hEntry.explicitTl || nextAutoId();
+        rawSteps.push({
+          kind: 'hub',
+          tlId: hubTlId,
+          explicitCode: hEntry.explicitTl || '',
+          label: hub.name,
+          sublabel: `Módulo · ${hub.pct}%`,
+          hubId: hub.id,
+          nodeId: null,
+          color: CSS.supports('color', hub.color) ? hub.color : 'var(--accent)',
+          pct: hub.pct || 0,
+          tasks: hub.nodes.length ? [] : (hub.tasks || []),
+        });
+
+        const nodeEntries = hub.nodes.map(node => ({
+          node,
+          explicitTl: minExplicitTl(node.tasks),
+          score: logicalScore(node),
+        }));
+        nodeEntries.sort((a, b) => {
+          if (a.explicitTl && b.explicitTl) return compareTlCodes(a.explicitTl, b.explicitTl);
+          if (a.explicitTl) return -1;
+          if (b.explicitTl) return 1;
+          return b.score - a.score || (b.node.pct || 0) - (a.node.pct || 0) || a.node.name.localeCompare(b.node.name, 'pt-BR');
+        });
+
+        for (const nEntry of nodeEntries) {
+          const node = nEntry.node;
+          const nodeTlId = nEntry.explicitTl || nextAutoId();
+          rawSteps.push({
+            kind: 'node',
+            tlId: nodeTlId,
+            explicitCode: nEntry.explicitTl || '',
+            label: `${hub.name} · ${node.name}`,
+            shortName: node.name,
+            sublabel: `${node.pct}% · ${fraction(node)}`,
+            hubId: hub.id,
+            nodeId: node.id,
+            color: CSS.supports('color', hub.color) ? hub.color : 'var(--accent)',
+            pct: node.pct || 0,
+            tasks: node.tasks || [],
+          });
+        }
+      }
+
+      // Compute cumulative KPIs across steps
+      const seenTasks = new Map();
+      return rawSteps.map((st, idx) => {
+        for (const t of st.tasks) seenTasks.set(t.id, t);
+        const allSeen = [...seenTasks.values()];
+        const s = summarize(allSeen);
+        return {
+          ...st,
+          code: st.explicitCode || String(idx + 1).padStart(2, '0'),
+          kpi: {
+            pct: s.pct || 0,
+            done: s.byStatus.done || 0,
+            doing: s.byStatus.doing || 0,
+            blocked: s.byStatus.blocked || 0,
+            total: s.total || 0,
+          },
+        };
+      });
+    }
+
+    function renderTimelapseRail() {
+      const listEl = el('tlRailList');
+      if (!listEl) return;
+      listEl.innerHTML = timelapse.steps.map((s, idx) => {
+        const displayName = s.kind === 'hub' ? s.label : (s.shortName || s.label);
+        return `<button type="button" class="tl-step-btn kind-${s.kind}" data-tl-idx="${idx}" title="${escapeAttr(`${s.label} (${s.tlId})`)}">
+          <span class="tl-step-code">${escapeHtml(s.code)}</span>
+          <span class="tl-step-name">${escapeHtml(displayName)}</span>
+          <span class="tl-step-pct">${s.pct}%</span>
+        </button>`;
+      }).join('');
+    }
+
+    function frameConstellationForTimeline() {
+      if (orbitMode !== 'orbital' || !layout) return;
+      // Single gentle fit compensating for the left vertical timeline ruler
+      const offsetX = Math.round(Math.min(180, (layout.width || 1000) * 0.08));
+      animateViewTo(offsetX, 0, 0.9, 520);
+    }
+
+    function applyTimelapseStep(idx, opts = {}) {
       if (!timelapse.active || !timelapse.steps.length) return;
       timelapse.index = Math.max(0, Math.min(timelapse.steps.length - 1, idx));
       const seenHubs = new Set();
       const seenNodes = new Set();
+      const nowRevealed = new Set();
       for (let i = 0; i <= timelapse.index; i++) {
         const s = timelapse.steps[i];
-        if (s.hubId) seenHubs.add(s.hubId);
-        if (s.nodeId) seenNodes.add(s.nodeId);
+        if (s.hubId) { seenHubs.add(s.hubId); nowRevealed.add(`h:${s.hubId}`); }
+        if (s.nodeId) { seenNodes.add(s.nodeId); nowRevealed.add(`n:${s.nodeId}`); }
       }
       const cur = timelapse.steps[timelapse.index];
-      el('scene').querySelectorAll('[data-owner]').forEach(elem => {
-        const { owner, key } = elem.dataset;
-        const visible = key && key !== owner ? seenNodes.has(key) : seenHubs.has(owner);
-        elem.classList.toggle('tl-hidden', !visible);
-        elem.classList.toggle('tl-pulse', key === cur.nodeId || (!cur.nodeId && key === cur.hubId));
-      });
+      const scene = el('scene');
+      if (opts.scrub) finishAllExpansions();
+      if (scene) {
+        scene.querySelectorAll('[data-owner]').forEach(elem => {
+          const { owner, key } = elem.dataset;
+          const isSatPart = !!key && key !== owner;
+          const visible = isSatPart ? seenNodes.has(key) : seenHubs.has(owner);
+          elem.classList.toggle('tl-hidden', !visible);
+          elem.classList.toggle('tl-pulse', key === cur.nodeId || (!cur.nodeId && key === cur.hubId));
+        });
+
+        // Physical Big Bang expansion for newly revealed Hub (from center) or Satellite (from parent Hub)
+        const curToken = cur.nodeId ? `n:${cur.nodeId}` : `h:${cur.hubId}`;
+        if (!opts.scrub && !timelapse.prevRevealed.has(curToken) && !isReducedMotion()) {
+          const speedDiv = Math.sqrt(Math.max(1, timelapse.speed || 2));
+          if (cur.nodeId) {
+            const hub = layout.hubsById.get(cur.hubId);
+            const node = findNode(cur.nodeId);
+            if (hub && node) {
+              expandSatFromHub(hub, node, Math.round(420 / speedDiv), 0);
+            }
+          } else if (cur.hubId) {
+            const hub = layout.hubsById.get(cur.hubId);
+            if (hub) {
+              if (timelapse.prevRevealed.size === 0) {
+                expandCoreTracks(Math.round(480 / speedDiv), 0);
+              }
+              expandHubFromCenter(hub, Math.round(500 / speedDiv), 0, true);
+            }
+          }
+        }
+      }
+      timelapse.prevRevealed = nowRevealed;
+
+      // Update scrubber, labels & vertical rail
       el('tlScrubber').max = Math.max(0, timelapse.steps.length - 1);
       el('tlScrubber').value = timelapse.index;
-      el('tlLabel').textContent = cur.label;
-      el('tlCount').textContent = `${timelapse.index + 1} / ${timelapse.steps.length}`;
+      el('tlLabel').textContent = `${cur.code} · ${cur.label}`;
+      el('tlCount').textContent = `${String(timelapse.index + 1).padStart(2, '0')} / ${String(timelapse.steps.length).padStart(2, '0')}`;
+      const fillPct = timelapse.steps.length > 1 ? (timelapse.index / (timelapse.steps.length - 1)) * 100 : 100;
+      if (el('tlRailFill')) el('tlRailFill').style.height = `${fillPct.toFixed(1)}%`;
+      el('tlRailList')?.querySelectorAll('.tl-step-btn').forEach(btn => {
+        const bIdx = Number(btn.dataset.tlIdx);
+        btn.classList.toggle('active', bIdx === timelapse.index);
+        btn.classList.toggle('passed', bIdx < timelapse.index);
+        btn.classList.toggle('future', bIdx > timelapse.index);
+        if (bIdx === timelapse.index) btn.scrollIntoView({ block: 'nearest', behavior: isReducedMotion() ? 'auto' : 'smooth' });
+      });
+
+      // Animate KPI Dock smoothly with cumulative metrics
+      if (cur.kpi) updateOrbitDock(cur.kpi, true);
+
+      // Sync Flow mode if active
+      if (orbitMode === 'flow') {
+        if (cur.hubId) flowFocusedHubId = cur.hubId;
+        if (cur.nodeId) {
+          const nObj = findNode(cur.nodeId);
+          if (nObj) {
+            flowGroupBy = 'submodules';
+            flowSelectedGroupKey = `sub::${cur.hubId}::${nObj.name}`;
+          }
+        }
+        renderFlowView();
+      } else if (opts.manual && layout) {
+        // Only pan smoothly on explicit manual milestone click (never jump during autoplay!)
+        const hub = layout.hubsById.get(cur.hubId);
+        const node = cur.nodeId ? findNode(cur.nodeId) : null;
+        if (hub) {
+          const hubPin = pinnedOffsets.get(hub.id) || { dx: 0, dy: 0 };
+          let tx = hub.x + hubPin.dx;
+          let ty = hub.y + hubPin.dy;
+          let tz = 1.15;
+          if (node) {
+            const pin = pinnedOffsets.get(node.id) || { dx: 0, dy: 0 };
+            tx += node.x + pin.dx;
+            ty += node.y + pin.dy;
+            tz = 1.28;
+          }
+          animateViewTo(-tx * tz * 0.65, -ty * tz * 0.65, tz, 480);
+        }
+      }
     }
 
     function stopTimelapseTimer() {
@@ -6075,49 +7900,73 @@ color: "#6366f1"
         stopTimelapseTimer();
         return;
       }
-      if (timelapse.index >= timelapse.steps.length - 1) timelapse.index = 0;
+      tlUserPanned = false;
+      if (timelapse.index >= timelapse.steps.length - 1) {
+        timelapse.index = 0;
+        timelapse.prevRevealed = new Set();
+      }
+      frameConstellationForTimeline();
       timelapse.playing = true;
       el('btnTlPlay').innerHTML = `${ICONS.pause}<span>Pausar</span>`;
-      const intervalMs = Math.max(180, Math.round(750 / timelapse.speed));
-      applyTimelapseStep(timelapse.index);
+      const intervalMs = Math.max(220, Math.round(920 / timelapse.speed));
+      applyTimelapseStep(timelapse.index, { manual: false });
       timelapse.timer = setInterval(() => {
         if (timelapse.index >= timelapse.steps.length - 1) {
           stopTimelapseTimer();
           return;
         }
-        applyTimelapseStep(timelapse.index + 1);
+        applyTimelapseStep(timelapse.index + 1, { manual: false });
       }, intervalMs);
     }
 
     function openTimelapse() {
       if (timelapse.active) return closeTimelapse();
+      cancelIgnition();
       timelapse.steps = buildTimelapseSteps();
       if (!timelapse.steps.length) {
-        showToast('Nenhum dado disponível para o Timelapse.');
+        showToast('Nenhum dado disponível para a Timeline.');
         return;
       }
       timelapse.active = true;
       timelapse.index = 0;
+      timelapse.prevRevealed = new Set();
+      tlUserPanned = false;
       el('timelapseBar').hidden = false;
       el('btnOrbitTimelapse').classList.add('active');
       el('btnTlPlay').innerHTML = `${ICONS.play}<span>Play</span>`;
-      applyTimelapseStep(0);
+      if (el('btnTlSpeed')) el('btnTlSpeed').textContent = `${timelapse.speed}×`;
+      renderTimelapseRail();
+      applyTimelapseStep(0, { manual: false });
       toggleTimelapsePlay();
     }
 
     function closeTimelapse() {
       stopTimelapseTimer();
+      finishAllExpansions();
       timelapse.active = false;
+      timelapse.prevRevealed = new Set();
       if (el('timelapseBar')) el('timelapseBar').hidden = true;
       if (el('btnOrbitTimelapse')) el('btnOrbitTimelapse').classList.remove('active');
-      el('scene')?.querySelectorAll('.tl-hidden,.tl-pulse').forEach(n => n.classList.remove('tl-hidden', 'tl-pulse'));
+      el('scene')?.querySelectorAll('.tl-hidden,.tl-pulse,.tl-draw').forEach(n => n.classList.remove('tl-hidden', 'tl-pulse', 'tl-draw'));
+      if (layout?.core) {
+        updateOrbitDock({
+          pct: layout.core.pct || 0,
+          done: layout.core.byStatus?.done || 0,
+          doing: layout.core.byStatus?.doing || 0,
+          blocked: layout.core.byStatus?.blocked || 0,
+        }, true);
+      }
     }
 
     function bindOrbitSettings() {
       el('btnOrbitSettings').innerHTML = `${ICONS.sliders}<span>Grafo</span>`;
-      el('btnOrbitTimelapse').innerHTML = `${ICONS.play}<span>Timelapse</span>`;
+      el('btnOrbitReplay').innerHTML = `${ICONS.sparkles}<span>Replay</span>`;
+      el('btnOrbitTimelapse').innerHTML = `${ICONS.play}<span>Timeline</span>`;
       el('btnTlPlay').innerHTML = `${ICONS.play}<span>Play</span>`;
+      if (el('btnTlSpeed')) el('btnTlSpeed').textContent = `${timelapse.speed}×`;
       syncOrbitSettingsUI();
+      startAmbientTelemetryLoop();
+      document.addEventListener('visibilitychange', syncAmbientState);
 
       const togglePanel = force => {
         const panel = el('orbitSettingsPanel');
@@ -6174,6 +8023,23 @@ color: "#6366f1"
         orbitPrefs.showFractions = e.target.checked;
         saveOrbitPrefs();
         applyOrbitVisualPrefs();
+      };
+      if (el('optAmbientLoop')) {
+        el('optAmbientLoop').onchange = e => {
+          orbitPrefs.ambientLoop = e.target.checked;
+          saveOrbitPrefs();
+          syncAmbientState();
+        };
+      }
+      el('btnOrbitReplay').onclick = e => {
+        e.stopPropagation();
+        if (orbitMode === 'flow') {
+          renderFlowView(true);
+        } else {
+          if (timelapse.active) closeTimelapse();
+          resetCamera();
+          runIgnitionSequence();
+        }
       };
       el('optColorMode').onchange = e => {
         orbitPrefs.colorMode = e.target.value;
@@ -6234,13 +8100,89 @@ color: "#6366f1"
         showToast('Configurações do gráfico restauradas.');
       };
 
+      // Mode switcher [Orbital | Fluxo]
+      el('btnModeOrbital').onclick = e => { e.stopPropagation(); setOrbitMode('orbital'); };
+      el('btnModeFlow').onclick = e => { e.stopPropagation(); setOrbitMode('flow'); };
+
+      // Dock & Immediate Attention Alerts panel
+      el('btnDockAlerts').onclick = e => { e.stopPropagation(); toggleOrbitAlerts(); };
+      el('btnCloseAlertsPanel').onclick = e => { e.stopPropagation(); toggleOrbitAlerts(false); };
+      el('orbitAlertsList').onclick = e => {
+        const row = e.target.closest('[data-alert-task]');
+        if (row) focusTaskOnCanvas(row.dataset.alertTask);
+      };
+
+      // Flow view interactions
+      el('flowView').onclick = e => {
+        const backBtn = e.target.closest('#btnFlowBack');
+        if (backBtn) {
+          flowFocusedHubId = null;
+          flowGroupBy = layout?.hubs.length > 1 ? 'modules' : 'submodules';
+          flowSelectedGroupKey = null;
+          renderFlowView(true);
+          return;
+        }
+        const exploreBtn = e.target.closest('[data-flow-explore]');
+        if (exploreBtn) {
+          e.stopPropagation();
+          openFlowForHub(exploreBtn.dataset.flowExplore, null);
+          return;
+        }
+        const drillSub = e.target.closest('[data-flow-drill-hub]');
+        if (drillSub) {
+          openFlowForHub(drillSub.dataset.flowDrillHub, drillSub.dataset.flowDrillSub);
+          return;
+        }
+        const grpToggle = e.target.closest('[data-flow-group]');
+        if (grpToggle) {
+          const nextGrp = grpToggle.dataset.flowGroup;
+          if (nextGrp === 'modules' && flowFocusedHubId) flowFocusedHubId = null;
+          flowGroupBy = nextGrp;
+          flowSelectedGroupKey = null;
+          renderFlowView(true);
+          return;
+        }
+        const grpCard = e.target.closest('[data-flow-select]');
+        if (grpCard) {
+          if (e.detail === 2 && grpCard.dataset.flowHub) {
+            openFlowForHub(grpCard.dataset.flowHub, null);
+            return;
+          }
+          flowSelectedGroupKey = grpCard.dataset.flowSelect;
+          renderFlowView(false);
+          return;
+        }
+        const taskCard = e.target.closest('[data-flow-task]');
+        if (taskCard) {
+          openTaskModal(taskCard.dataset.flowTask);
+          return;
+        }
+      };
+
+      // Keep Flow Bezier edges anchored on scroll/resize
+      ['flowColGroups', 'flowColTasks'].forEach(colId => {
+        el(colId)?.addEventListener('scroll', () => drawFlowEdges(false), { passive: true });
+      });
+      if (typeof ResizeObserver !== 'undefined' && el('flowStage')) {
+        flowResizeObserver = new ResizeObserver(() => {
+          if (orbitMode === 'flow') drawFlowEdges(false);
+        });
+        flowResizeObserver.observe(el('flowStage'));
+      }
+
       // Timelapse controls
       el('btnOrbitTimelapse').onclick = e => { e.stopPropagation(); openTimelapse(); };
       el('btnTlPlay').onclick = toggleTimelapsePlay;
       el('btnTlClose').onclick = closeTimelapse;
       el('tlScrubber').oninput = e => {
         stopTimelapseTimer();
-        applyTimelapseStep(Number(e.target.value));
+        applyTimelapseStep(Number(e.target.value), { manual: true, scrub: true });
+      };
+      el('tlRailList').onclick = e => {
+        const btn = e.target.closest('[data-tl-idx]');
+        if (!btn) return;
+        stopTimelapseTimer();
+        applyTimelapseStep(Number(btn.dataset.tlIdx), { manual: true });
       };
       el('btnTlSpeed').onclick = () => {
         const speeds = [1, 2, 4];
@@ -6259,11 +8201,16 @@ color: "#6366f1"
       let drag, moved;
       map.onwheel = event => {
         event.preventDefault();
+        tlUserPanned = true;
+        cancelCameraAnimation();
+        cancelIgnition();
         const point = new DOMPoint(event.clientX,event.clientY).matrixTransform(map.getScreenCTM().inverse());
         zoomBy(Math.exp(-event.deltaY*.0015),point.x,point.y);
       };
       map.onpointerdown = e => {
         if (e.button !== 0 || !e.isPrimary) return;
+        cancelCameraAnimation();
+        cancelIgnition();
         if (e.pointerType === 'mouse') e.preventDefault();
         document.activeElement?.blur?.();
         moved = false;
@@ -6291,6 +8238,8 @@ color: "#6366f1"
           held.vx = held.vy = 0;
           paintMotion(held);
         } else {
+          tlUserPanned = true;
+          if (camAnimFrame) { cancelAnimationFrame(camAnimFrame); camAnimFrame = null; }
           camera.x += dx/scale;
           camera.y += dy/scale;
           markOrbitMoving();
@@ -6325,7 +8274,8 @@ color: "#6366f1"
         }
       };
       el('view-orbit').onclick = e => {
-        if (e.target.closest('#orbitSettingsPanel, #timelapseBar, #orbitToolbar')) return;
+        if (e.target.closest('#orbitSettingsPanel, #timelapseBar, #orbitToolbar, #orbitDock, #orbitAlertsPanel, #flowView')) return;
+        if (orbitAlertsOpen) toggleOrbitAlerts(false);
         if (map.contains(e.target) && moved) return;
         const target = e.target.closest('[data-task],[data-key],button');
         if (!target) {
@@ -6353,21 +8303,27 @@ color: "#6366f1"
           highlight = rule === highlight ? null : rule;
           applyHighlights();
         }
-        if (scale) zoomBy(Number(scale));
+        if (scale) zoomBySmooth(Number(scale));
         if (!key) return;
         if (e.altKey && findNode(key)) {
           showTasks(key);
           toggleExpandSubmodule(key);
           return;
         }
-        if (e.detail === 2 && selected === key) return openOrbitKanban(key);
+        const hub = layout.hubsById.get(key);
+        const satNode = !hub ? findNode(key) : null;
+        if (e.detail === 2 && selected === key) {
+          if (hub) return openFlowForHub(hub.id, null);
+          return openOrbitKanban(key);
+        }
         inspect();
         if (key === coreKey && focusedHub) resetCamera();
         showTasks(key);
-        const hub = layout.hubsById.get(key);
         if (hub) {
           // Keep the second click under the pointer until the double-click interval passes.
           hubTimer = setTimeout(() => centerModule(hub), e.detail ? 440 : 0);
+        } else if (satNode) {
+          focusSubmoduleCamera(satNode);
         }
         if (!e.detail) el('selection').querySelector('button').focus();
       };
