@@ -7,7 +7,7 @@ Reads Git commit metadata and historical versions of ROADMAP*.md files to build
   - `snapshots`: chronological progress snapshots per module/submodule (for Timelapse)
 
 Usage:
-    python history.py [repo_path] [--out PATH] [--max-commits 250] [--no-code-commits]
+    python history.py [repo_path] [--out PATH] [--max-commits 250] [--no-code-commits] [--since-roadmap]
 """
 
 import argparse
@@ -192,6 +192,7 @@ def parse_roadmap_markdown(file_name: str, raw: str) -> list:
                 "status": status,
                 "checked": checked,
                 "agent": tags.get("agent") or tags.get("owner") or default_owner,
+                "tl": tags.get("tl") or "",
                 "blocker": tags.get("blocker") or "",
                 "subtasks": {},
             }
@@ -317,9 +318,31 @@ def make_event_id(prefix: str, commit: str, key: str, etype: str) -> str:
     return f"{prefix}:{commit[:7]}:{digest}"
 
 
+def parse_iso_ts(ts: str):
+    if not ts:
+        return None
+    try:
+        return datetime.fromisoformat(ts.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def is_before_ts(ts: str, cutoff_ts: str) -> bool:
+    if not ts or not cutoff_ts:
+        return False
+    dt = parse_iso_ts(ts)
+    cutoff = parse_iso_ts(cutoff_ts)
+    if dt is None or cutoff is None:
+        return ts < cutoff_ts
+    if (dt.tzinfo is None) != (cutoff.tzinfo is None):
+        dt = dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
+        cutoff = cutoff.replace(tzinfo=timezone.utc) if cutoff.tzinfo is None else cutoff.astimezone(timezone.utc)
+    return dt < cutoff
+
+
 def extract_roadmap_history(repo: Path, roadmap_rels: list):
     if not roadmap_rels:
-        return [], [], set(), {}
+        return [], [], set(), {}, ""
 
     raw_log = run_git(
         repo,
@@ -336,6 +359,7 @@ def extract_roadmap_history(repo: Path, roadmap_rels: list):
     roadmap_commit_hashes = set()
     prev_tasks = {}
     is_first_snapshot = True
+    first_roadmap_ts = commits[0][1] if commits else ""
 
     for full_hash, iso_ts, author, subject in commits:
         roadmap_commit_hashes.add(full_hash)
@@ -440,7 +464,7 @@ def extract_roadmap_history(repo: Path, roadmap_rels: list):
         snapshots.append(build_snapshot(iso_ts, full_hash, curr_tasks))
         prev_tasks = curr_tasks
 
-    return events, snapshots, roadmap_commit_hashes, prev_tasks
+    return events, snapshots, roadmap_commit_hashes, prev_tasks, first_roadmap_ts
 
 
 def build_module_hints(tasks_by_key: dict) -> list:
@@ -492,6 +516,8 @@ def extract_code_commit_milestones(
     hints: list,
     fallback_module: str,
     max_commits: int,
+    first_roadmap_ts: str = "",
+    since_roadmap: bool = False,
 ) -> list:
     raw = run_git(
         repo,
@@ -517,6 +543,10 @@ def extract_code_commit_milestones(
             continue
         full_hash, iso_ts, author, subject = header
         if full_hash in skip_hashes:
+            continue
+
+        pre_roadmap = is_before_ts(iso_ts, first_roadmap_ts)
+        if since_roadmap and pre_roadmap:
             continue
 
         # Skip noisy automated/style-only commits
@@ -552,6 +582,7 @@ def extract_code_commit_milestones(
             "agent": author,
             "commit": full_hash[:7],
             "filesCount": len(files),
+            "preRoadmap": pre_roadmap,
         })
 
     return events
@@ -724,6 +755,7 @@ def extract_git_graph(
     fallback_module: str,
     roadmap_counts: dict,
     max_graph: int = 80,
+    first_roadmap_ts: str = "",
 ) -> list:
     raw = run_git(
         repo,
@@ -771,6 +803,7 @@ def extract_git_graph(
             "module": mod,
             "submodule": sub,
             "roadmapCount": roadmap_counts.get(short_hash, 0),
+            "preRoadmap": is_before_ts(iso_ts, first_roadmap_ts),
         })
     return nodes
 
@@ -781,13 +814,14 @@ def build_history_payload(
     max_events: int = 400,
     max_graph: int = 80,
     include_code_commits: bool = True,
+    since_roadmap: bool = False,
 ) -> tuple:
     repo = find_repo_root(target)
     if not (repo / ".git").exists():
         raise RuntimeError(f"Nenhum repositório Git encontrado em {repo}")
 
     roadmaps = discover_roadmaps(repo)
-    rm_events, snapshots, rm_hashes, latest_tasks = extract_roadmap_history(repo, roadmaps)
+    rm_events, snapshots, rm_hashes, latest_tasks, first_roadmap_ts = extract_roadmap_history(repo, roadmaps)
 
     fallback_module = next(iter(latest_tasks.values()))["module"] if latest_tasks else repo.name
     hints = build_module_hints(latest_tasks)
@@ -795,7 +829,13 @@ def build_history_payload(
     git_events = []
     if include_code_commits:
         git_events = extract_code_commit_milestones(
-            repo, rm_hashes, hints, fallback_module, max_commits
+            repo,
+            rm_hashes,
+            hints,
+            fallback_module,
+            max_commits,
+            first_roadmap_ts=first_roadmap_ts,
+            since_roadmap=since_roadmap,
         )
 
     all_events = rm_events + git_events
@@ -809,13 +849,21 @@ def build_history_payload(
             rm_counts[ch] = rm_counts.get(ch, 0) + 1
 
     git_status = extract_git_status(repo)
-    git_graph = extract_git_graph(repo, hints, fallback_module, rm_counts, max_graph=max_graph)
+    git_graph = extract_git_graph(
+        repo,
+        hints,
+        fallback_module,
+        rm_counts,
+        max_graph=max_graph,
+        first_roadmap_ts=first_roadmap_ts,
+    )
 
     payload = {
         "version": 2,
         "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "repoPath": str(repo),
         "roadmaps": roadmaps,
+        "firstRoadmapTs": first_roadmap_ts,
         "events": all_events,
         "snapshots": snapshots,
         "git": {
@@ -836,6 +884,11 @@ def main():
     parser.add_argument("--max-events", type=int, default=400, help="Máximo de eventos salvos no JSON (padrão: 400)")
     parser.add_argument("--max-graph", type=int, default=80, help="Máximo de commits no Git Graph (padrão: 80)")
     parser.add_argument("--no-code-commits", action="store_true", help="Extrai apenas diffs de ROADMAP*.md (ignora commits de código)")
+    parser.add_argument(
+        "--since-roadmap",
+        action="store_true",
+        help="Filtra eventos de commits de código para manter apenas os posteriores ao primeiro commit de ROADMAP*.md (mantendo o Git Graph completo com preRoadmap)",
+    )
     args = parser.parse_args()
 
     target = Path(args.path).resolve()
@@ -850,6 +903,7 @@ def main():
             max_events=args.max_events,
             max_graph=args.max_graph,
             include_code_commits=not args.no_code_commits,
+            since_roadmap=args.since_roadmap,
         )
     except RuntimeError as err:
         sys.stderr.write(f"Erro: {err}\n")
