@@ -143,9 +143,9 @@ Quando o usuário pedir para **"atualizar o RepoLens"** em um projeto que já po
 4. **Atualizar histórico técnico (opcional):**
    - Execute `python tools/repolens/history.py . --since-roadmap` (ou via `<pasta-repolens>/history.py`).
 
-### Prompt de Atualização de 1 Clique
+### Prompt de Atualização de 1 Clique (`v1.4.1`)
 ```text
-Atualize o RepoLens neste repositório seguindo a Fase C de skills/repolens/SKILL.md:
+Atualize o RepoLens para a v1.4.1 neste repositório seguindo a Fase C de skills/repolens/SKILL.md:
 1. Atualize o visualizador (`git submodule update --remote tools/repolens` ou substitua `repolens.html` pela versão mais recente);
 2. Preserve 100% das tasks e sub-tasks existentes nos `ROADMAP*.md`, adicionando `@tl:` faltantes em ordem arquitetural (fundação -> core -> módulos principais -> integrações -> backlog);
 3. Atualize o bloco `## Governança do Roadmap (RepoLens)` nos arquivos de instrução de agentes incluindo o incremento de `@tl:`;
