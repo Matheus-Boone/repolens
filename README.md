@@ -92,7 +92,8 @@ Project (frontmatter: project)
 
 ### 0. Dual Dashboard (`Orbital` + `Flow`), Big Bang Motion & AI Logical Timeline (`@tl:`)
 - **Orbital Radial Constellation:** physics-driven **Big Bang** radial expansion from the project core on first load, **`Replay`** button, and Timeline steps, paired with smooth cubic ease-out **camera zoom** (`animateViewTo`) and subtle **Ambient Living System** motion loops (automatically paused on inactive tabs, toggleable in `Graph` settings, and compliant with `prefers-reduced-motion`).
-- **Horizontal Flow Tree (`[Orbital | Flow]`):** 3-column architectural drill-down (**Modules | Submodules | Phases | Status**, defaulting to **Modules** at Project level) connected by semantic Bezier curves.
+- **Horizontal Flow Tree (`[Orbital | Flow]`):** centered 3-column cinematic stage (**Modules | Submodules | Phases | Status**, defaulting to **Modules** at Project level) featuring a 4-layer **Orb** with an 80-ray radial waveform, spotlight active cards with a dual-beam & 3-layer radiant flare, and a deep **Semi-Circular Arc** fan-out with dual-ring nodes, 3-dot status meters, and smooth pagination.
+- **Apple Dock Magnification (Wave Hover):** GPU-only Gaussian proximity wave across the Flow Arc & cards, KPI Dock, Toolbar, Vertical Timeline Ruler, Sidebar, `#selection` drawer (including the 15 gradient bars), Immediate Attention, Recent Changes, Kanban, and Table (respects `prefers-reduced-motion`).
 - **AI Logical Timeline (`@tl:`):** vertical milestone ruler anchored to the left edge (`2×` default speed, `1×`/`2×`/`4×`, Play/Pause, scrubber) driven by logical `@tl:01`, `@tl:02`, `@tl:1.1` IDs (with deterministic `tl-auto-01` fallback) — completely decoupled from pre-RepoLens Git commit history.
 - **Floating KPI Dock + Immediate Attention (`Atenção Imediata`) & `#selection` Drawer:** live `tabular-nums` KPI dock with an expandable blocker/critical alert panel, plus a hairline glass right drawer featuring a **gradient bar micro-chart (up to 15 bars)**, `2×2` KPI grid, and quick **View in Flow / Kanban** actions.
 
@@ -150,7 +151,7 @@ Install and onboard RepoLens in this repository following skills/repolens/SKILL.
 ### 1-Click Update Prompt (projects that already use RepoLens)
 
 ```text
-Update RepoLens to v1.4.0 in this repository following skills/repolens/SKILL.md:
+Update RepoLens to v1.4.1 in this repository following skills/repolens/SKILL.md:
 1. Update the RepoLens viewer (`git submodule update --remote tools/repolens`, or copy the latest `repolens.html` if installed standalone);
 2. Preserve 100% of existing tasks, statuses, subtasks, and notes across all `ROADMAP*.md` files, adding missing logical AI Timeline IDs (`@tl:01`, `@tl:02`, ... or `@tl:1.1`, `@tl:1.2`) ordered by architectural importance (foundation -> core -> key modules -> integrations -> backlog);
 3. Update the `## Governança do Roadmap (RepoLens)` / RepoLens governance block in `AGENTS.md`, `CLAUDE.md`, `.agent/rules/GEMINI.md`, `.cursor/rules/`, or `.github/copilot-instructions.md` so future agents increment `@tl:` when creating new tasks or submodules;

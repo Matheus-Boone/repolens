@@ -92,7 +92,8 @@ Projeto (frontmatter: project)
 
 ### 0. Dual Dashboard (`Orbital` + `Fluxo`), Expansão Big Bang & Timeline Lógica (`@tl:`)
 - **Constelação Orbital Radial:** expansão física real estilo **Big Bang** a partir do núcleo na 1ª carga, no botão **`Replay`** e nos passos da Timeline, com **zoom suave de câmera** (`animateViewTo`) e **Ambient Living System** (loops sutis que pausam automaticamente em aba inativa, com toggle `Animação em loop` em `Grafo` e suporte a `prefers-reduced-motion`).
-- **Árvore de Fluxo Horizontal (`[Orbital | Fluxo]`):** drill-down arquitetural em 3 colunas (**Módulos | Submódulos | Fases | Status**, padrão **Módulos** no nível Projeto) com curvas Bezier semânticas.
+- **Árvore de Fluxo Horizontal (`[Orbital | Fluxo]`):** palco cinematográfico centralizado em 3 colunas (**Módulos | Submódulos | Fases | Status**, padrão **Módulos** no nível Projeto) com **Orbe 4 camadas** e espectrograma radial de 80 raios, contraste de palco com feixe duplo e flare radiante em 3 camadas, e **Arco Semi-Circular profundo** com nós em anel duplo, micro-medidor de 3 pontos e paginação suave.
+- **Efeito Apple Dock Magnification (Wave Hover):** onda fluida de aproximação (curva gaussiana GPU-only, 60fps, respeitando `prefers-reduced-motion`) no Arco e Cards do Modo Fluxo, Dock de KPIs, Toolbar, Régua Vertical da Timeline, Sidebar, Drawer `#selection` (incluindo as 15 barras degradê), `Atenção Imediata`, `Últimos Ajustes`, Kanban e Tabela.
 - **Timeline Lógica de IA (`@tl:`):** régua vertical ancorada na lateral esquerda (velocidade padrão `2×`, `1×`/`2×`/`4×`, Play/Pause, scrubber) orientada por IDs lógicos `@tl:01`, `@tl:02`, `@tl:1.1` (com fallback determinístico `tl-auto-01`) — 100% desacoplada do histórico Git anterior ao RepoLens.
 - **Dock Flutuante de KPIs + Atenção Imediata & Drawer `#selection`:** dock com contadores `tabular-nums` ao vivo, painel expansível de bloqueios/críticas e drawer direito em vidro hairline com **gráfico de no máximo 15 barras em degradê**, grid `2×2` de KPIs e ações rápidas **Ver em Fluxo / Kanban**.
 
@@ -150,7 +151,7 @@ Instale e configure o RepoLens neste repositório seguindo skills/repolens/SKILL
 ### Prompt Pronto de 1 Clique — Atualização (projetos que já têm RepoLens)
 
 ```text
-Atualize o RepoLens para a v1.4.0 neste repositório seguindo skills/repolens/SKILL.md:
+Atualize o RepoLens para a v1.4.1 neste repositório seguindo skills/repolens/SKILL.md:
 1. Atualize o visualizador do RepoLens (`git submodule update --remote tools/repolens`, ou copie o novo `repolens.html` caso use instalação avulsa);
 2. Preserve 100% das tasks, status, sub-tasks e notas existentes em todos os `ROADMAP*.md`, adicionando os IDs lógicos `@tl:` faltantes (`@tl:01`, `@tl:02`, ... ou `@tl:1.1`, `@tl:1.2`) em ordem de importância arquitetural (fundação -> core -> módulos principais -> integrações -> backlog);
 3. Atualize o bloco `## Governança do Roadmap (RepoLens)` em `AGENTS.md`, `CLAUDE.md`, `.agent/rules/GEMINI.md`, `.cursor/rules/` ou `.github/copilot-instructions.md` para garantir que futuros agentes incrementem `@tl:` ao criar novas tasks ou submódulos;

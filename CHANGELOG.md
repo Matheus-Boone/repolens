@@ -1,3 +1,10 @@
+# RepoLens 1.4.1
+
+- **Redesign Cinematográfico do Modo Fluxo:** palco 3 colunas totalmente centralizado, **Orbe Circular 4 camadas** (`280×280px`) com espectrograma radial de 80 raios, contraste de palco na Coluna 2 com **feixe duplo** e **flare radiante em 3 camadas**, e **Arco Semi-Circular profundo** na Coluna 3 com anel duplo luminoso, micro-medidor colorido de 3 pontos, partículas assíncronas e paginação suave (`▲ 1–15 ▼`).
+- **Efeito Apple Dock Magnification (Wave Hover):** ampliação fluida por proximidade do cursor (curva gaussiana GPU-only, 60fps, com onda nos elementos vizinhos e respeito a `prefers-reduced-motion` e `@media (hover: hover)`) aplicado no Arco e Cards do Modo Fluxo, Dock de KPIs, Toolbar, Régua Vertical da Timeline, Sidebar, Drawer `#selection` (incluindo as 15 barras degradê), `Atenção Imediata`, `Últimos Ajustes`, Kanban e Tabela.
+- **Documentação, Skills e Prompts (`v1.4.1`):** READMEs (EN/PT-BR) e skills atualizados com os novos recursos visuais e prompts de atualização `v1.4.1`.
+- **PWA (`sw.js` v1.4.1):** cache atualizado para a nova patch release.
+
 # RepoLens 1.4.0
 
 - **Dual Dashboard (`[Orbital | Fluxo]`):** novo modo **Árvore de Fluxo Horizontal** em 3 colunas com agrupamento **`Módulos | Submódulos | Fases | Status`** (padrão `Módulos` no nível Projeto), curvas Bezier semânticas animadas e drill-down direto da Visão Orbital ou do drawer `#selection`.
