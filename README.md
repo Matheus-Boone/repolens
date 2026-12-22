@@ -150,7 +150,7 @@ Install and onboard RepoLens in this repository following skills/repolens/SKILL.
 ### 1-Click Update Prompt (projects that already use RepoLens)
 
 ```text
-Update RepoLens to v1.3.0 in this repository following skills/repolens/SKILL.md:
+Update RepoLens to v1.4.0 in this repository following skills/repolens/SKILL.md:
 1. Update the RepoLens viewer (`git submodule update --remote tools/repolens`, or copy the latest `repolens.html` if installed standalone);
 2. Preserve 100% of existing tasks, statuses, subtasks, and notes across all `ROADMAP*.md` files, adding missing logical AI Timeline IDs (`@tl:01`, `@tl:02`, ... or `@tl:1.1`, `@tl:1.2`) ordered by architectural importance (foundation -> core -> key modules -> integrations -> backlog);
 3. Update the `## Governança do Roadmap (RepoLens)` / RepoLens governance block in `AGENTS.md`, `CLAUDE.md`, `.agent/rules/GEMINI.md`, `.cursor/rules/`, or `.github/copilot-instructions.md` so future agents increment `@tl:` when creating new tasks or submodules;
