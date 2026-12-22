@@ -1733,8 +1733,25 @@
     #map[hidden], #controls[hidden], #orbitZoomBadge[hidden], #btnOrbitSettings[hidden], #flowView[hidden] { display:none !important }
     #flowView {
       position:relative; width:100%; flex:1; min-height:0;
-      display:flex; flex-direction:column; padding:58px 24px 96px;
+      display:flex; flex-direction:column; padding:54px 24px 86px;
       overflow:hidden;
+    }
+    #flowView::before, #flowView::after {
+      content:''; position:absolute; pointer-events:none; z-index:0; border-radius:50%;
+    }
+    #flowView::before {
+      width:520px; height:520px; left:-40px; top:50%; transform:translateY(-50%);
+      background:radial-gradient(circle, color-mix(in srgb, var(--st-done) 9%, transparent) 0%, transparent 68%);
+    }
+    #flowView::after {
+      width:640px; height:640px; right:-80px; top:50%; transform:translateY(-50%);
+      background:radial-gradient(circle, color-mix(in srgb, var(--st-todo) 6%, transparent) 0%, transparent 70%);
+    }
+    [data-theme="light"] #flowView::before {
+      background:radial-gradient(circle, color-mix(in srgb, var(--st-done) 5%, transparent) 0%, transparent 65%);
+    }
+    [data-theme="light"] #flowView::after {
+      background:radial-gradient(circle, color-mix(in srgb, var(--st-todo) 3.5%, transparent) 0%, transparent 65%);
     }
     .flow-header {
       display:flex; align-items:center; justify-content:space-between; gap:12px;
@@ -1768,54 +1785,77 @@
     }
     .flow-stage {
       position:relative; flex:1; min-height:0; min-width:0;
-      display:grid; grid-template-columns:226px minmax(230px, 1fr) minmax(280px, 1fr);
-      gap:36px; align-items:center;
+      width:100%; max-width:1260px; margin:auto;
+      display:grid; grid-template-columns:268px 248px minmax(310px, 540px);
+      justify-content:center; align-items:center;
+      column-gap:clamp(30px, 3.8vw, 64px); z-index:1;
     }
     #flowEdgesSvg {
       position:absolute; inset:0; width:100%; height:100%;
       pointer-events:none; z-index:0; overflow:visible;
     }
     .flow-edge {
-      fill:none; stroke-width:1.6; opacity:.45;
-      transition:opacity .2s, stroke-width .2s;
+      fill:none; stroke-width:1px; opacity:.22;
+      transition:opacity .18s ease, stroke-width .18s ease;
     }
-    .flow-edge.active { opacity:.95; stroke-width:2.1 }
+    .flow-edge.active { opacity:.94; stroke-width:1.6px }
+    .flow-edge.edge-glow { opacity:.26; stroke-width:3.5px; pointer-events:none }
+    .flow-edge.fan-edge { opacity:.62; stroke-width:1.25px }
+    .flow-edge.fan-glow { opacity:.18; stroke-width:2.8px; pointer-events:none }
+    .flow-edge.arc-hover { opacity:1 !important; stroke-width:2.2px !important }
+    .flow-edge.fan-glow.arc-hover { opacity:.42 !important; stroke-width:4.5px !important }
     .flow-edge.draw {
       stroke-dasharray:100 100;
-      animation:orbitBeamDraw .5s cubic-bezier(.22,1,.36,1) forwards;
+      animation:orbitBeamDraw .48s cubic-bezier(.22,1,.36,1) both;
+      animation-delay:var(--edge-delay, 0ms);
     }
     .flow-col {
-      position:relative; z-index:1; max-height:100%; overflow-y:auto; min-width:0;
-      display:flex; flex-direction:column; gap:8px; padding:4px 2px;
+      position:relative; z-index:1; max-height:100%; overflow-y:auto; overflow-x:hidden; min-width:0;
+      display:flex; flex-direction:column; gap:7px; padding:10px 14px;
     }
-    .flow-entering .flow-group-card,
-    .flow-entering .flow-task-card {
+    .flow-entering .flow-group-card {
       animation:flowCardEnter .38s cubic-bezier(.22,1,.36,1) both;
       animation-delay:calc(var(--card-idx, 0) * 35ms);
     }
     @keyframes flowCardEnter { from { opacity:0; transform:translateY(8px) } to { opacity:1; transform:translateY(0) } }
     .flow-ring-outer-dash {
-      fill:none; stroke:var(--border-strong); stroke-width:1; stroke-dasharray:3 7;
-      transform-origin:58px 58px; animation:orbitSpinCW 36s linear infinite;
+      fill:none; stroke:var(--border-strong); stroke-width:.95; stroke-dasharray:3 7;
+      transform-origin:68px 68px; animation:orbitSpinCW 36s linear infinite;
     }
+    .flow-waveform-group {
+      transform-origin:68px 68px;
+      animation:orbitSpinCW 44s linear infinite, waveBreath 5.4s ease-in-out infinite alternate;
+    }
+    @keyframes waveBreath { from { opacity:.65 } to { opacity:1 } }
+    #view-orbit.ambient-off .flow-waveform-group { animation:none !important }
     .flow-col-root { justify-content:center; align-items:center; overflow:visible }
-    .flow-root-card {
-      width:100%; padding:18px 14px; border-radius:14px;
-      background:color-mix(in srgb, var(--bg-surface) 86%, transparent);
-      backdrop-filter:blur(14px);
+    .flow-root-orb {
+      width:280px; height:280px; border-radius:50%; position:relative;
+      background:radial-gradient(circle at 42% 32%, color-mix(in srgb, var(--bg-surface-2) 88%, transparent) 0%, color-mix(in srgb, var(--bg-surface) 64%, transparent) 62%, color-mix(in srgb, var(--bg-surface) 24%, transparent) 100%);
+      backdrop-filter:blur(16px);
       border:1px solid var(--border-strong);
-      display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px;
-      box-shadow:0 8px 28px rgba(0,0,0,.18);
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      text-align:center; gap:4px; padding:18px 22px;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 12px 44px rgba(0,0,0,.32);
     }
-    .flow-ring-wrap { position:relative; width:116px; height:116px; display:grid; place-items:center }
-    .flow-ring-wrap::before {
-      content:''; position:absolute; inset:-14px; border-radius:50%; pointer-events:none;
-      background:radial-gradient(circle, color-mix(in srgb, var(--st-done) 16%, transparent) 0%, transparent 68%);
+    [data-theme="light"] .flow-root-orb {
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 14px 36px rgba(9,9,11,.08);
     }
-    .flow-ring-wrap svg { width:116px; height:116px; transform:rotate(-90deg) }
-    .flow-ring-track { fill:none; stroke:var(--border); stroke-width:7 }
+    .flow-root-orb::before {
+      content:''; position:absolute; width:360px; height:360px; left:50%; top:50%;
+      transform:translate(-50%,-50%); border-radius:50%; pointer-events:none; z-index:-1;
+      background:radial-gradient(circle, color-mix(in srgb, var(--st-done) 14%, transparent) 0%, color-mix(in srgb, var(--accent) 4%, transparent) 48%, transparent 72%);
+    }
+    .flow-orb-title {
+      font-size:13px; font-weight:700; color:var(--text-primary); line-height:1.2;
+      max-width:196px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .flow-orb-sub { font-size:10px; color:var(--text-muted); font-family:'JetBrains Mono',monospace }
+    .flow-ring-wrap { position:relative; width:136px; height:136px; display:grid; place-items:center; margin:2px 0 }
+    .flow-ring-wrap svg { width:136px; height:136px; transform:rotate(-90deg); overflow:visible }
+    .flow-ring-track { fill:none; stroke:var(--border); stroke-width:6.5 }
     .flow-ring-arc {
-      fill:none; stroke-width:7; stroke-linecap:round;
+      fill:none; stroke-width:6.5; stroke-linecap:round;
       transition:stroke-dashoffset .55s cubic-bezier(.22,1,.36,1);
     }
     .flow-ring-center {
@@ -1824,112 +1864,203 @@
     }
     .flow-ring-pct {
       font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums;
-      font-size:24px; font-weight:800; color:var(--text-primary); line-height:1;
+      font-size:23px; font-weight:800; color:var(--text-primary); line-height:1;
     }
     .flow-ring-frac {
       font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums;
-      font-size:11px; color:var(--text-muted); margin-top:4px;
+      font-size:10px; color:var(--text-muted); margin-top:3px;
     }
-    .flow-root-title { font-size:14px; font-weight:700; color:var(--text-primary); line-height:1.3 }
-    .flow-root-sub { font-size:11px; color:var(--text-muted) }
+    .flow-orb-health { width:112px; margin-top:2px }
+    .flow-orb-footer { display:flex; align-items:center; gap:5px; flex-wrap:wrap; justify-content:center; margin-top:2px }
     .flow-root-badge {
-      display:inline-flex; align-items:center; gap:6px;
-      padding:3px 10px; border-radius:999px;
+      display:inline-flex; align-items:center; gap:5px;
+      padding:2px 8px; border-radius:999px;
       font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums;
-      font-size:10.5px; font-weight:700; letter-spacing:.04em;
+      font-size:9.5px; font-weight:700; letter-spacing:.04em;
       border:1px solid var(--border-strong); background:var(--bg-subtle);
     }
     .flow-root-badge.blocked { color:var(--st-blocked); border-color:color-mix(in srgb, var(--st-blocked) 45%, transparent); background:color-mix(in srgb, var(--st-blocked) 10%, transparent) }
     .flow-root-badge.pending { color:var(--st-doing); border-color:color-mix(in srgb, var(--st-doing) 40%, transparent); background:color-mix(in srgb, var(--st-doing) 10%, transparent) }
     .flow-root-badge.done { color:var(--st-done); border-color:color-mix(in srgb, var(--st-done) 40%, transparent); background:color-mix(in srgb, var(--st-done) 10%, transparent) }
+    .flow-orb-back {
+      height:20px !important; width:auto !important; padding:0 7px !important;
+      border-radius:999px !important; border:1px solid var(--border-strong) !important;
+      background:var(--bg-surface) !important; color:var(--text-secondary) !important;
+      font-size:9.5px !important; font-weight:600;
+    }
+    .flow-orb-back:hover { color:var(--text-primary) !important; border-color:var(--accent) !important }
 
     .flow-group-card {
-      width:100% !important; display:flex !important; flex-direction:column; align-items:stretch !important;
-      gap:6px; padding:11px 13px !important; border-radius:10px !important;
-      background:color-mix(in srgb, var(--bg-surface) 84%, transparent) !important;
+      width:100% !important; max-width:100%; box-sizing:border-box;
+      display:flex !important; flex-direction:column; align-items:stretch !important;
+      gap:4px; padding:8px 11px !important; border-radius:9px !important;
+      background:color-mix(in srgb, var(--bg-surface) 72%, transparent) !important;
       backdrop-filter:blur(12px);
       border:1px solid var(--border) !important;
       border-left:2px solid var(--mod-accent, var(--border-strong)) !important;
-      box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
-      transition:border-color .16s, background .16s, transform .16s, box-shadow .16s;
-      position:relative;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+      opacity:.52;
+      transition:border-color .18s, background .18s, opacity .18s, box-shadow .18s, transform .18s;
+      position:relative; overflow:hidden !important;
     }
     [data-theme="light"] .flow-group-card { box-shadow:inset 0 1px 0 rgba(255,255,255,.75), 0 1px 3px rgba(9,9,11,.04) }
     .flow-group-card:hover {
+      opacity:.88;
       border-color:var(--border-strong) !important;
       border-left-color:var(--mod-accent, var(--accent)) !important;
-      background:color-mix(in srgb, var(--bg-surface-2) 92%, transparent) !important;
+      background:color-mix(in srgb, var(--bg-surface-2) 88%, transparent) !important;
     }
     .flow-group-card.active {
-      border-color:color-mix(in srgb, var(--mod-accent, var(--accent)) 60%, var(--border-strong)) !important;
-      border-left-color:var(--mod-accent, var(--accent)) !important;
-      background:color-mix(in srgb, var(--mod-accent, var(--accent)) 8%, var(--bg-surface-2)) !important;
-      box-shadow:inset 0 1px 0 rgba(255,255,255,.1), 0 0 0 1px color-mix(in srgb, var(--mod-accent, var(--accent)) 35%, transparent), 0 8px 24px color-mix(in srgb, var(--mod-accent, var(--accent)) 14%, transparent);
+      opacity:1;
+      border:1.5px solid color-mix(in srgb, var(--mod-accent, var(--accent)) 55%, var(--text-primary)) !important;
+      border-left:2px solid var(--mod-accent, var(--accent)) !important;
+      background:linear-gradient(90deg, color-mix(in srgb, var(--bg-surface-2) 88%, transparent) 0%, color-mix(in srgb, var(--mod-accent, var(--accent)) 20%, var(--bg-surface-2)) 100%) !important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 0 24px color-mix(in srgb, var(--mod-accent, var(--accent)) 26%, transparent);
       outline:none !important;
     }
+    [data-theme="light"] .flow-group-card.active {
+      background:linear-gradient(90deg, #ffffff 0%, color-mix(in srgb, var(--mod-accent, var(--accent)) 12%, #ffffff) 100%) !important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.95), 0 6px 22px color-mix(in srgb, var(--mod-accent, var(--accent)) 18%, transparent);
+    }
+    /* 3-layer radiant exit flare on selected Col 2 card */
+    .flow-exit-flare {
+      position:absolute; right:-13px; top:50%; transform:translateY(-50%);
+      width:26px; height:26px; border-radius:50%; pointer-events:none;
+      display:grid; place-items:center;
+      background:radial-gradient(circle, color-mix(in srgb, var(--mod-accent, var(--accent)) 55%, transparent) 0%, transparent 72%);
+    }
+    .flow-exit-flare::before {
+      content:''; position:absolute; left:6px; top:50%; transform:translateY(-50%);
+      width:64px; height:34px; border-radius:50%; pointer-events:none;
+      background:radial-gradient(ellipse at left center, color-mix(in srgb, var(--mod-accent, var(--accent)) 36%, transparent) 0%, transparent 74%);
+    }
+    .flow-exit-flare::after {
+      content:''; width:8px; height:8px; border-radius:50%;
+      background:color-mix(in srgb, var(--mod-accent, var(--accent)) 35%, #ffffff);
+      box-shadow:0 0 10px 2px color-mix(in srgb, var(--mod-accent, var(--accent)) 75%, transparent);
+    }
+    .flow-exit-flare.pulse { animation:flarePulse .55s cubic-bezier(.16,1,.3,1) }
+    @keyframes flarePulse { 0% { transform:translateY(-50%) scale(.7) } 45% { transform:translateY(-50%) scale(1.38) } 100% { transform:translateY(-50%) scale(1) } }
     .flow-explore-btn {
-      font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:600;
-      padding:2px 7px; border-radius:5px; border:1px solid var(--border-strong);
+      font-family:'JetBrains Mono',monospace; font-size:9.5px; font-weight:600;
+      padding:1px 6px; border-radius:4px; border:1px solid var(--border-strong);
       background:var(--bg-subtle); color:var(--text-secondary);
       transition:border-color .15s, color .15s, background .15s; flex-shrink:0;
     }
     .flow-explore-btn:hover { border-color:var(--accent); color:var(--text-primary); background:var(--bg-hover) }
-    .flow-group-top { display:flex; align-items:baseline; justify-content:space-between; gap:8px }
+    .flow-group-top { display:flex; align-items:center; justify-content:space-between; gap:6px }
+    .flow-group-count-wrap { display:inline-flex; align-items:center; gap:6px }
+    .flow-group-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0 }
     .flow-group-count {
       font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums;
-      font-size:18px; font-weight:700; color:var(--text-primary); line-height:1;
+      font-size:17px; font-weight:700; color:var(--text-primary); line-height:1;
     }
     .flow-group-pct {
       font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums;
-      font-size:11px; color:var(--text-muted);
+      font-size:10.5px; color:var(--text-muted);
     }
     .flow-group-name {
-      font-size:12.5px; font-weight:600; color:var(--text-primary);
+      font-size:12px; font-weight:600; color:var(--text-primary);
       display:flex; align-items:center; justify-content:space-between; gap:6px;
     }
     .flow-group-mod-tag {
-      font-size:10px; font-weight:500; color:var(--text-muted);
-      padding:1px 6px; border-radius:4px; border:1px solid var(--border);
-      white-space:nowrap; max-width:110px; overflow:hidden; text-overflow:ellipsis;
+      font-size:9.5px; font-weight:500; color:var(--text-muted);
+      padding:1px 5px; border-radius:4px; border:1px solid var(--border);
+      white-space:nowrap; max-width:96px; overflow:hidden; text-overflow:ellipsis;
     }
     .flow-group-bar {
-      height:3px; width:100%; border-radius:999px; background:var(--border); overflow:hidden;
+      height:2px; width:100%; border-radius:999px; background:var(--border); overflow:hidden;
       display:flex; gap:1px;
     }
     .flow-group-bar span { display:block; height:100%; transition:width .35s ease }
 
-    .flow-task-card {
-      width:100% !important; display:flex !important; align-items:center; gap:9px;
-      padding:9px 11px !important; border-radius:9px !important;
-      background:color-mix(in srgb, var(--bg-surface) 84%, transparent) !important;
-      backdrop-filter:blur(10px);
-      border:1px solid var(--border) !important;
-      transition:border-color .15s, background .15s;
+    /* Column 3: Truly Wide Semi-Circular Concave Arc Fan-Out */
+    #flowColTasks {
+      position:relative; height:100%; min-height:clamp(500px, 70vh, 660px); overflow:hidden;
+      padding:0; display:block;
     }
-    .flow-task-card:hover {
-      border-color:var(--border-strong) !important;
-      background:var(--bg-hover) !important;
+    .flow-arc-item {
+      position:absolute;
+      transform:translate3d(var(--dock-tx, 0px), -50%, 0) scale(var(--dock-scale, 1));
+      transform-origin:left center;
+      z-index:var(--dock-z, 1);
+      display:inline-flex !important; align-items:center; gap:10px;
+      width:auto !important; max-width:calc(100% - var(--arc-x, 72px) - 8px);
+      padding:4px 10px 4px 2px !important; border-radius:7px !important;
+      background:transparent !important; border:none !important;
+      text-align:left; cursor:pointer;
+      opacity:var(--arc-op, 1);
+      transition:transform 180ms cubic-bezier(.22,1,.36,1), opacity .16s ease, background .16s ease;
+      will-change:transform;
     }
-    .flow-task-body { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px }
-    .flow-task-title {
-      font-size:12px; font-weight:500; color:var(--text-primary);
+    .flow-arc-item:hover, .flow-arc-item.arc-lit {
+      opacity:1 !important;
+      background:color-mix(in srgb, var(--bg-surface) 64%, transparent) !important;
+    }
+    /* Double luminous arrival ring */
+    .flow-arc-dot-wrap {
+      position:relative; width:12px; height:12px; border-radius:50%; flex-shrink:0;
+      display:grid; place-items:center;
+      border:1px solid color-mix(in srgb, var(--dot-c, var(--accent)) 65%, transparent);
+      background:color-mix(in srgb, var(--dot-c, var(--accent)) 14%, transparent);
+      box-shadow:0 0 10px color-mix(in srgb, var(--dot-c, var(--accent)) 45%, transparent);
+      transition:transform .16s ease, box-shadow .16s ease;
+    }
+    .flow-arc-dot {
+      width:5px; height:5px; border-radius:50%;
+      background:color-mix(in srgb, var(--dot-c, var(--accent)) 55%, #ffffff);
+      box-shadow:0 0 6px var(--dot-c, var(--accent));
+    }
+    [data-theme="light"] .flow-arc-dot { background:var(--dot-c, var(--accent)) }
+    .flow-arc-item:hover .flow-arc-dot-wrap, .flow-arc-item.arc-lit .flow-arc-dot-wrap {
+      transform:scale(1.38);
+      box-shadow:0 0 14px 2px color-mix(in srgb, var(--dot-c, var(--accent)) 70%, transparent);
+    }
+    .flow-arc-text { min-width:0; flex:1; display:flex; flex-direction:column; gap:2px }
+    .flow-arc-title {
+      font-size:12px; font-weight:500; color:var(--text-primary); line-height:1.2;
       white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
     }
-    .flow-task-meta { display:flex; align-items:center; gap:5px; flex-wrap:wrap }
-    .flow-pill {
+    .flow-arc-meta {
+      display:flex; align-items:center; gap:7px;
       font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums;
-      font-size:10px; padding:1px 6px; border-radius:4px;
-      border:1px solid var(--border); background:var(--bg-subtle); color:var(--text-secondary);
+      font-size:10px; color:var(--text-muted); line-height:1.1;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
     }
-    .flow-pill.blocked { color:var(--st-blocked); border-color:color-mix(in srgb, var(--st-blocked) 40%, transparent) }
-    .flow-empty {
-      padding:20px; text-align:center; font-size:12px; color:var(--text-muted);
-      border:1px dashed var(--border); border-radius:10px;
+    .flow-arc-meter {
+      display:inline-flex; align-items:center; gap:2px; flex-shrink:0;
     }
+    .flow-arc-meter i {
+      display:block; width:8px; height:3px; border-radius:999px; margin:0 !important;
+      background:var(--border-strong);
+    }
+    .flow-arc-meter i.on {
+      background:var(--dot-c, var(--accent));
+      box-shadow:0 0 5px color-mix(in srgb, var(--dot-c, var(--accent)) 55%, transparent);
+    }
+    .flow-arc-pager {
+      position:absolute; top:2px; right:4px; z-index:4;
+      display:inline-flex; align-items:center; gap:4px;
+      padding:3px 6px; border-radius:8px;
+      background:color-mix(in srgb, var(--bg-surface) 84%, transparent);
+      backdrop-filter:blur(10px);
+      border:1px solid var(--border-strong);
+      font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums;
+      font-size:10px; color:var(--text-secondary);
+    }
+    .flow-arc-pager button {
+      width:20px !important; height:20px !important; padding:0 !important;
+      justify-content:center; border-radius:4px !important;
+      border:1px solid var(--border) !important; background:var(--bg-subtle) !important;
+      color:var(--text-primary) !important; font-size:9px !important;
+    }
+    .flow-arc-pager button:disabled { opacity:.35; cursor:default }
     @media(max-width:980px) {
       .flow-stage { grid-template-columns:1fr; gap:16px; overflow-y:auto; align-items:start }
       #flowEdgesSvg { display:none }
       .flow-col { max-height:none; overflow:visible }
+      #flowColTasks { height:auto; min-height:0; display:flex; flex-direction:column; gap:6px }
+      .flow-arc-item { position:static; transform:none; max-width:100%; opacity:1 }
     }
     #scopeExpandTasks { margin-top:8px; width:100% }
     #scopeExpandTasks.btn-primary { background:var(--btn-primary-bg); color:var(--btn-primary-fg); border-color:transparent }
@@ -2353,6 +2484,78 @@
     }
     @media(prefers-reduced-motion:reduce) {
       .orbital *, .orbital *::before, .orbital *::after { animation:none!important; transition:none!important }
+    }
+
+    /* ============================================================
+     * APPLE MACOS DOCK MAGNIFICATION (WAVE HOVER — GPU ONLY)
+     * ============================================================ */
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      .sidebar { overflow-x: hidden; }
+      #flowColGroups .flow-group-card {
+        transform: translate3d(var(--dock-tx, 0px), 0, 0) scale(var(--dock-scale, 1));
+        transform-origin: center center;
+        z-index: var(--dock-z, 1);
+        transition: transform 180ms cubic-bezier(.22,1,.36,1), border-color .18s, background .18s, opacity .18s, box-shadow .18s;
+      }
+      #orbitDock .dock-kpi,
+      #orbitDock #btnDockAlerts {
+        transform: translate3d(0, var(--dock-ty, 0px), 0) scale(var(--dock-scale, 1));
+        transform-origin: center bottom;
+        z-index: var(--dock-z, 1);
+        transition: transform 180ms cubic-bezier(.22,1,.36,1), border-color .15s, background .15s, color .15s;
+      }
+      #orbitToolbar > :is(.orbit-mode-switch, #orbitZoomBadge, .btn),
+      #controls > .btn {
+        transform: translate3d(0, var(--dock-ty, 0px), 0) scale(var(--dock-scale, 1));
+        transform-origin: center bottom;
+        z-index: var(--dock-z, 1);
+        transition: transform 180ms cubic-bezier(.22,1,.36,1), border-color .15s, background .15s, color .15s;
+      }
+      #tlRailList .tl-step-btn {
+        transform: translate3d(var(--dock-tx, 0px), 0, 0) scale(var(--dock-scale, 1));
+        transform-origin: left center;
+        z-index: var(--dock-z, 1);
+        transition: transform 180ms cubic-bezier(.22,1,.36,1), background .15s, border-color .15s, opacity .15s;
+      }
+      .sidebar .nav-item,
+      #sidebarModules .sub-nav-item {
+        transform: translate3d(var(--dock-tx, 0px), 0, 0) scale(var(--dock-scale, 1));
+        transform-origin: left center;
+        z-index: var(--dock-z, 1);
+        transition: transform 180ms cubic-bezier(.22,1,.36,1), background .14s ease, color .14s ease;
+      }
+      #view-orbit .sel-bar-item {
+        transform: scaleX(var(--dock-sx, 1)) scaleY(var(--dock-sy, 1));
+        transform-origin: left center;
+        z-index: var(--dock-z, 1);
+        transition: transform 170ms cubic-bezier(.22,1,.36,1), opacity .15s ease, filter .15s ease;
+      }
+      #selection .sel-task-btn,
+      #insights button:not(.section-link),
+      #orbitAlertsList .alert-row {
+        transform: translate3d(var(--dock-tx, 0px), 0, 0) scale(var(--dock-scale, 1));
+        transform-origin: left center;
+        z-index: var(--dock-z, 1);
+        transition: transform 180ms cubic-bezier(.22,1,.36,1), background .15s ease, color .15s ease;
+      }
+      #view-table tbody tr {
+        transform: translate3d(var(--dock-tx, 0px), 0, 0) scale(var(--dock-scale, 1));
+        transform-origin: left center;
+        z-index: var(--dock-z, 1);
+        transition: transform 180ms cubic-bezier(.22,1,.36,1), background .14s ease;
+      }
+      #view-phases .phase-row {
+        transform: translate3d(var(--dock-tx, 0px), 0, 0) scale(var(--dock-scale, 1));
+        transform-origin: left center;
+        z-index: var(--dock-z, 1);
+        transition: transform 180ms cubic-bezier(.22,1,.36,1), background .14s ease;
+      }
+      #view-kanban .kanban-card:not(.dragging) {
+        transform: translate3d(0, var(--dock-ty, 0px), 0) scale(var(--dock-scale, 1));
+        transform-origin: center center;
+        z-index: var(--dock-z, 1);
+        transition: transform 180ms cubic-bezier(.22,1,.36,1), border-color .15s, box-shadow .15s;
+      }
     }
   </style>
 </head>
@@ -5768,6 +5971,8 @@ color: "#10b981"
     let flowGroupBy = 'modules'; // 'modules' | 'submodules' | 'phases' | 'status'
     let flowFocusedHubId = null;
     let flowSelectedGroupKey = null;
+    let flowArcOffset = 0;
+    const FLOW_ARC_MAX = 15;
     let orbitAlertsOpen = false;
     let tlUserPanned = false;
     let orbitBigBangRan = false;
@@ -7310,7 +7515,26 @@ color: "#10b981"
           if (!svg) return;
           const activeGroupPath = svg.querySelector('path.flow-edge.active[id^="fedge-g-"]');
           if (activeGroupPath) {
-            spawnBeamParticle(activeGroupPath, activeGroupPath.getAttribute('stroke') || 'var(--accent)');
+            spawnBeamParticle(activeGroupPath, activeGroupPath.dataset.edgeColor || 'var(--accent)');
+          }
+          const fanPaths = Array.from(svg.querySelectorAll('path[id^="fedge-t-"]'));
+          if (fanPaths.length) {
+            const count = Math.min(3, fanPaths.length);
+            for (let k = 0; k < count; k++) {
+              const pIdx = (ambientDoingCursor + k * 3) % fanPaths.length;
+              const pick = fanPaths[pIdx];
+              setTimeout(() => {
+                if (!pick?.isConnected || document.visibilityState === 'hidden' || orbitMode !== 'flow') return;
+                spawnBeamParticle(pick, pick.dataset.edgeColor || 'var(--accent)', () => {
+                  const arcItem = el('flowColTasks')?.querySelector(`.flow-arc-item[data-arc-idx="${CSS.escape(pick.dataset.arcEdge || '')}"]`);
+                  if (arcItem) {
+                    arcItem.classList.add('arc-lit');
+                    setTimeout(() => arcItem.classList.remove('arc-lit'), 520);
+                  }
+                });
+              }, k * 420);
+            }
+            ambientDoingCursor++;
           }
         }
       }, 3400);
@@ -7483,32 +7707,62 @@ color: "#10b981"
         btn.setAttribute('aria-selected', String(active));
       });
 
-      // Column 1: Root node with multi-status segmented SVG ring + slow outer dashed ring
+      // Column 1: 4-Layer Circular Orbital Medallion + Visible Organic Radial Waveform
       const s = scope.summary;
-      const r = 46;
+      const r = 42;
       const ringOrder = ['done', 'review', 'doing', 'blocked', 'todo', 'backlog'];
       const activeSegs = ringOrder.filter(k => (s.byStatus?.[k] || 0) > 0);
       let segOffset = 0;
       const ringArcs = activeSegs.map(k => {
         const len = 100 * (s.byStatus[k] / Math.max(1, s.total));
         const gap = activeSegs.length === 1 ? 0 : Math.min(len * 0.14, 2.2);
-        const arc = `<circle class="flow-ring-arc" cx="58" cy="58" r="${r}" pathLength="100"
+        const arc = `<circle class="flow-ring-arc" cx="68" cy="68" r="${r}" pathLength="100"
           stroke="var(--st-${k})" stroke-dasharray="${Math.max(0.5, len - gap).toFixed(2)} 100"
           stroke-dashoffset="${(-segOffset - gap / 2).toFixed(2)}"/>`;
         segOffset += len;
         return arc;
       }).join('');
 
+      // 80 radial spectrogram rays forming a visible organic waveform halo around the progress ring
+      const waveRays = [];
+      for (let i = 0; i < 80; i++) {
+        const a = (i / 80) * Math.PI * 2;
+        const amp = 4.5 + Math.sin(a * 5) * 3.1 + Math.cos(a * 11) * 2.1 + Math.sin(a * 3) * 1.9;
+        const r1 = 50.5;
+        const r2 = r1 + Math.max(2.2, amp);
+        const x1 = (68 + Math.cos(a) * r1).toFixed(1);
+        const y1 = (68 + Math.sin(a) * r1).toFixed(1);
+        const x2 = (68 + Math.cos(a) * r2).toFixed(1);
+        const y2 = (68 + Math.sin(a) * r2).toFixed(1);
+        waveRays.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="url(#orbWaveGrad)" stroke-width="1.25" stroke-linecap="round"/>`);
+      }
+
       const blockedN = s.byStatus.blocked || 0;
       const pendingN = (s.total || 0) - (s.byStatus.done || 0);
       const badgeCls = blockedN > 0 ? 'blocked' : pendingN > 0 ? 'pending' : 'done';
       const badgeText = blockedN > 0 ? `BLOQUEIOS ${blockedN}` : pendingN > 0 ? `PENDENTES ${pendingN}` : 'CONCLUÍDO';
 
-      el('flowColRoot').innerHTML = `<div class="flow-root-card" id="flowRootCard">
+      el('flowColRoot').innerHTML = `<div class="flow-root-orb" id="flowRootCard">
+        <div class="flow-orb-title" title="${escapeAttr(scope.title)}">${escapeHtml(scope.title)}</div>
+        <div class="flow-orb-sub">${escapeHtml(scope.subtitle)}</div>
         <div class="flow-ring-wrap">
-          <svg viewBox="0 0 116 116">
-            <circle class="flow-ring-outer-dash" cx="58" cy="58" r="54"/>
-            <circle class="flow-ring-track" cx="58" cy="58" r="${r}"/>
+          <svg viewBox="0 0 136 136">
+            <defs>
+              <radialGradient id="orbLensGrad" cx="38%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="var(--text-primary)" stop-opacity=".11"/>
+                <stop offset="55%" stop-color="var(--bg-surface-2)" stop-opacity=".35"/>
+                <stop offset="100%" stop-color="var(--bg-canvas)" stop-opacity=".55"/>
+              </radialGradient>
+              <linearGradient id="orbWaveGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="var(--st-done)" stop-opacity=".85"/>
+                <stop offset="50%" stop-color="var(--st-todo)" stop-opacity=".65"/>
+                <stop offset="100%" stop-color="var(--accent)" stop-opacity=".75"/>
+              </linearGradient>
+            </defs>
+            <g class="flow-waveform-group">${waveRays.join('')}</g>
+            <circle class="flow-ring-outer-dash" cx="68" cy="68" r="48"/>
+            <circle cx="68" cy="68" r="36" fill="url(#orbLensGrad)"/>
+            <circle class="flow-ring-track" cx="68" cy="68" r="${r}"/>
             ${ringArcs}
           </svg>
           <div class="flow-ring-center">
@@ -7516,21 +7770,24 @@ color: "#10b981"
             <span class="flow-ring-frac">${s.done}/${s.total}</span>
           </div>
         </div>
-        <div class="flow-root-title">${escapeHtml(scope.title)}</div>
-        <div class="flow-root-sub">${escapeHtml(scope.subtitle)}</div>
-        <span class="flow-root-badge ${badgeCls}">${badgeText}</span>
+        <div class="flow-orb-health">${renderMultiStatusBar(s)}</div>
+        <div class="flow-orb-footer">
+          <span class="flow-root-badge ${badgeCls}">${badgeText}</span>
+          ${scope.hub ? `<button type="button" class="flow-orb-back" id="btnFlowOrbBack">← Projeto</button>` : ''}
+        </div>
       </div>`;
 
-      // Column 2: Group cards
+      // Column 2: Compact Glass Cards + Right Luminous Exit Flare
       const groups = buildFlowGroups(scope);
       if (!groups.length) {
         el('flowColGroups').innerHTML = '<div class="flow-empty">Nenhum grupo disponível.</div>';
-        el('flowColTasks').innerHTML = '<div class="flow-empty">Sem tasks para exibir.</div>';
+        el('flowColTasks').innerHTML = '<div class="flow-empty">Sem itens para exibir.</div>';
         if (el('flowEdgesSvg')) el('flowEdgesSvg').innerHTML = '';
         return;
       }
       if (!flowSelectedGroupKey || !groups.some(g => g.key === flowSelectedGroupKey)) {
         flowSelectedGroupKey = groups[0].key;
+        flowArcOffset = 0;
       }
       const activeGroup = groups.find(g => g.key === flowSelectedGroupKey) || groups[0];
 
@@ -7540,12 +7797,15 @@ color: "#10b981"
         const isModCard = g.kind === 'module';
         return `<button type="button" class="flow-group-card ${isActive ? 'active' : ''}" style="--mod-accent:${escapeAttr(accent)};--card-idx:${idx}" data-flow-select="${escapeAttr(g.key)}" data-flow-color="${escapeAttr(accent)}" data-flow-weight="${g.tasks.length}" ${isModCard ? `data-flow-hub="${escapeAttr(g.hubId)}"` : ''} title="${escapeAttr(`${g.label} · ${g.summary.pct}% (${g.summary.done}/${g.summary.total})`)}">
           <div class="flow-group-top">
-            <span class="flow-group-count">${g.tasks.length}</span>
-            <span class="flow-group-pct">${g.summary.pct}% · ${g.summary.done}/${g.summary.total}</span>
+            <span class="flow-group-count-wrap">
+              <span class="flow-group-dot" style="background:${escapeAttr(accent)}"></span>
+              <span class="flow-group-count">${g.tasks.length}</span>
+            </span>
+            <span class="flow-group-pct">${g.summary.pct}%</span>
           </div>
           <div class="flow-group-name">
             <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(g.label)}</span>
-            ${isModCard
+            ${isModCard && isActive
               ? `<span class="flow-explore-btn" data-flow-explore="${escapeAttr(g.hubId)}" title="Explorar submódulos e tasks">Explorar →</span>`
               : (g.moduleTag ? `<span class="flow-group-mod-tag">${escapeHtml(g.moduleTag)}</span>` : '')}
           </div>
@@ -7553,27 +7813,25 @@ color: "#10b981"
         </button>`;
       }).join('');
 
-      // Column 3: Submodules (when in 'modules' mode) OR individual Tasks
+      // Column 3: Truly Wide Semi-Circular Concave Arc Fan-Out
+      const meterLevel = st => (st === 'done' ? 3 : st === 'review' || st === 'doing' || st === 'blocked' ? 2 : 1);
+      const cleanArcTitle = str => String(str || '').replace(/:\s*$/, '').trim();
+      const rawArcItems = [];
       if (activeGroup.kind === 'module' && activeGroup.submodules) {
-        const subs = activeGroup.submodules;
-        el('flowColTasks').innerHTML = subs.length
-          ? subs.map((n, idx) => {
-              const ns = summarize(n.tasks);
-              const stColor = ns.byStatus.blocked ? 'var(--st-blocked)' : ns.byStatus.doing ? 'var(--st-doing)' : ns.pct === 100 ? 'var(--st-done)' : 'var(--st-todo)';
-              return `<button type="button" class="flow-task-card" style="--card-idx:${idx}" data-flow-drill-hub="${escapeAttr(activeGroup.hubId)}" data-flow-drill-sub="${escapeAttr(n.name)}" data-flow-color="${stColor}" title="${escapeAttr(`${n.name} · ${ns.pct}% (${ns.done}/${ns.total})`)}">
-                ${dot(stColor)}
-                <span class="flow-task-body">
-                  <span class="flow-task-title">${escapeHtml(n.name)}</span>
-                  <span class="flow-task-meta">
-                    <span class="flow-pill">${ns.pct}% · ${ns.done}/${ns.total}</span>
-                    ${ns.byStatus.blocked ? `<span class="flow-pill blocked">${ns.byStatus.blocked} bloq</span>` : ''}
-                    <span class="flow-pill">Ver tasks →</span>
-                  </span>
-                  ${renderMultiStatusBar(ns)}
-                </span>
-              </button>`;
-            }).join('')
-          : '<div class="flow-empty">Nenhum submódulo neste módulo.</div>';
+        for (const n of activeGroup.submodules) {
+          const ns = summarize(n.tasks);
+          const stKey = ns.byStatus.blocked ? 'blocked' : ns.byStatus.doing ? 'doing' : ns.pct === 100 ? 'done' : 'todo';
+          const stColor = `var(--st-${stKey})`;
+          rawArcItems.push({
+            kind: 'sub',
+            title: cleanArcTitle(n.name),
+            meta: `${ns.pct}% · ${ns.done}/${ns.total}`,
+            meter: ns.pct >= 80 ? 3 : ns.pct >= 30 || ns.byStatus.doing ? 2 : 1,
+            color: stColor,
+            attr: `data-flow-drill-hub="${escapeAttr(activeGroup.hubId)}" data-flow-drill-sub="${escapeAttr(n.name)}"`,
+            tooltip: `${cleanArcTitle(n.name)} · ${ns.pct}% (${ns.done}/${ns.total} tasks)`,
+          });
+        }
       } else {
         const sortedTasks = [...activeGroup.tasks].sort((a, b) => {
           if (a.tl && b.tl) return compareTlCodes(a.tl, b.tl);
@@ -7581,23 +7839,73 @@ color: "#10b981"
           if (b.tl) return 1;
           return (STATUS_META[a.status]?.order || 0) - (STATUS_META[b.status]?.order || 0);
         });
-        el('flowColTasks').innerHTML = sortedTasks.length
-          ? sortedTasks.map((t, idx) => {
-              const stColor = STATUS_META[t.status]?.color || 'var(--st-todo)';
-              return `<button type="button" class="flow-task-card" style="--card-idx:${idx}" data-flow-task="${escapeAttr(t.id)}" data-flow-color="${stColor}" title="${escapeAttr(`${t.title} · ${STATUS_META[t.status]?.label || t.status}`)}">
-                ${dot(stColor)}
-                <span class="flow-task-body">
-                  <span class="flow-task-title">${escapeHtml(t.title)}</span>
-                  <span class="flow-task-meta">
-                    <span class="flow-pill ${t.status === 'blocked' ? 'blocked' : ''}">${escapeHtml(STATUS_META[t.status]?.label || t.status)}</span>
-                    ${t.tl ? `<span class="flow-pill">@tl:${escapeHtml(t.tl)}</span>` : ''}
-                    ${t.owner ? `<span class="flow-pill">@${escapeHtml(t.owner)}</span>` : ''}
-                  </span>
-                </span>
-              </button>`;
-            }).join('')
-          : '<div class="flow-empty">Nenhuma task neste grupo.</div>';
+        for (const t of sortedTasks) {
+          const stKey = t.status || 'todo';
+          const stColor = `var(--st-${stKey})`;
+          const metaBits = [t.tl ? `@tl:${t.tl}` : '', t.owner ? `@${t.owner}` : ''].filter(Boolean).join(' · ');
+          rawArcItems.push({
+            kind: 'task',
+            title: cleanArcTitle(t.title),
+            meta: metaBits || (STATUS_META[stKey]?.label || stKey),
+            meter: meterLevel(stKey),
+            color: stColor,
+            attr: `data-flow-task="${escapeAttr(t.id)}"`,
+            tooltip: `${cleanArcTitle(t.title)} · ${STATUS_META[stKey]?.label || stKey}${t.owner ? ' · @' + t.owner : ''}`,
+          });
+        }
       }
+
+      const colTasks = el('flowColTasks');
+      const totalArc = rawArcItems.length;
+      if (!totalArc) {
+        colTasks.innerHTML = '<div class="flow-empty">Nenhum item neste grupo.</div>';
+        requestAnimationFrame(() => drawFlowEdges(true));
+        return;
+      }
+
+      const maxOffset = Math.max(0, totalArc - FLOW_ARC_MAX);
+      flowArcOffset = Math.max(0, Math.min(maxOffset, flowArcOffset));
+      const visibleArc = rawArcItems.slice(flowArcOffset, flowArcOffset + FLOW_ARC_MAX);
+      const colRect = colTasks.getBoundingClientRect();
+      const colW = Math.max(340, colRect.width || 460);
+      const colH = Math.max(500, colRect.height || 580);
+      const N = visibleArc.length;
+      const usableH = Math.min(colH - 44, Math.max(220, N * 37));
+      const cy = colH / 2;
+      const maxDeg = N <= 1 ? 0 : Math.min(62, 18 + (N - 1) * 4.5);
+      const maxRad = (maxDeg * Math.PI) / 180;
+      const cosMin = Math.cos(maxRad);
+      const arcDepth = Math.round(Math.min(125, Math.max(72, colW * 0.2)));
+      const baseX = Math.round(Math.min(120, Math.max(56, colW * 0.14)));
+
+      const pagerHtml = totalArc > FLOW_ARC_MAX
+        ? `<div class="flow-arc-pager">
+            <button type="button" data-arc-page="-1" ${flowArcOffset <= 0 ? 'disabled' : ''} aria-label="Itens anteriores">▲</button>
+            <span>${flowArcOffset + 1}–${flowArcOffset + N} de ${totalArc}</span>
+            <button type="button" data-arc-page="1" ${flowArcOffset >= maxOffset ? 'disabled' : ''} aria-label="Próximos itens">▼</button>
+          </div>`
+        : '';
+
+      colTasks.innerHTML = pagerHtml + visibleArc.map((item, i) => {
+        const t = N <= 1 ? 0 : (i / (N - 1)) * 2 - 1;
+        const angle = t * maxRad;
+        const curveNorm = N <= 1 ? 1 : (Math.cos(angle) - cosMin) / Math.max(0.001, 1 - cosMin);
+        const x = Math.round(baseX + curveNorm * arcDepth);
+        const y = Math.round(cy + t * (usableH / 2));
+        const op = N > 10 ? (1 - Math.pow(Math.abs(t), 1.8) * 0.52).toFixed(2) : '1';
+        const bars = [1, 2, 3].map(lvl => `<i class="${lvl <= item.meter ? 'on' : ''}"></i>`).join('');
+        return `<button type="button" class="flow-arc-item" data-arc-idx="${i}" data-flow-color="${item.color}" ${item.attr}
+          style="left:${x}px;top:${y}px;--arc-x:${x}px;--arc-op:${op};--dot-c:${item.color}" title="${escapeAttr(item.tooltip)}">
+          <span class="flow-arc-dot-wrap"><span class="flow-arc-dot"></span></span>
+          <span class="flow-arc-text">
+            <span class="flow-arc-title">${escapeHtml(item.title)}</span>
+            <span class="flow-arc-meta">
+              <span>${escapeHtml(item.meta)}</span>
+              <span class="flow-arc-meter" aria-hidden="true">${bars}</span>
+            </span>
+          </span>
+        </button>`;
+      }).join('');
 
       requestAnimationFrame(() => drawFlowEdges(true));
     }
@@ -7618,10 +7926,9 @@ color: "#10b981"
 
       const rootRight = relPoint(rootCard.getBoundingClientRect(), 'right');
       const groupCards = Array.from(el('flowColGroups').querySelectorAll('.flow-group-card'));
-      const taskCards = Array.from(el('flowColTasks').querySelectorAll('.flow-task-card'));
-      const maxWeight = Math.max(1, ...groupCards.map(c => Number(c.dataset.flowWeight || 1)));
+      const arcItems = Array.from(el('flowColTasks').querySelectorAll('.flow-arc-item'));
       const edgeDefs = [
-        '<filter id="flowDotGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+        '<filter id="flowDotGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
       ];
       const paths = [];
       let activeCardRect = null;
@@ -7633,30 +7940,52 @@ color: "#10b981"
         const dst = relPoint(rect, 'left');
         const isActive = card.classList.contains('active');
         const color = card.dataset.flowColor || 'var(--border-strong)';
-        const weight = Number(card.dataset.flowWeight || 1);
-        const strokeW = (1.5 + 1.7 * Math.sqrt(weight / maxWeight)).toFixed(2);
         if (isActive) {
           activeCardRect = rect;
           activeColor = color;
         }
         const gradId = `fgrad-g-${idx}`;
-        edgeDefs.push(`<linearGradient id="${gradId}" gradientUnits="userSpaceOnUse" x1="${rootRight.x.toFixed(1)}" y1="${rootRight.y.toFixed(1)}" x2="${dst.x.toFixed(1)}" y2="${dst.y.toFixed(1)}"><stop offset="0%" stop-color="var(--text-muted)" stop-opacity="${isActive ? '.55' : '.28'}"/><stop offset="100%" stop-color="${color}" stop-opacity="${isActive ? '.95' : '.52'}"/></linearGradient>`);
-        const dx = Math.max(24, (dst.x - rootRight.x) * 0.52);
+        edgeDefs.push(`<linearGradient id="${gradId}" gradientUnits="userSpaceOnUse" x1="${rootRight.x.toFixed(1)}" y1="${rootRight.y.toFixed(1)}" x2="${dst.x.toFixed(1)}" y2="${dst.y.toFixed(1)}"><stop offset="0%" stop-color="var(--text-muted)" stop-opacity="${isActive ? '.55' : '.22'}"/><stop offset="100%" stop-color="${color}" stop-opacity="${isActive ? '.98' : '.42'}"/></linearGradient>`);
+        const dx = Math.max(24, (dst.x - rootRight.x) * 0.5);
         const d = `M ${rootRight.x.toFixed(1)} ${rootRight.y.toFixed(1)} C ${(rootRight.x + dx).toFixed(1)} ${rootRight.y.toFixed(1)}, ${(dst.x - dx).toFixed(1)} ${dst.y.toFixed(1)}, ${dst.x.toFixed(1)} ${dst.y.toFixed(1)}`;
-        paths.push(`<path id="fedge-g-${idx}" pathLength="100" class="flow-edge ${isActive ? 'active' : ''} ${animate ? 'draw' : ''}" stroke="url(#${gradId})" style="stroke-width:${strokeW}px" d="${d}"/>`);
+        if (isActive) {
+          paths.push(`<path class="flow-edge edge-glow" stroke="${color}" filter="url(#flowDotGlow)" d="${d}"/>`);
+        }
+        paths.push(`<path id="fedge-g-${idx}" data-edge-color="${escapeAttr(color)}" pathLength="100" class="flow-edge ${isActive ? 'active' : ''} ${animate ? 'draw' : ''}" stroke="url(#${gradId})" d="${d}"/>`);
       });
 
-      if (activeCardRect) {
+      if (activeCardRect && arcItems.length) {
         const src = relPoint(activeCardRect, 'right');
-        taskCards.forEach((card, idx) => {
-          const rect = card.getBoundingClientRect();
-          if (rect.bottom < stageRect.top || rect.top > stageRect.bottom) return;
-          const dst = relPoint(rect, 'left');
-          const color = card.dataset.flowColor || activeColor;
-          const dx = Math.max(24, (dst.x - src.x) * 0.52);
-          const d = `M ${src.x.toFixed(1)} ${src.y.toFixed(1)} C ${(src.x + dx).toFixed(1)} ${src.y.toFixed(1)}, ${(dst.x - dx).toFixed(1)} ${dst.y.toFixed(1)}, ${dst.x.toFixed(1)} ${dst.y.toFixed(1)}`;
-          paths.push(`<path id="fedge-t-${idx}" pathLength="100" class="flow-edge active ${animate ? 'draw' : ''}" stroke="${color}" d="${d}"/>`);
+        const centerIdx = (arcItems.length - 1) / 2;
+        edgeDefs.push(`<radialGradient id="flowFlareMist" cx="15%" cy="50%" r="85%"><stop offset="0%" stop-color="${activeColor}" stop-opacity=".48"/><stop offset="45%" stop-color="${activeColor}" stop-opacity=".18"/><stop offset="100%" stop-color="${activeColor}" stop-opacity="0"/></radialGradient>`);
+        edgeDefs.push(`<radialGradient id="flowFlareHalo" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${activeColor}" stop-opacity=".68"/><stop offset="100%" stop-color="${activeColor}" stop-opacity="0"/></radialGradient>`);
+        arcItems.forEach((item, idx) => {
+          const dotEl = item.querySelector('.flow-arc-dot-wrap') || item;
+          const dotRect = dotEl.getBoundingClientRect();
+          const dst = {
+            x: dotRect.left + dotRect.width / 2 - stageRect.left,
+            y: dotRect.top + dotRect.height / 2 - stageRect.top,
+          };
+          const color = item.dataset.flowColor || activeColor;
+          const gradId = `fgrad-t-${idx}`;
+          edgeDefs.push(`<linearGradient id="${gradId}" gradientUnits="userSpaceOnUse" x1="${src.x.toFixed(1)}" y1="${src.y.toFixed(1)}" x2="${dst.x.toFixed(1)}" y2="${dst.y.toFixed(1)}"><stop offset="0%" stop-color="${activeColor}" stop-opacity=".95"/><stop offset="50%" stop-color="${color}" stop-opacity=".48"/><stop offset="100%" stop-color="${color}" stop-opacity=".98"/></linearGradient>`);
+          const spanX = Math.max(40, dst.x - src.x);
+          const cp1x = src.x + spanX * 0.44;
+          const cp2x = dst.x - spanX * 0.38;
+          const d = `M ${src.x.toFixed(1)} ${src.y.toFixed(1)} C ${cp1x.toFixed(1)} ${src.y.toFixed(1)}, ${cp2x.toFixed(1)} ${dst.y.toFixed(1)}, ${dst.x.toFixed(1)} ${dst.y.toFixed(1)}`;
+          const delayMs = Math.round(Math.abs(idx - centerIdx) * 16);
+          const isMid = Math.abs(idx - centerIdx) <= 2.5;
+          if (isMid) {
+            paths.push(`<path data-arc-edge="${idx}" class="flow-edge fan-glow" stroke="${color}" filter="url(#flowDotGlow)" d="${d}"/>`);
+          }
+          paths.push(`<path id="fedge-t-${idx}" data-arc-edge="${idx}" data-edge-color="${escapeAttr(color)}" pathLength="100" class="flow-edge fan-edge ${animate ? 'draw' : ''}" stroke="url(#${gradId})" style="--edge-delay:${delayMs}ms" d="${d}"/>`);
         });
+        // 3-layer radiant exit flare rendered directly in SVG (zero horizontal overflow on Col 2!)
+        paths.push(`<g class="flow-svg-flare" pointer-events="none">
+          <ellipse cx="${(src.x + 22).toFixed(1)}" cy="${src.y.toFixed(1)}" rx="34" ry="18" fill="url(#flowFlareMist)"/>
+          <circle cx="${src.x.toFixed(1)}" cy="${src.y.toFixed(1)}" r="13" fill="url(#flowFlareHalo)"/>
+          <circle cx="${src.x.toFixed(1)}" cy="${src.y.toFixed(1)}" r="4" fill="#ffffff" fill-opacity=".92" stroke="${activeColor}" stroke-width="1.5" filter="url(#flowDotGlow)"/>
+        </g>`);
       }
 
       svg.innerHTML = `<defs>${edgeDefs.join('')}</defs>${paths.join('')}`;
@@ -7664,10 +7993,13 @@ color: "#10b981"
       if (animate && !isReducedMotion()) {
         const activeGroupPath = svg.querySelector('path.flow-edge.active[id^="fedge-g-"]');
         if (activeGroupPath) spawnBeamParticle(activeGroupPath, activeColor);
-        const firstTaskPaths = Array.from(svg.querySelectorAll('path[id^="fedge-t-"]')).slice(0, 3);
-        firstTaskPaths.forEach((p, i) => {
-          setTimeout(() => spawnBeamParticle(p, p.getAttribute('stroke') || activeColor), i * 80);
-        });
+        const fanPaths = Array.from(svg.querySelectorAll('path[id^="fedge-t-"]'));
+        const mid = Math.floor(fanPaths.length / 2);
+        [fanPaths[mid], fanPaths[Math.max(0, mid - 2)], fanPaths[Math.min(fanPaths.length - 1, mid + 2)]]
+          .filter(Boolean)
+          .forEach((p, i) => {
+            setTimeout(() => spawnBeamParticle(p, p.dataset.edgeColor || activeColor), i * 75);
+          });
       }
     }
 
@@ -8114,22 +8446,31 @@ color: "#10b981"
 
       // Flow view interactions
       el('flowView').onclick = e => {
-        const backBtn = e.target.closest('#btnFlowBack');
+        const backBtn = e.target.closest('#btnFlowBack, #btnFlowOrbBack');
         if (backBtn) {
           flowFocusedHubId = null;
           flowGroupBy = layout?.hubs.length > 1 ? 'modules' : 'submodules';
           flowSelectedGroupKey = null;
+          flowArcOffset = 0;
           renderFlowView(true);
+          return;
+        }
+        const pageBtn = e.target.closest('[data-arc-page]');
+        if (pageBtn) {
+          flowArcOffset += Number(pageBtn.dataset.arcPage) * 5;
+          renderFlowView(false);
           return;
         }
         const exploreBtn = e.target.closest('[data-flow-explore]');
         if (exploreBtn) {
           e.stopPropagation();
+          flowArcOffset = 0;
           openFlowForHub(exploreBtn.dataset.flowExplore, null);
           return;
         }
         const drillSub = e.target.closest('[data-flow-drill-hub]');
         if (drillSub) {
+          flowArcOffset = 0;
           openFlowForHub(drillSub.dataset.flowDrillHub, drillSub.dataset.flowDrillSub);
           return;
         }
@@ -8139,17 +8480,20 @@ color: "#10b981"
           if (nextGrp === 'modules' && flowFocusedHubId) flowFocusedHubId = null;
           flowGroupBy = nextGrp;
           flowSelectedGroupKey = null;
+          flowArcOffset = 0;
           renderFlowView(true);
           return;
         }
         const grpCard = e.target.closest('[data-flow-select]');
         if (grpCard) {
           if (e.detail === 2 && grpCard.dataset.flowHub) {
+            flowArcOffset = 0;
             openFlowForHub(grpCard.dataset.flowHub, null);
             return;
           }
           flowSelectedGroupKey = grpCard.dataset.flowSelect;
-          renderFlowView(false);
+          flowArcOffset = 0;
+          renderFlowView(true);
           return;
         }
         const taskCard = e.target.closest('[data-flow-task]');
@@ -8159,13 +8503,30 @@ color: "#10b981"
         }
       };
 
-      // Keep Flow Bezier edges anchored on scroll/resize
-      ['flowColGroups', 'flowColTasks'].forEach(colId => {
-        el(colId)?.addEventListener('scroll', () => drawFlowEdges(false), { passive: true });
+      // Arc hover highlights matching Bezier curve + wheel scrolls arc when > 15 items
+      el('flowColTasks')?.addEventListener('mouseover', e => {
+        const item = e.target.closest('.flow-arc-item');
+        el('flowEdgesSvg')?.querySelectorAll('.arc-hover').forEach(p => p.classList.remove('arc-hover'));
+        if (item) {
+          el('flowEdgesSvg')?.querySelectorAll(`path[data-arc-edge="${CSS.escape(item.dataset.arcIdx || '')}"]`).forEach(edge => edge.classList.add('arc-hover'));
+        }
       });
+      el('flowColTasks')?.addEventListener('mouseleave', () => {
+        el('flowEdgesSvg')?.querySelectorAll('.arc-hover').forEach(p => p.classList.remove('arc-hover'));
+      });
+      el('flowColTasks')?.addEventListener('wheel', e => {
+        if (!el('flowColTasks').querySelector('.flow-arc-pager')) return;
+        e.preventDefault();
+        const dir = e.deltaY > 0 ? 1 : -1;
+        flowArcOffset += dir * 2;
+        renderFlowView(false);
+      }, { passive: false });
+
+      // Keep Flow Bezier edges anchored on scroll/resize
+      el('flowColGroups')?.addEventListener('scroll', () => drawFlowEdges(false), { passive: true });
       if (typeof ResizeObserver !== 'undefined' && el('flowStage')) {
         flowResizeObserver = new ResizeObserver(() => {
-          if (orbitMode === 'flow') drawFlowEdges(false);
+          if (orbitMode === 'flow') renderFlowView(false);
         });
         flowResizeObserver.observe(el('flowStage'));
       }
@@ -9186,7 +9547,192 @@ color: "#10b981"
       hydrateStaticIcons();
       el('railToggle').innerHTML = ICONS.menu;
       el('btnOpenFilesLabel').title = 'Selecionar arquivos .md';
-      bindOrbit();
+      /* ============================================================
+     * APPLE MACOS DOCK MAGNIFICATION (WAVE HOVER ENGINE)
+     * GPU-only CSS custom properties, 60fps rAF, event delegation
+     * ============================================================ */
+    function attachDockWave(container, itemSelector, opts = {}) {
+      if (!container) return;
+      const axis = opts.axis || 'y'; // 'x' | 'y'
+      const maxScale = opts.maxScale ?? 1.06;
+      const maxScaleY = opts.maxScaleY ?? null;
+      const maxScaleX = opts.maxScaleX ?? null;
+      const maxShift = opts.maxShift ?? 5; // px
+      const sigma = opts.sigma ?? 64; // px Gaussian spread
+      const skipSelector = opts.skipSelector || '';
+      const onWave = opts.onWave || null;
+
+      let rafId = null;
+      let lastEvent = null;
+      let activeItems = [];
+
+      const canWave = () =>
+        !isReducedMotion() &&
+        matchMedia('(hover: hover)').matches;
+
+      const resetItems = () => {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        lastEvent = null;
+        const items = activeItems.length ? activeItems : Array.from(container.querySelectorAll(itemSelector));
+        for (const elItem of items) {
+          elItem.style.removeProperty('--dock-scale');
+          elItem.style.removeProperty('--dock-sx');
+          elItem.style.removeProperty('--dock-sy');
+          elItem.style.removeProperty('--dock-tx');
+          elItem.style.removeProperty('--dock-ty');
+          elItem.style.removeProperty('--dock-z');
+        }
+        activeItems = [];
+        if (onWave) onWave(null, []);
+      };
+
+      const applyFrame = () => {
+        rafId = null;
+        if (!lastEvent || !canWave()) return;
+        const e = lastEvent;
+        const nodes = Array.from(container.querySelectorAll(itemSelector));
+        activeItems = nodes;
+        const weights = [];
+        for (const item of nodes) {
+          if (skipSelector && item.matches(skipSelector)) {
+            weights.push(0);
+            continue;
+          }
+          const rect = item.getBoundingClientRect();
+          if (!rect.width || !rect.height) { weights.push(0); continue; }
+          const center = axis === 'x' ? rect.left + rect.width / 2 : rect.top + rect.height / 2;
+          const cursor = axis === 'x' ? e.clientX : e.clientY;
+          const crossDist = axis === 'x'
+            ? Math.max(0, rect.top - e.clientY, e.clientY - rect.bottom)
+            : Math.max(0, rect.left - e.clientX, e.clientX - rect.right);
+          const dist = Math.abs(cursor - center);
+          const w = crossDist > 120 ? 0 : Math.exp(-(dist * dist) / (2 * sigma * sigma));
+          const cleanW = w < 0.015 ? 0 : w;
+          weights.push(cleanW);
+
+          if (cleanW === 0) {
+            item.style.removeProperty('--dock-scale');
+            item.style.removeProperty('--dock-sx');
+            item.style.removeProperty('--dock-sy');
+            item.style.removeProperty('--dock-tx');
+            item.style.removeProperty('--dock-ty');
+            item.style.removeProperty('--dock-z');
+            continue;
+          }
+          if (maxScaleY !== null || maxScaleX !== null) {
+            const sx = 1 + ((maxScaleX ?? 1) - 1) * cleanW;
+            const sy = 1 + ((maxScaleY ?? 1) - 1) * cleanW;
+            item.style.setProperty('--dock-sx', sx.toFixed(4));
+            item.style.setProperty('--dock-sy', sy.toFixed(4));
+          } else {
+            const sc = 1 + (maxScale - 1) * cleanW;
+            item.style.setProperty('--dock-scale', sc.toFixed(4));
+          }
+          const shift = maxShift * cleanW;
+          if (axis === 'x') item.style.setProperty('--dock-ty', `${shift.toFixed(2)}px`);
+          else item.style.setProperty('--dock-tx', `${shift.toFixed(2)}px`);
+          item.style.setProperty('--dock-z', String(1 + Math.round(cleanW * 10)));
+        }
+        if (onWave) onWave(nodes, weights);
+      };
+
+      container.addEventListener('pointermove', e => {
+        if (!canWave()) return;
+        lastEvent = e;
+        if (!rafId) rafId = requestAnimationFrame(applyFrame);
+      }, { passive: true });
+
+      container.addEventListener('pointerleave', resetItems);
+      container.addEventListener('pointercancel', resetItems);
+    }
+
+    function initAppleDockWaves() {
+      // 1. Flow Mode Col 3 (Semicircular Arc + proportional Bezier curve wave glow)
+      attachDockWave(el('flowColTasks'), '.flow-arc-item', {
+        axis: 'y', maxScale: 1.10, maxShift: 8, sigma: 66,
+        onWave: (nodes, weights) => {
+          const svg = el('flowEdgesSvg');
+          if (!svg) return;
+          if (!nodes) {
+            svg.querySelectorAll('path[data-arc-edge]').forEach(p => {
+              p.style.removeProperty('opacity');
+              p.style.removeProperty('stroke-width');
+            });
+            return;
+          }
+          nodes.forEach((node, idx) => {
+            const w = weights[idx] || 0;
+            const arcIdx = node.dataset.arcIdx;
+            if (arcIdx === undefined) return;
+            const edge = svg.querySelector(`path#fedge-t-${CSS.escape(arcIdx)}`);
+            if (!edge) return;
+            if (w > 0.08) {
+              edge.style.opacity = Math.min(1, 0.58 + w * 0.42).toFixed(2);
+              edge.style.strokeWidth = `${(1.25 + w * 1.05).toFixed(2)}px`;
+            } else {
+              edge.style.removeProperty('opacity');
+              edge.style.removeProperty('stroke-width');
+            }
+          });
+        },
+      });
+
+      // 2. Flow Mode Col 2 (Module / Submodule cards)
+      attachDockWave(el('flowColGroups'), '.flow-group-card', {
+        axis: 'y', maxScale: 1.045, maxShift: 5, sigma: 76,
+      });
+
+      // 3. Bottom Floating KPI Dock (Authentic horizontal macOS Dockbar)
+      attachDockWave(el('orbitDock'), '.dock-kpi, #btnDockAlerts', {
+        axis: 'x', maxScale: 1.14, maxShift: -4, sigma: 88,
+      });
+
+      // 4. Top Toolbars (#orbitToolbar & #controls)
+      attachDockWave(el('orbitToolbar'), ':scope > .orbit-mode-switch, :scope > #orbitZoomBadge, :scope > .btn', {
+        axis: 'x', maxScale: 1.10, maxShift: -2, sigma: 76,
+      });
+      attachDockWave(el('controls'), ':scope > .btn', {
+        axis: 'x', maxScale: 1.10, maxShift: -2, sigma: 64,
+      });
+
+      // 5. Vertical Timeline Ruler
+      attachDockWave(el('tlRailList'), '.tl-step-btn', {
+        axis: 'y', maxScale: 1.06, maxShift: 5, sigma: 54,
+      });
+
+      // 6. Sidebar (Views & Modules/Submodules tree)
+      attachDockWave(el('sidebar'), '.nav-item, #sidebarModules .sub-nav-item', {
+        axis: 'y', maxScale: 1.045, maxShift: 4, sigma: 56,
+      });
+
+      // 7. Drawer #selection (15 gradient bars + task list) & #insights & #orbitAlertsList
+      attachDockWave(el('selection'), '.sel-bar-item', {
+        axis: 'y', maxScaleX: 1.015, maxScaleY: 1.45, maxShift: 0, sigma: 22,
+      });
+      attachDockWave(el('selection'), '.sel-task-btn', {
+        axis: 'y', maxScale: 1.035, maxShift: 4, sigma: 52,
+      });
+      attachDockWave(el('insights'), 'button:not(.section-link)', {
+        axis: 'y', maxScale: 1.035, maxShift: 4, sigma: 52,
+      });
+      attachDockWave(el('orbitAlertsList'), '.alert-row', {
+        axis: 'y', maxScale: 1.035, maxShift: 4, sigma: 56,
+      });
+
+      // 8. Pendências Table, Fases & Kanban
+      attachDockWave(el('view-table'), 'tbody tr', {
+        axis: 'y', maxScale: 1.018, maxShift: 3, sigma: 58,
+      });
+      attachDockWave(el('view-phases'), '.phase-row', {
+        axis: 'y', maxScale: 1.025, maxShift: 3, sigma: 56,
+      });
+      attachDockWave(el('view-kanban'), '.kanban-card', {
+        axis: 'y', maxScale: 1.03, maxShift: -2, sigma: 76, skipSelector: '.dragging',
+      });
+    }
+
+    bindOrbit();
+    initAppleDockWaves();
       configureOrbit(true);
       bindEvents();
       startAutoSyncLoop();
