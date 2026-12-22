@@ -150,7 +150,7 @@ Instale e configure o RepoLens neste repositório seguindo skills/repolens/SKILL
 ### Prompt Pronto de 1 Clique — Atualização (projetos que já têm RepoLens)
 
 ```text
-Atualize o RepoLens para a v1.3.0 neste repositório seguindo skills/repolens/SKILL.md:
+Atualize o RepoLens para a v1.4.0 neste repositório seguindo skills/repolens/SKILL.md:
 1. Atualize o visualizador do RepoLens (`git submodule update --remote tools/repolens`, ou copie o novo `repolens.html` caso use instalação avulsa);
 2. Preserve 100% das tasks, status, sub-tasks e notas existentes em todos os `ROADMAP*.md`, adicionando os IDs lógicos `@tl:` faltantes (`@tl:01`, `@tl:02`, ... ou `@tl:1.1`, `@tl:1.2`) em ordem de importância arquitetural (fundação -> core -> módulos principais -> integrações -> backlog);
 3. Atualize o bloco `## Governança do Roadmap (RepoLens)` em `AGENTS.md`, `CLAUDE.md`, `.agent/rules/GEMINI.md`, `.cursor/rules/` ou `.github/copilot-instructions.md` para garantir que futuros agentes incrementem `@tl:` ao criar novas tasks ou submódulos;
