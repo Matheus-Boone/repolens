@@ -59,8 +59,8 @@ flowchart LR
   end
 
   subgraph LENS["repolens.html (Single HTML File — Zero Backend)"]
-    PR["RoadmapDB Parser<br/>Project → @mod → @sub → Phase → Task"]
-    V1["Orbital View"]
+    PR["RoadmapDB Parser<br/>Project → @mod → @sub → Phase → Task (@tl)"]
+    V1["Orbital & Flow Views"]
     V2["Charts & Analytics"]
     V3["Bidirectional Kanban"]
     V4["Pending Table"]
@@ -80,7 +80,7 @@ Project (frontmatter: project)
  └── Main Module (frontmatter: module  OR  inline: @mod:API)
       └── Submodule (inline: @sub:auth  OR  #hashtag)
            └── Phase (heading ## Phase 1 — Foundation)
-                └── Task (- [ ] / - [x] with @status, @prio, @area, @agent, @due, @blocker)
+                └── Task (- [ ] / - [x] with @tl, @status, @prio, @area, @agent, @due, @blocker)
                      └── Sub-tasks (- [x] / - [ ] auto-calculate progress %)
 ```
 
@@ -88,7 +88,13 @@ Project (frontmatter: project)
 
 ---
 
-## Visual Tour (5 Synchronized Views)
+## Visual Tour (Dual Dashboard & Synchronized Views)
+
+### 0. Dual Dashboard (`Orbital` + `Flow`), Big Bang Motion & AI Logical Timeline (`@tl:`)
+- **Orbital Radial Constellation:** physics-driven **Big Bang** radial expansion from the project core on first load, **`Replay`** button, and Timeline steps, paired with smooth cubic ease-out **camera zoom** (`animateViewTo`) and subtle **Ambient Living System** motion loops (automatically paused on inactive tabs, toggleable in `Graph` settings, and compliant with `prefers-reduced-motion`).
+- **Horizontal Flow Tree (`[Orbital | Flow]`):** 3-column architectural drill-down (**Modules | Submodules | Phases | Status**, defaulting to **Modules** at Project level) connected by semantic Bezier curves.
+- **AI Logical Timeline (`@tl:`):** vertical milestone ruler anchored to the left edge (`2×` default speed, `1×`/`2×`/`4×`, Play/Pause, scrubber) driven by logical `@tl:01`, `@tl:02`, `@tl:1.1` IDs (with deterministic `tl-auto-01` fallback) — completely decoupled from pre-RepoLens Git commit history.
+- **Floating KPI Dock + Immediate Attention (`Atenção Imediata`) & `#selection` Drawer:** live `tabular-nums` KPI dock with an expandable blocker/critical alert panel, plus a hairline glass right drawer featuring a **gradient bar micro-chart (up to 15 bars)**, `2×2` KPI grid, and quick **View in Flow / Kanban** actions.
 
 ### 1. Overview & Analytics
 Fixed sidebar with a collapsible **Modules & Submodules** tree, continuous metric strip, stacked progress per phase, and proportional status distribution.
@@ -108,7 +114,7 @@ Toggle the breakdown chart across **Submodules | Agents | Areas** to instantly s
 ### 4. Pending Table, Phases Roadmap & Multi-Project PWA
 - **Pending Table:** 1-click **`Pending Only`** toggle, sortable columns, and **CSV / JSON** export.
 - **Phases Roadmap:** executive phase-by-phase breakdown with objectives, completion criteria, and progress bars.
-- **Multi-Project Library & Offline PWA:** connect multiple repositories from one local installation with **Dark / Light Mode** support.
+- **Multi-Project Library, Themes & Offline PWA:** connect multiple repositories from one local installation with **Dark / Light / Catppuccin Mocha** themes and **Theme Studio** custom themes.
 
 ---
 
@@ -122,20 +128,33 @@ RepoLens ships with an official skill at [`skills/repolens/SKILL.md`](skills/rep
    - Inspects your actual repository layout (folders, crates, packages, engines) to map real **Modules (`@mod:`)** and **Submodules (`@sub:`)**.
    - Reads existing roadmaps and docs (`ROADMAP*.md`, `ARCHITECTURE.md`, `ADRs`, `plans/`, `deliveries/`) **without overwriting technical documentation**.
    - Cross-references `git log` to reconcile what is already `[x]` shipped vs. `doing`, `review`, `blocked`, or `backlog`.
+   - Assigns logical AI Timeline IDs (`@tl:01`..`@tl:NN` or `@tl:1.1`, `@tl:1.2`) by architectural importance (*foundation → core → key modules → integrations → backlog*) so the Orbital/Flow Timeline animation works cleanly without pulling pre-RepoLens commits.
    - Standardizes frontmatter, inline tags, and `docs/roadmap.manifest.json`.
 2. **Low-Token Continuous Maintenance:**
-   - On subsequent sessions, the agent never rescans the whole repo — it incrementally updates `- [x]`, `@status:`, and signs deliveries with `` `@agent:<Model Name>` ``.
+   - On subsequent sessions, the agent never rescans the whole repo — it incrementally updates `- [x]`, `@status:`, signs deliveries with `` `@agent:<Model Name>` ``, and increments `@tl:` when adding new tasks or submodules.
 3. **Automatic Governance Contract Across All Agents (`AGENTS.md`, `CLAUDE.md`, `.agent/rules/`, etc.):**
-   - During onboarding, the skill injects a concise ~8-line governance block into your repo's agent instruction files (creating `AGENTS.md` if none exists). Even when RepoLens is installed **once on your machine as a multi-project PWA**, **any AI agent that opens that repository later** keeps the roadmap automatically up to date before closing a task.
+   - During onboarding, the skill injects a concise governance block into your repo's agent instruction files (creating `AGENTS.md` if none exists). Even when RepoLens is installed **once on your machine as a multi-project PWA**, **any AI agent that opens that repository later** keeps the roadmap and `@tl:` timeline automatically up to date before closing a task.
 
-### 1-Click Onboarding Prompt (copy & paste into any AI agent)
+### 1-Click Onboarding / Installation Prompt (any new or existing project)
 
 ```text
-Read skills/repolens/SKILL.md from RepoLens and run the initial onboarding for this repository:
-1. Map real modules (@mod:) and submodules (@sub:) from the codebase structure;
-2. Reconcile existing roadmaps with project docs and git log (without modifying ARCHITECTURE.md, ADRs, or specs);
-3. Standardize frontmatter, inline tags (@mod:, @sub:, @status:, @prio:, @area:, @agent:), and docs/roadmap.manifest.json;
-4. Install the RepoLens continuous governance contract in this repository's agent instruction files (AGENTS.md, CLAUDE.md, .agent/rules/GEMINI.md, .cursor/rules/, or .github/copilot-instructions.md).
+Install and onboard RepoLens in this repository following skills/repolens/SKILL.md:
+1. If RepoLens is not installed yet, add it as a Git submodule at tools/repolens (git submodule add https://github.com/Matheus-Boone/repolens.git tools/repolens) or use the existing standalone RepoLens installation;
+2. Inspect the real codebase structure (folders, workspaces, crates, packages, services) to map genuine Main Modules (@mod:) and Submodules (@sub:);
+3. Reconcile any existing roadmaps with project docs and recent git log without modifying ARCHITECTURE.md, ADRs, or specs (create docs/ROADMAP.md if none exists);
+4. Standardize YAML frontmatter, inline tags (@mod:, @sub:, @status:, @prio:, @area:, @agent:), and assign logical AI Timeline IDs (@tl:01, @tl:02, ... or @tl:1.1, @tl:1.2) ordered by architectural flow (foundation -> core -> key modules -> integrations -> backlog) without relying on pre-RepoLens git history;
+5. Create docs/roadmap.manifest.json and optionally generate roadmap.history.json via `python tools/repolens/history.py . --since-roadmap`;
+6. Install the RepoLens continuous governance block (including @status:, @agent:, and @tl: increment rules) in this repository's agent instruction files (AGENTS.md, CLAUDE.md, .agent/rules/GEMINI.md, .cursor/rules/, or .github/copilot-instructions.md; create AGENTS.md if none exists).
+```
+
+### 1-Click Update Prompt (projects that already use RepoLens)
+
+```text
+Update RepoLens to v1.3.0 in this repository following skills/repolens/SKILL.md:
+1. Update the RepoLens viewer (`git submodule update --remote tools/repolens`, or copy the latest `repolens.html` if installed standalone);
+2. Preserve 100% of existing tasks, statuses, subtasks, and notes across all `ROADMAP*.md` files, adding missing logical AI Timeline IDs (`@tl:01`, `@tl:02`, ... or `@tl:1.1`, `@tl:1.2`) ordered by architectural importance (foundation -> core -> key modules -> integrations -> backlog);
+3. Update the `## Governança do Roadmap (RepoLens)` / RepoLens governance block in `AGENTS.md`, `CLAUDE.md`, `.agent/rules/GEMINI.md`, `.cursor/rules/`, or `.github/copilot-instructions.md` so future agents increment `@tl:` when creating new tasks or submodules;
+4. Optionally refresh `roadmap.history.json` with `python tools/repolens/history.py . --since-roadmap`.
 ```
 
 ---
@@ -162,8 +181,8 @@ color: "#6366f1"
 ## Phase 1 — Foundation
 **Objective:** Ship the core architecture and authentication to production.
 
-- [x] **1.1 Initial setup & Docker** `@sub:Infra & Core` `@prio:high` `@area:infra` `@agent:Gemini 4 Neon`
-- [ ] **1.2 RBAC Authentication** `@sub:Security` `@status:doing` `@prio:critical` `@area:backend` `@agent:Claude Opus 4.5` `@due:2026-12-22`
+- [x] **1.1 Initial setup & Docker** `@sub:Infra & Core` `@prio:high` `@area:infra` `@agent:Gemini 4 Neon` `@tl:01`
+- [ ] **1.2 RBAC Authentication** `@sub:Security` `@status:doing` `@prio:critical` `@area:backend` `@agent:Claude Opus 4.5` `@tl:02` `@due:2026-12-22`
   > Login, secure sessions, and granular role-based permissions.
   - [x] Login screen & credential validation
   - [ ] Route authorization middleware
@@ -189,6 +208,7 @@ color: "#6366f1"
 | :--- | :--- | :--- |
 | `@mod:` | `` `@mod:API` `` | Overrides main module (enables multiple modules inside one `.md` file) |
 | `@sub:` | `` `@sub:Security` `` | Submodule / crate / domain inside the main module |
+| `@tl:` | `` `@tl:01` `` · `` `@tl:1.2` `` | Logical AI Timeline order for Orbital & Flow animations (natural sort, automatic fallback `tl-auto-01` when omitted) |
 | `@status:` | `` `@status:doing` `` | `backlog` · `todo` · `doing` · `review` · `blocked` · `done` |
 | `@prio:` | `` `@prio:critical` `` | `critical` (`critica`) · `high` (`alta`) · `medium` (`media`) · `low` (`baixa`) |
 | `@area:` | `` `@area:backend` `` | Technical discipline (`backend`, `frontend`, `infra`, `ai`, `data`, `ux`, etc.) |

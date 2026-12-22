@@ -1,6 +1,6 @@
 ---
 name: repolens
-description: Inicializa, audita e mantém o RepoLens (Docs-as-a-Database) em qualquer repositório, independente de linguagem ou agente de IA (Antigravity, Claude Code, Codex, Cursor, Windsurf). Executa descoberta inicial de módulos/submódulos (estrutura de código + docs + histórico Git) na primeira instalação e mantém tags `@mod:`, `@sub:`, `@status:`, `@prio:`, `@area:` e `@agent:` sempre sincronizadas.
+description: Inicializa, audita e mantém o RepoLens (Docs-as-a-Database) em qualquer repositório, independente de linguagem ou agente de IA (Antigravity, Claude Code, Codex, Cursor, Windsurf). Executa descoberta inicial de módulos/submódulos (estrutura de código + docs + histórico Git) na primeira instalação e mantém tags `@mod:`, `@sub:`, `@status:`, `@prio:`, `@area:`, `@agent:` e `@tl:` sempre sincronizadas.
 ---
 
 # RepoLens — Skill Oficial (Agnóstica de IA e Linguagem)
@@ -16,9 +16,13 @@ Esta skill ensina **qualquer agente de IA** a configurar e manter o **RepoLens**
 
 Quando o usuário pedir para **"inicializar o RepoLens aqui"** (ou adaptar um projeto existente):
 
-### 1. Instalar o visualizador
-- **Recomendado (submodule):** `git submodule add https://github.com/Matheus-Boone/repolens.git tools/repolens`
-- **Ou clone / arquivo único:** copiar `repolens.html` para `tools/repolens/repolens.html` (ou `docs/repolens.html`).
+### 1. Instalar e abrir o visualizador (Linux / macOS / Windows)
+- **Recomendado (Git Submodule):** `git submodule add https://github.com/Matheus-Boone/repolens.git tools/repolens`
+- **Ou clone / instalação centralizada:** `git clone https://github.com/Matheus-Boone/repolens.git <pasta-repolens>` (ou copiar `repolens.html` para `tools/repolens/repolens.html`).
+- **Como abrir no navegador:**
+  - **Servidor local multiplataforma (recomendado — inclui API Git e Multi-Projeto):** `python tools/repolens/serve.py` (ou `python3` no Linux/macOS).
+  - **Windows (1 clique em segundo plano):** abrir `tools/repolens/RepoLens.pyw`.
+  - **Zero servidor (Chrome/Edge via File System Access API):** abrir `repolens.html` direto no navegador e clicar em **Conectar Pasta `docs/`**.
 
 ### 2. Mapear Módulos (`@mod:`) e Submódulos (`@sub:`) reais do projeto
 Antes de editar qualquer roadmap, inspecione a arquitetura real do repositório para não inventar categorias genéricas:
@@ -52,12 +56,17 @@ color: "#6366f1"
 
 Em cada task:
 ```markdown
-- [ ] **Título objetivo da entrega** `@mod:API` `@sub:vms_recording` `@status:doing` `@prio:critica` `@area:backend` `@agent:Gemini 4 Neon` `@due:2026-12-20`
+- [ ] **Título objetivo da entrega** `@mod:API` `@sub:vms_recording` `@status:doing` `@prio:critica` `@area:backend` `@agent:Gemini 4 Neon` `@tl:04` `@due:2026-12-20`
   > Descrição breve ou critério de aceite (opcional).
   - [x] Sub-task concluída
   - [ ] Sub-task pendente
 ```
 > **Dica para 1 arquivo único com vários módulos (ex.: `ROADMAP-KANBAN.md`):** use `@mod:NomeDoModulo` + `@sub:NomeDoSubmodulo` na mesma linha. O RepoLens cria automaticamente a árvore **Módulo → Submódulo** na sidebar com cores distintas, sem precisar quebrar o roadmap em vários arquivos.
+
+#### Timeline Lógica de IA (`@tl:`) no Onboarding
+A animação de Timeline (Orbital e Modo Fluxo) **não** depende do histórico Git anterior ao RepoLens. Durante o onboarding:
+- Atribua IDs lógicos fictícios `` `@tl:01` ``, `` `@tl:02` ``, ... (ou hierárquicos `` `@tl:1.1` ``, `` `@tl:1.2` ``) a todos os módulos, submódulos e tasks pré-existentes.
+- Ordene pela **importância e fluxo arquitetural** (*fundação/infra → core → módulos principais → integrações → backlog*), garantindo uma narrativa visual fluida e coerente sem nenhum nó quebrando a animação.
 
 Crie `docs/roadmap.manifest.json` apontando para os arquivos de tarefas (evitando incluir arquivos puramente narrativos sem checkboxes):
 ```json
@@ -68,12 +77,12 @@ Crie `docs/roadmap.manifest.json` apontando para os arquivos de tarefas (evitand
 }
 ```
 
-### 4.1 Gerar Histórico Git Inicial (Custo Zero de Tokens)
-Para popular o card **Últimos Ajustes** (e a timeline futura) com o histórico anterior à primeira abertura **sem gastar tokens lendo o repositório inteiro**, execute o extrator determinístico:
+### 4.1 Gerar Histórico Git Técnico (Custo Zero de Tokens)
+Para popular a aba técnica **Git & Timeline**, o card **Últimos Ajustes** e diffs pós-onboarding **sem gastar tokens lendo o repositório inteiro**, execute o extrator determinístico:
 ```bash
-python tools/repolens/history.py .
+python tools/repolens/history.py . --since-roadmap
 ```
-*(Ou `python E:\tools\repolens\history.py .` quando usar a instalação central.)* Isso gera `roadmap.history.json` na mesma pasta dos `ROADMAP*.md` a partir dos commits do Git em ~1 segundo.
+*(Ou `python <caminho-do-repolens>/history.py . --since-roadmap` quando usar uma instalação centralizada; sem `--since-roadmap`, commits anteriores ao primeiro `ROADMAP*.md` permanecem marcados com `"preRoadmap": true`.)* Isso gera `roadmap.history.json` na mesma pasta dos `ROADMAP*.md` em ~1 segundo. A animação da Visão Orbital/Fluxo usa exclusivamente `@tl:`.
 
 ### 5. Instalar o Contrato de Manutenção Contínua (Obrigatório — Agnóstico de Agente)
 Para garantir que **qualquer agente de IA futuro** (Gemini, Claude Code, Codex, Cursor, Copilot) mantenha o roadmap sempre sincronizado com a realidade do código sem o usuário precisar lembrar:
@@ -87,7 +96,7 @@ Para garantir que **qualquer agente de IA futuro** (Gemini, Claude Code, Codex, 
 - **Antes de iniciar** uma entrega relevante: marque `` `@status:doing` `` e assine `` `@agent:<Seu Modelo>` ``.
 - **Ao concluir** uma entrega (antes do commit/encerramento): marque `- [x]`, atualize as sub-tasks e mantenha `` `@agent:<Seu Modelo>` ``.
 - **Ao encontrar bloqueio:** marque `` `@status:blocked` `` + `` `@blocker:<motivo>` ``.
-- **Ao criar novas tasks:** inclua `` `@mod:` ``, `` `@sub:` ``, `` `@prio:` ``, `` `@area:` `` e `` `@agent:` ``.
+- **Ao criar novas tasks/submódulos:** inclua `` `@mod:` ``, `` `@sub:` ``, `` `@prio:` ``, `` `@area:` ``, `` `@agent:` `` e incremente `` `@tl:` `` sequencialmente (ex.: `@tl:08`, `@tl:09` ou `@tl:2.1`) para manter a Timeline Lógica sempre íntegra.
 - **Proteção da branch principal (`main`/`master`):** nunca executar `git push --force` (`-f`), `git reset --hard` sobre commits já enviados ou exclusão da branch principal; em repositórios públicos ou GitHub Pro, ativar o Ruleset `Protect default branch` bloqueando `deletion` e `non_fast_forward`.
 - **Definição de pronto:** nenhuma entrega relevante está concluída enquanto o roadmap não refletir o estado real do código.
 ```
@@ -101,12 +110,14 @@ Depois do onboarding inicial, **não reescaneie o repositório inteiro**:
 2. **Ao iniciar uma task:** atualize para `` `@status:doing` ``.
 3. **Ao concluir uma entrega:** marque `- [x]` (e marque as sub-tasks concluídas com `- [x]`).
 4. **Ao encontrar impedimento:** marque `` `@status:blocked` `` e adicione `` `@blocker:Descrição curta` ``.
+5. **Ao criar novas tasks ou submódulos:** incremente `` `@tl:` `` a partir do maior ID existente (ex.: `@tl:12` ou `@tl:2.3`) para que a nova entrega entre na posição correta da animação Orbital/Fluxo.
 
 ### Referência Rápida de Tags
 | Tag | Valores |
 | :--- | :--- |
 | `@mod:` / `@module:` | Módulo Principal (sobrescreve `module:` do frontmatter) |
 | `@sub:` / `@submodule:` | Submódulo / crate / domínio dentro do Módulo Principal |
+| `@tl:` | Ordem na Timeline Lógica de IA (`01`, `02`, `1.1`, `1.2`) |
 | `@status:` | `backlog` \| `todo` \| `doing` \| `review` \| `blocked` \| `done` |
 | `@prio:` | `critica` \| `alta` \| `media` \| `baixa` |
 | `@area:` | `backend` \| `frontend` \| `infra` \| `ia` \| `dados` \| `ux` \| `mobile` \| `qa` |
@@ -114,3 +125,29 @@ Depois do onboarding inicial, **não reescaneie o repositório inteiro**:
 | `@due:` | Data ISO `YYYY-MM-DD` |
 | `@blocker:` | Motivo curto do bloqueio |
 | `@est:` | Estimativa livre (ex.: `4h`, `2d`) |
+
+---
+
+## Fase C — Protocolo e Prompt de Atualização (Projetos que já usam RepoLens)
+
+Quando o usuário pedir para **"atualizar o RepoLens"** em um projeto que já possui `docs/ROADMAP*.md`:
+1. **Atualizar o visualizador:**
+   - Se instalado como submodule: `git submodule update --remote tools/repolens`
+   - Se instalado de forma centralizada: `git -C <pasta-repolens> pull`
+   - Se copiado avulso: substituir `repolens.html` pela versão mais recente.
+2. **Backfill de `@tl:` preservando 100% do conteúdo:**
+   - Leia todos os `ROADMAP*.md` sem apagar nem reordenar tasks ou históricos existentes.
+   - Adicione IDs lógicos `@tl:01`, `@tl:02`, ... (ou hierárquicos `@tl:1.1`, `@tl:1.2`) nas tasks que ainda não possuem `@tl:`, seguindo a importância/fluxo arquitetural (*fundação → core → módulos principais → integrações → backlog*).
+3. **Atualizar o Contrato de Governança:**
+   - Revise `AGENTS.md`, `CLAUDE.md`, `.agent/rules/GEMINI.md`, `.cursor/rules/` ou `.github/copilot-instructions.md` garantindo que a regra de incremento de `@tl:` ao criar novas tasks/submódulos esteja presente.
+4. **Atualizar histórico técnico (opcional):**
+   - Execute `python tools/repolens/history.py . --since-roadmap` (ou via `<pasta-repolens>/history.py`).
+
+### Prompt de Atualização de 1 Clique
+```text
+Atualize o RepoLens neste repositório seguindo a Fase C de skills/repolens/SKILL.md:
+1. Atualize o visualizador (`git submodule update --remote tools/repolens` ou substitua `repolens.html` pela versão mais recente);
+2. Preserve 100% das tasks e sub-tasks existentes nos `ROADMAP*.md`, adicionando `@tl:` faltantes em ordem arquitetural (fundação -> core -> módulos principais -> integrações -> backlog);
+3. Atualize o bloco `## Governança do Roadmap (RepoLens)` nos arquivos de instrução de agentes incluindo o incremento de `@tl:`;
+4. Opcionalmente, atualize `roadmap.history.json` com `--since-roadmap`.
+```

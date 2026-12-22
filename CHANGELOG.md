@@ -1,5 +1,12 @@
 # RepoLens 1.3.0
 
+- **Dual Dashboard (`[Orbital | Fluxo]`):** novo modo **Árvore de Fluxo Horizontal** em 3 colunas com agrupamento **`Módulos | Submódulos | Fases | Status`** (padrão `Módulos` no nível Projeto), curvas Bezier semânticas animadas e drill-down direto da Visão Orbital ou do drawer `#selection`.
+- **Expansão Física Big Bang + Botão `Replay`:** motor `requestAnimationFrame` 60fps que expande fisicamente órbita principal, módulos e submódulos a partir do núcleo `(0, 0)` na primeira carga, no botão **`Replay`** e a cada passo da Timeline, com respeito a `prefers-reduced-motion`.
+- **Ambient Living System & Zoom Suave de Câmera:** loops sutis contínuos (com pausa automática em aba inativa e toggle `Animação em loop` em `Grafo`) e interpolação suave de câmera (`animateViewTo`) ao focar hubs/nós, mantendo câmera estável durante a reprodução da Timeline.
+- **Timeline Lógica de IA (`@tl:`):** nova tag inline `@tl:01`, `@tl:02`, `@tl:1.1` (com fallback determinístico `tl-auto-01` quando omitida) conduzindo a **régua vertical de Timeline** na lateral esquerda com velocidade padrão **`2×`** (`1×`/`2×`/`4×`), 100% desacoplada de commits Git pré-RepoLens.
+- **Dock Flutuante de KPIs + Atenção Imediata & Drawer `#selection`:** dock inferior glassmórfico com 4 KPIs em `tabular-nums` animados, painel expansível de bloqueios/críticas e drawer direito remodelado com **gráfico de no máximo 15 barras em degradê**, grid `2×2` de KPIs e ações **Ver em Fluxo / Kanban**.
+- **Extrator Git (`history.py --since-roadmap`):** suporte a `@tl:`, campo `firstRoadmapTs`, marcação `"preRoadmap": true|false` em commits de código e nós do Git Graph, e flag opcional `--since-roadmap` para filtrar eventos anteriores ao primeiro `ROADMAP*.md`.
+- **Documentação, Skills e Prompts de 1 Clique:** prompts revisados de **Instalação/Onboarding** e **Atualização** (EN e PT-BR) em `README.md`, `README.pt-BR.md`, `ROADMAP_SPEC.md` e `skills/repolens/SKILL.md` (100% portável entre Linux/macOS/Windows).
 - **Tema Catppuccin Mocha (Conforto Ocular):** 3ª variante nativa com superfícies azul-acinzentadas quentes (`#1e1e2e`), texto suave (`#cdd6f4`) e tons pastéis para status e prioridades.
 - **Theme Studio (Temas Personalizados):** modal completo de Aparência para criar, editar, duplicar, excluir e exportar/importar temas (`.json`), com preview ao vivo, derivação automática de tons e contraste a partir de 5 cores essenciais, seeds prontos (Mocha, Obsidian, Dracula, Zinc Dark, Light) e seção avançada de cores semânticas.
 - **Gráficos dinâmicos:** `Chart.js` e `meta[name="theme-color"]` leem automaticamente os tokens CSS do tema ativo.
@@ -7,7 +14,7 @@
 - **Painel de Personalização do Grafo (estilo Obsidian):** controles salvos no `localStorage` para fade de rótulos por zoom, tamanho dos nós, espessura das linhas, ocultar 100% concluídos, anéis de órbita dos módulos, anel tracejado da órbita principal (com toggle e slider de opacidade, padrão `35%`) e frações.
 - **Grupos de Cores Automatizados:** modos *Módulo*, *Saúde / Risco*, *Agente IA (`@agent:`)*, *Área técnica* e *Grupos personalizados* com auto-geração de regras, legenda interativa e destaque por clique.
 - **Funções Interativas na Visão Orbital:** Local Graph em 3º nível (expandir tasks individuais como micro-satélites via botão ou `Alt+Clique`), física configurável (repulsão e rigidez da órbita), fixação de nós (Pin / `Shift+Soltar`) e Timelapse cronológico do projeto (`Play/Pause`, scrubber e velocidades `1×`/`2×`/`4×`).
-- **PWA (`sw.js` v1.3.0):** cache atualizado para a nova versão.
+- **PWA (`sw.js` v1.3.0-r2):** cache atualizado para a release final `v1.3.0`.
 
 # RepoLens 1.0.1
 
