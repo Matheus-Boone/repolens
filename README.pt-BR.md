@@ -119,22 +119,56 @@ Alterne o gráfico entre **Submódulos | Agentes | Áreas** para enxergar imedia
 
 ---
 
-## Skill Oficial Embarcada (`skills/repolens/SKILL.md`)
+## Skills Oficiais Embarcadas (`skills/repolens/` & `skills/repolens-global/`)
 
-O RepoLens já acompanha uma **Skill padrão agnóstica de IA** em [`skills/repolens/SKILL.md`](skills/repolens/SKILL.md) pronta para usar no Antigravity, Claude Code, Codex, Cursor ou qualquer outro agente.
+O RepoLens acompanha duas **Skills oficiais agnósticas de IA** prontas para usar no Antigravity, Claude Code, Codex, Cursor, Windsurf ou qualquer outro agente:
 
-### Como a Skill funciona na prática
+- **[`skills/repolens-global/SKILL.md`](skills/repolens-global/SKILL.md) (Skill Universal de Configuração Global):** ensina e entrega o **Prompt Universal** para configurar qualquer agente **de modo global na máquina** — criando a skill global `repolens` e a regra permanente que obriga o agente a chamá-la ao final de **todo planejamento** e ao final de **toda entrega**, mantendo o RepoLens e a documentação sempre atualizados.
+- **[`skills/repolens/SKILL.md`](skills/repolens/SKILL.md) (Skill Operacional de Repositório):** protocolo completo de onboarding inicial, manutenção contínua com baixo custo de tokens e atualização de projetos existentes.
 
-1. **Onboarding Inicial (executado 1 única vez ao instalar em um projeto):**
+### Como funciona na prática
+
+1. **Configuração Global do Agente (executada 1 única vez na máquina):**
+   - Cria a skill global `repolens` no diretório global de skills do seu agente (Antigravity, Claude Code, Codex, Cursor, Windsurf, Copilot, etc.) e adiciona a regra global permanente (sem sobrescrever regras existentes).
+   - Garante que **todo planejamento** e **toda entrega** em qualquer projeto com RepoLens invoquem automaticamente a skill `repolens` para manter roadmaps (`@tl:`, `@status:`, `@agent:`) e documentação sempre sincronizados.
+2. **Onboarding Inicial (executado 1 única vez ao instalar em um projeto):**
    - Inspeciona a estrutura real do repositório (pastas, crates, pacotes, engines) para mapear os **Módulos (`@mod:`)** e **Submódulos (`@sub:`)** fiéis à arquitetura do projeto.
    - Lê os roadmaps e documentações existentes (`ROADMAP*.md`, `ARCHITECTURE.md`, `ADRs`, `plans/`, `deliveries/`) **sem destruir nem reescrever a documentação técnica**.
    - Cruza com o histórico real do Git (`git log`) para reconciliar o que já está `[x]` concluído versus o que está em andamento, em revisão ou pendente.
    - Atribui IDs lógicos de Timeline (`@tl:01`..`@tl:NN` ou `@tl:1.1`, `@tl:1.2`) por importância arquitetural (*fundação → core → módulos principais → integrações → backlog*) para a animação Orbital/Fluxo funcionar sem depender de commits pré-RepoLens.
    - Padroniza o frontmatter, aplica as tags e gera `docs/roadmap.manifest.json`.
-2. **Manutenção Contínua (baixo custo de tokens nas sessões seguintes):**
-   - O agente não reescaneia o repositório inteiro: apenas atualiza incrementalmente `- [x]`, `@status:`, assina cada entrega com `` `@agent:<Nome do Modelo>` `` e incrementa `@tl:` ao criar novas tasks ou submódulos.
-3. **Contrato Automático em Todos os Agentes (`AGENTS.md`, `CLAUDE.md`, `.agent/rules/`, etc.):**
-   - No onboarding inicial, a skill injeta um contrato curto nos arquivos de instrução de agentes do repositório (criando `AGENTS.md` se não existir nenhum). Assim, mesmo com o RepoLens instalado **1 única vez no seu HD (PWA / Multi-Projeto)**, **qualquer agente que abrir aquele projeto no futuro** mantém o roadmap e a timeline `@tl:` atualizados automaticamente antes de encerrar qualquer entrega.
+3. **Manutenção Contínua & Contrato Automático (`AGENTS.md`, `CLAUDE.md`, `.agent/rules/`, etc.):**
+   - O agente nunca reescaneia o repositório inteiro nas sessões seguintes: apenas atualiza incrementalmente `- [x]`, `@status:`, `@agent:`, incrementa `@tl:` e sincroniza a documentação afetada ao final de cada planejamento e entrega.
+
+### Prompt Universal — Configuração Global do Agente (1 única vez por máquina/agente)
+
+> Recomendado para **todo mundo que já usa o RepoLens ou vai instalar o RepoLens**. Cole este prompt no seu agente de IA para criar a skill global `repolens` e configurar o acionamento automático ao final de todo planejamento e de toda entrega (especificação completa em [`skills/repolens-global/SKILL.md`](skills/repolens-global/SKILL.md)):
+
+```text
+Configure meu ambiente de IA de modo GLOBAL nesta máquina para trabalhar sempre com o RepoLens (Docs-as-a-Database — https://github.com/Matheus-Boone/repolens), seguindo obrigatoriamente estas etapas sem apagar nem sobrescrever minhas regras ou skills existentes:
+
+1. IDENTIFICAR O AMBIENTE GLOBAL DO AGENTE:
+   - Detecte automaticamente qual agente/IDE você é (Antigravity/Gemini, Claude Code, OpenAI Codex, Cursor, Windsurf, GitHub Copilot, Cline/Roo Code ou similar) e localize o diretório GLOBAL de skills e o arquivo GLOBAL de regras permanentes da máquina.
+
+2. CRIAR A SKILL GLOBAL `repolens` (`<dir-global-skills>/repolens/SKILL.md`):
+   - Crie (ou atualize de forma idempotente) a skill global `repolens` com o protocolo completo de manutenção do RepoLens e da documentação:
+     - Detectar repositórios com RepoLens (`docs/ROADMAP*.md`, `ROADMAP*.md`, `docs/roadmap.manifest.json`, `tools/repolens`) e suportar onboarding completo quando solicitado;
+     - Seguir o padrão Docs-as-a-Database: frontmatter YAML (`project`, `module`, `color`, preservando `kanban-plugin: board`), checkboxes `- [ ]` / `- [x]`, sub-tasks e tags inline (`@mod:`, `@sub:`, `@tl:`, `@status:`, `@prio:`, `@area:`, `@agent:<Nome Legível do Modelo>`, `@due:`, `@blocker:`, `@est:`);
+     - Aplicar e incrementar sequencialmente a Timeline Lógica (`@tl:`) em novas tasks/submódulos (ordem arquitetural no onboarding: fundação -> core -> módulos principais -> integrações -> backlog);
+     - Ao final de TODO PLANEJAMENTO: registrar/atualizar fases, `@mod:`, `@sub:`, tasks, sub-tasks, `@prio:`, `@area:`, `@agent:` e `@tl:` sequencial no `ROADMAP*.md` e sincronizar a documentação de planejamento sem destruir ADRs ou históricos;
+     - Ao final de TODA ENTREGA: marcar `- [x]` em tasks e sub-tasks, atualizar `@status:` / `@blocker:`, assinar `@agent:<Nome Legível do Modelo>`, registrar follow-ups com `@tl:` incrementado, atualizar `roadmap.manifest.json`/`roadmap.history.json` (`history.py . --since-roadmap`) quando aplicável e atualizar a documentação do projeto impactada (`README.md`, `CHANGELOG.md`, `docs/`) preservando ADRs e históricos;
+     - Operar de forma incremental após o onboarding (baixo custo de tokens) e nunca executar `git push --force` ou `git reset --hard` destrutivo em `main`/`master`.
+
+3. REGISTRAR A REGRA GLOBAL PERMANENTE (AUTO-ACIONAMENTO DA SKILL):
+   - Anexe (sem sobrescrever regras existentes) a seção `## Governança Global — RepoLens & Documentação` no arquivo global de regras do agente, exigindo invocar/executar a skill global `repolens`:
+     1. Ao iniciar uma tarefa relevante (`@status:doing` + `@agent:<Seu Modelo>`);
+     2. Ao final de TODO planejamento (arquitetura, spec, sprint ou plano técnico);
+     3. Ao final de TODA entrega (feature, bugfix, refatoração, release ou PR).
+   - Defina como DoD Global que nenhum planejamento e nenhuma entrega estão concluídos enquanto o RepoLens (`ROADMAP*.md`) e a documentação correspondente não refletirem fielmente o estado real do repositório.
+
+4. VALIDAÇÃO FINAL:
+   - Confirme que a skill global e a regra global foram salvas corretamente sem remover configurações anteriores e informe exatamente os caminhos criados/atualizados.
+```
 
 ### Prompt Pronto de 1 Clique — Instalação / Onboarding (qualquer projeto)
 

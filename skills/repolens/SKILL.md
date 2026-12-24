@@ -9,6 +9,7 @@ Esta skill ensina **qualquer agente de IA** a configurar e manter o **RepoLens**
 
 - **Repositório oficial:** `https://github.com/Matheus-Boone/repolens`
 - **Live Demo:** `https://matheus-boone.github.io/repolens/`
+- **Configuração Global do Agente (Skill Universal):** [`skills/repolens-global/SKILL.md`](../repolens-global/SKILL.md) — use quando quiser configurar qualquer agente de IA globalmente na máquina para chamar esta skill ao final de todo planejamento e de toda entrega.
 
 ---
 
@@ -93,24 +94,23 @@ Para garantir que **qualquer agente de IA futuro** (Gemini, Claude Code, Codex, 
 ```markdown
 ## Governança do Roadmap (RepoLens)
 - Fonte única da verdade: `docs/ROADMAP.md` (ou `docs/ROADMAP-KANBAN.md`).
+- **Acionamento Obrigatório da Skill `repolens`:** chame a skill `repolens` ao final de **todo planejamento** e ao final de **toda entrega** para manter o RepoLens e a documentação do projeto sempre atualizados.
 - **Antes de iniciar** uma entrega relevante: marque `` `@status:doing` `` e assine `` `@agent:<Seu Modelo>` ``.
-- **Ao concluir** uma entrega (antes do commit/encerramento): marque `- [x]`, atualize as sub-tasks e mantenha `` `@agent:<Seu Modelo>` ``.
+- **Ao final de todo planejamento:** registre/atualize no roadmap as novas fases, `@mod:`, `@sub:`, tasks, sub-tasks, `@prio:`, `@area:`, `@agent:` e incremente `` `@tl:` `` sequencialmente, mantendo os documentos de plano sincronizados (sem sobrescrever ADRs ou históricos).
+- **Ao final de toda entrega** (antes do commit/encerramento): marque `- [x]`, atualize as sub-tasks, mantenha `` `@agent:<Seu Modelo>` ``, registre eventuais follow-ups com `` `@tl:` `` incrementado e atualize a documentação do projeto impactada (`README.md`, `CHANGELOG.md`, `docs/`).
 - **Ao encontrar bloqueio:** marque `` `@status:blocked` `` + `` `@blocker:<motivo>` ``.
-- **Ao criar novas tasks/submódulos:** inclua `` `@mod:` ``, `` `@sub:` ``, `` `@prio:` ``, `` `@area:` ``, `` `@agent:` `` e incremente `` `@tl:` `` sequencialmente (ex.: `@tl:08`, `@tl:09` ou `@tl:2.1`) para manter a Timeline Lógica sempre íntegra.
 - **Proteção da branch principal (`main`/`master`):** nunca executar `git push --force` (`-f`), `git reset --hard` sobre commits já enviados ou exclusão da branch principal; em repositórios públicos ou GitHub Pro, ativar o Ruleset `Protect default branch` bloqueando `deletion` e `non_fast_forward`.
-- **Definição de pronto:** nenhuma entrega relevante está concluída enquanto o roadmap não refletir o estado real do código.
+- **Definição de pronto:** nenhum planejamento e nenhuma entrega relevante estão concluídos enquanto o roadmap e a documentação correspondente não refletirem o estado real do código.
 ```
 
 ---
 
 ## Fase B — Manutenção Contínua (Baixo custo de tokens — todas as sessões futuras)
 
-Depois do onboarding inicial, **não reescaneie o repositório inteiro**:
-1. **Assinatura obrigatória do Agente (`@agent:`):** sempre que criar, assumir (`doing`), revisar (`review`) ou concluir (`done`) uma task, registre `` `@agent:<Nome Legível do Modelo>` `` (ex.: `Gemini 4 Neon`, `Claude Opus 4.5`, `Claude Sonnet 4.5`, `GPT-5`).
-2. **Ao iniciar uma task:** atualize para `` `@status:doing` ``.
-3. **Ao concluir uma entrega:** marque `- [x]` (e marque as sub-tasks concluídas com `- [x]`).
-4. **Ao encontrar impedimento:** marque `` `@status:blocked` `` e adicione `` `@blocker:Descrição curta` ``.
-5. **Ao criar novas tasks ou submódulos:** incremente `` `@tl:` `` a partir do maior ID existente (ex.: `@tl:12` ou `@tl:2.3`) para que a nova entrega entre na posição correta da animação Orbital/Fluxo.
+Depois do onboarding inicial, **não reescaneie o repositório inteiro** — invoque esta skill de forma incremental em três momentos-chave:
+1. **Ao iniciar uma task relevante:** atualize para `` `@status:doing` `` e assine `` `@agent:<Nome Legível do Modelo>` `` (ex.: `Gemini 4 Neon`, `Claude Opus 4.5`, `Claude Sonnet 4.5`, `GPT-5`).
+2. **Ao final de todo planejamento (arquitetura, spec, sprint ou plano técnico):** adicione/refine as fases, módulos (`@mod:`), submódulos (`@sub:`), tasks (`- [ ]`) e sub-tasks planejadas com `@prio:`, `@area:`, `@agent:` e `` `@tl:` `` incrementado a partir do maior ID existente (ex.: `@tl:12` ou `@tl:2.3`), sincronizando a documentação de planejamento sem destruir ADRs ou históricos.
+3. **Ao final de toda entrega (feature, bugfix, refatoração, release ou PR):** marque `- [x]` nas tasks e sub-tasks concluídas, atualize `@status:` (`done`, `review`, ou `blocked` + `` `@blocker:Descrição curta` ``), mantenha `` `@agent:<Nome Legível do Modelo>` ``, registre eventuais pendências descobertas com `@tl:` incrementado, atualize `roadmap.history.json` (`history.py . --since-roadmap`) quando disponível e atualize a documentação do projeto impactada pela entrega (`README.md`, `CHANGELOG.md`, guias em `docs/`).
 
 ### Referência Rápida de Tags
 | Tag | Valores |

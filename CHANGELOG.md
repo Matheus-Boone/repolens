@@ -1,3 +1,10 @@
+# RepoLens 1.4.2
+
+- **Skill Universal de Configuração Global (`skills/repolens-global/SKILL.md`):** nova skill agnóstica de IA que entrega o **Prompt Universal** (PT-BR e EN), mapa de caminhos globais por agente (Antigravity, Claude Code, Codex, Cursor, Windsurf, GitHub Copilot, Cline/Roo Code) e modelos idempotentes de skill + regra global para manter RepoLens e documentação sempre atualizados.
+- **Auto-Sincronização ao Final de Todo Planejamento e de Toda Entrega:** atualização do contrato de governança e da Fase B em `skills/repolens/SKILL.md` para acionar a skill `repolens` obrigatoriamente ao iniciar tarefas relevantes, ao final de todo planejamento e ao final de toda entrega.
+- **Documentação (`README.md` e `README.pt-BR.md`):** adição do **Prompt Universal — Configuração Global do Agente** em destaque ao lado dos prompts de onboarding e atualização.
+- **PWA (`sw.js` v1.4.2):** cache atualizado para a patch release `v1.4.2`.
+
 # RepoLens 1.4.1
 
 - **Redesign Cinematográfico do Modo Fluxo:** palco 3 colunas totalmente centralizado, **Orbe Circular 4 camadas** (`280×280px`) com espectrograma radial de 80 raios, contraste de palco na Coluna 2 com **feixe duplo** e **flare radiante em 3 camadas**, e **Arco Semi-Circular profundo** na Coluna 3 com anel duplo luminoso, micro-medidor colorido de 3 pontos, partículas assíncronas e paginação suave (`▲ 1–15 ▼`).

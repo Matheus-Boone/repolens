@@ -119,22 +119,56 @@ Toggle the breakdown chart across **Submodules | Agents | Areas** to instantly s
 
 ---
 
-## Official AI-Agnostic Skill (`skills/repolens/SKILL.md`)
+## Official AI-Agnostic Skills (`skills/repolens/` & `skills/repolens-global/`)
 
-RepoLens ships with an official skill at [`skills/repolens/SKILL.md`](skills/repolens/SKILL.md) designed for Antigravity, Claude Code, Codex, Cursor, Windsurf, or any other agent.
+RepoLens ships with two official **AI-agnostic skills** ready for Antigravity, Claude Code, Codex, Cursor, Windsurf, GitHub Copilot, or any other coding agent:
 
-### How the Skill works
+- **[`skills/repolens-global/SKILL.md`](skills/repolens-global/SKILL.md) (Universal Global Agent Setup Skill):** provides the **Universal Prompt** to configure any AI agent **globally on your machine** — creating the global `repolens` skill and registering a permanent global rule that invokes it at the end of **every planning phase** and **every delivery**, keeping both RepoLens and project documentation permanently up to date.
+- **[`skills/repolens/SKILL.md`](skills/repolens/SKILL.md) (Repository Operational Skill):** complete protocol for one-time project onboarding, low-token continuous maintenance, and updating existing RepoLens projects.
 
-1. **One-Time Project Onboarding:**
+### How it works
+
+1. **Global Agent Setup (one-time per machine / agent):**
+   - Creates the global `repolens` skill in your agent's global skills directory (Antigravity, Claude Code, Codex, Cursor, Windsurf, Copilot, etc.) and appends a permanent global rule (without overwriting existing rules).
+   - Guarantees that **every planning phase** and **every delivery** in any RepoLens repository automatically invokes the `repolens` skill to sync roadmaps (`@tl:`, `@status:`, `@agent:`) and project documentation.
+2. **One-Time Project Onboarding:**
    - Inspects your actual repository layout (folders, crates, packages, engines) to map real **Modules (`@mod:`)** and **Submodules (`@sub:`)**.
    - Reads existing roadmaps and docs (`ROADMAP*.md`, `ARCHITECTURE.md`, `ADRs`, `plans/`, `deliveries/`) **without overwriting technical documentation**.
    - Cross-references `git log` to reconcile what is already `[x]` shipped vs. `doing`, `review`, `blocked`, or `backlog`.
    - Assigns logical AI Timeline IDs (`@tl:01`..`@tl:NN` or `@tl:1.1`, `@tl:1.2`) by architectural importance (*foundation → core → key modules → integrations → backlog*) so the Orbital/Flow Timeline animation works cleanly without pulling pre-RepoLens commits.
    - Standardizes frontmatter, inline tags, and `docs/roadmap.manifest.json`.
-2. **Low-Token Continuous Maintenance:**
-   - On subsequent sessions, the agent never rescans the whole repo — it incrementally updates `- [x]`, `@status:`, signs deliveries with `` `@agent:<Model Name>` ``, and increments `@tl:` when adding new tasks or submodules.
-3. **Automatic Governance Contract Across All Agents (`AGENTS.md`, `CLAUDE.md`, `.agent/rules/`, etc.):**
-   - During onboarding, the skill injects a concise governance block into your repo's agent instruction files (creating `AGENTS.md` if none exists). Even when RepoLens is installed **once on your machine as a multi-project PWA**, **any AI agent that opens that repository later** keeps the roadmap and `@tl:` timeline automatically up to date before closing a task.
+3. **Low-Token Continuous Maintenance & Local Governance (`AGENTS.md`, `CLAUDE.md`, `.agent/rules/`, etc.):**
+   - On subsequent sessions, the agent never rescans the whole repo — it incrementally updates `- [x]`, `@status:`, signs deliveries with `` `@agent:<Model Name>` ``, increments `@tl:`, and syncs affected docs after every plan and delivery.
+
+### Universal Prompt — Global Agent Setup (run once per machine / AI agent)
+
+> Recommended for **everyone already using RepoLens or about to install RepoLens**. Paste this prompt into your AI agent to create the global `repolens` skill and enforce automatic invocation at the end of every planning phase and every delivery (full guide in [`skills/repolens-global/SKILL.md`](skills/repolens-global/SKILL.md)):
+
+```text
+Configure my AI environment GLOBALLY on this machine to always work with RepoLens (Docs-as-a-Database — https://github.com/Matheus-Boone/repolens), following these mandatory steps without deleting or overwriting any of my existing rules or skills:
+
+1. DETECT THE AGENT'S GLOBAL ENVIRONMENT:
+   - Automatically detect which AI agent/IDE you are (Antigravity/Gemini, Claude Code, OpenAI Codex, Cursor, Windsurf, GitHub Copilot, Cline/Roo Code, or similar) and locate the machine's GLOBAL skills directory and GLOBAL permanent rules file.
+
+2. CREATE THE GLOBAL `repolens` SKILL (`<global-skills-dir>/repolens/SKILL.md`):
+   - Create (or idempotently update) the global `repolens` skill containing the complete protocol to keep RepoLens and project documentation synchronized:
+     - Auto-detect RepoLens repositories (`docs/ROADMAP*.md`, `ROADMAP*.md`, `docs/roadmap.manifest.json`, `tools/repolens`) and support full onboarding when requested;
+     - Follow the Docs-as-a-Database standard: YAML frontmatter (`project`, `module`, `color`, preserving `kanban-plugin: board`), `- [ ]` / `- [x]` checkboxes, sub-tasks, and backticked inline tags (`@mod:`, `@sub:`, `@tl:`, `@status:`, `@prio:`, `@area:`, `@agent:<Readable Model Name>`, `@due:`, `@blocker:`, `@est:`);
+     - Apply and sequentially increment the Logical AI Timeline (`@tl:`) for new tasks/submodules (architectural order during onboarding: foundation -> core -> key modules -> integrations -> backlog);
+     - At the end of EVERY PLANNING PHASE: add/update planned phases, `@mod:`, `@sub:`, tasks, sub-tasks, `@prio:`, `@area:`, `@agent:`, and sequential `@tl:` in `ROADMAP*.md` and sync planning docs without destroying ADRs or history;
+     - At the end of EVERY DELIVERY: check off `- [x]` on completed tasks/sub-tasks, update `@status:` / `@blocker:`, sign `@agent:<Readable Model Name>`, log newly discovered follow-ups with incremented `@tl:`, refresh `roadmap.manifest.json`/`roadmap.history.json` (`history.py . --since-roadmap`) when applicable, and update affected project docs (`README.md`, `CHANGELOG.md`, `docs/`) while preserving ADRs and history;
+     - Operate incrementally after onboarding (low token cost) and never run destructive `git push --force` or `git reset --hard` on `main`/`master`.
+
+3. REGISTER THE GLOBAL PERMANENT RULE (AUTO-INVOCATION):
+   - Append (without overwriting existing rules) a `## Global Governance — RepoLens & Documentation` section to the agent's global rules file requiring invocation of the global `repolens` skill:
+     1. When starting any significant task (`@status:doing` + `@agent:<Your Model>`);
+     2. At the end of EVERY planning phase (architecture, spec, sprint, or technical plan);
+     3. At the end of EVERY delivery (feature, bugfix, refactor, release, or PR).
+   - Enforce as Global Definition of Done (DoD) that no plan and no delivery is complete until RepoLens (`ROADMAP*.md`) and the corresponding project documentation reflect the real state of the repository.
+
+4. FINAL VERIFICATION:
+   - Confirm that both the global skill file and global rules file were written cleanly without removing prior configurations, and report the exact paths created/updated.
+```
 
 ### 1-Click Onboarding / Installation Prompt (any new or existing project)
 
