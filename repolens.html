@@ -2204,6 +2204,13 @@
       margin:0 0 6px !important; font-size:11px !important; text-transform:uppercase;
       letter-spacing:.05em; color:var(--st-blocked) !important;
     }
+    .sel-group-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:14px 0 6px }
+    .sel-attention-box .sel-group-head { margin:0 0 6px }
+    .sel-group-head h4 { margin:0 !important }
+    .sel-pager { display:flex; align-items:center; gap:4px; flex-shrink:0 }
+    .sel-pager .mono { font-size:11px; color:var(--text-muted); white-space:nowrap; font-variant-numeric:tabular-nums }
+    .sel-pager .btn { width:26px; height:26px; padding:0; justify-content:center; font-size:16px; line-height:1 }
+    .sel-pager .btn:disabled { opacity:.35; cursor:default }
     .sel-task-btn {
       padding:6px 7px !important; border-radius:6px !important; gap:6px;
       align-items:center !important;
@@ -6707,10 +6714,17 @@ color: "#10b981"
         .map(k => `<span>${dot(STATUS_META[k].color)}${STATUS_META[k].label}</span>`).join('');
     }
 
+    const SEL_PAGE_SIZE = 8;
+    const SEL_ATTENTION_SIZE = 4;
+    const selPages = new Map(); // grupo -> página; preservado no auto-sync, zerado ao trocar de nó
+
     function showTasks(id) {
       clearTimeout(hubTimer);
       const node = orbitItem(id);
-      if (selected !== node?.id) el('selection').scrollTop = 0;
+      if (selected !== node?.id) {
+        el('selection').scrollTop = 0;
+        selPages.clear();
+      }
       selected = node?.id;
       el('space').querySelectorAll('[data-key]').forEach(item => {
         const active = item.dataset.key === selected;
@@ -6732,7 +6746,7 @@ color: "#10b981"
       const pendingN = (node.byStatus?.todo || 0) + (node.byStatus?.backlog || 0) + (node.byStatus?.review || 0);
       const blockedN = node.byStatus?.blocked || 0;
       const healthStatus = blockedN > 0 ? 'blocked' : node.pct === 100 && node.total > 0 ? 'done' : doingN > 0 ? 'doing' : 'todo';
-      const urgentList = attentionTasks(nodeTasks).slice(0, 4);
+      const urgentList = attentionTasks(nodeTasks);
 
       const MAX_BARS = 15;
       const barStatusOrder = ['done', 'review', 'doing', 'blocked', 'todo', 'backlog'];
@@ -6807,6 +6821,18 @@ color: "#10b981"
         ${t.owner ? `<span class="sel-task-tag">${escapeHtml(t.owner)}</span>` : ''}
       </button>`;
 
+      const taskGroups = new Map();
+      const taskGroup = (key, label, items, size) => {
+        taskGroups.set(key, { items, size });
+        const pager = items.length > size ? `<span class="sel-pager" role="group" aria-label="Páginas de ${label}">
+          <button type="button" class="btn" data-page-step="-1" aria-label="Página anterior">‹</button>
+          <span class="mono" aria-live="polite"></span>
+          <button type="button" class="btn" data-page-step="1" aria-label="Próxima página">›</button></span>` : '';
+        return `<div class="sel-group" data-sel-group="${key}">
+          <div class="sel-group-head"><h4>${label} · ${items.length}</h4>${pager}</div>
+          <div class="sel-group-list"></div></div>`;
+      };
+
       el('selection').innerHTML = `<section>
         <div class="sel-head">
           <div class="sel-head-info">
@@ -6837,12 +6863,32 @@ color: "#10b981"
           <div class="sel-kpi-box"><span>Bloqueadas</span><strong style="color:var(--st-blocked)">${blockedN}</strong></div>
         </div>
         ${urgentList.length ? `<div class="sel-attention-box">
-          <h4>Atenção Imediata (${urgentList.length})</h4>
-          ${urgentList.map(richTaskBtn).join('')}
+          ${taskGroup('attention', 'Atenção Imediata', urgentList, SEL_ATTENTION_SIZE)}
         </div>` : ''}
-        ${statusOrder.filter(k => node.byStatus[k]).map(k => `<h4>${STATUS_META[k].label} · ${node.byStatus[k]}</h4>
-        ${nodeTasks.filter(t => t.status === k).map(richTaskBtn).join('')}`).join('')}
+        ${statusOrder.filter(k => node.byStatus[k]).map(k =>
+          taskGroup(k, STATUS_META[k].label, nodeTasks.filter(t => t.status === k), SEL_PAGE_SIZE)).join('')}
       </section>`;
+
+      el('selection').querySelectorAll('.sel-group').forEach(group => {
+        const key = group.dataset.selGroup;
+        const { items, size } = taskGroups.get(key);
+        const last = Math.ceil(items.length / size) - 1;
+        const steps = [...group.querySelectorAll('[data-page-step]')];
+        const showPage = target => {
+          const page = Math.max(0, Math.min(last, target));
+          selPages.set(key, page);
+          const start = page * size, shown = items.slice(start, start + size);
+          group.querySelector('.sel-group-list').innerHTML = shown.map(richTaskBtn).join('');
+          if (!steps.length) return;
+          group.querySelector('.sel-pager .mono').textContent = `${start + 1}–${start + shown.length} de ${items.length}`;
+          const focused = steps.find(b => b === document.activeElement);
+          steps[0].disabled = page === 0;
+          steps[1].disabled = page === last;
+          if (focused?.disabled) steps.find(b => !b.disabled)?.focus({ preventScroll: true });
+        };
+        steps.forEach(b => { b.onclick = () => showPage(selPages.get(key) + Number(b.dataset.pageStep)); });
+        showPage(selPages.get(key) || 0);
+      });
 
       el('selection').querySelector('.closeOrbit').onclick = () => showTasks();
       el('scopeKanban').onclick = () => openOrbitKanban(id);

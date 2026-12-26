@@ -5,6 +5,7 @@
 - **Nomes dentro dos círculos:** até duas linhas; a fração do submódulo aparece no hover, na seleção ou com zoom.
 - **Tamanho pelo número de tasks:** antes, o tamanho dependia da quantidade de arquivos vinculados.
 - **Brilho dos submódulos só para exceções:** bloqueados e em andamento; concluídos ficam apenas com o anel verde.
+- **Paginação no painel lateral:** cada grupo de status mostra 8 tasks por página, e `Atenção Imediata` mostra 4, agora com o total real. A página é mantida durante o auto-sync.
 - **Tasks expandidas no mapa:** títulos ficam para fora do anel e não se cruzam mais.
 - **Agrupamento de concluídos:** módulos com mais de 15 submódulos reúnem os concluídos em um nó `+N concluídos`, que abre e recolhe com um clique. A busca mostra todos.
 - **PWA (`sw.js` v1.4.3):** cache atualizado para a nova patch release.
