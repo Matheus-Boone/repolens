@@ -1,9 +1,11 @@
 # RepoLens 1.4.3
 
-- **Visão Orbital compacta, inspirada no sistema solar:** submódulos agrupados em volta do módulo e módulos distribuídos em várias órbitas (menores perto do núcleo, maiores por fora). Os nós ocupam bem mais da tela e a posição não muda quando o status de uma task muda.
+- **Visão Orbital como um sistema solar:** o projeto é o sol, os módulos são planetas iluminados por ele e os submódulos são luas em anéis regulares. Os módulos ocupam órbitas elípticas (menores por dentro, maiores por fora), com rastro de luz, e o fundo traz estrelas e nebulosas com paralaxe, também no tema claro. A posição não muda quando o status de uma task muda.
+- **Câmera na GPU:** zoom e deslocamento do mapa movem a imagem pronta e refazem a nitidez ao parar, sem redesenhar os textos a cada quadro.
 - **Nomes dentro dos círculos:** até duas linhas; a fração do submódulo aparece no hover, na seleção ou com zoom.
 - **Tamanho pelo número de tasks:** antes, o tamanho dependia da quantidade de arquivos vinculados.
 - **Brilho dos submódulos só para exceções:** bloqueados e em andamento; concluídos ficam apenas com o anel verde.
+- **Tasks expandidas no mapa:** títulos ficam para fora do anel e não se cruzam mais.
 - **Agrupamento de concluídos:** módulos com mais de 15 submódulos reúnem os concluídos em um nó `+N concluídos`, que abre e recolhe com um clique. A busca mostra todos.
 - **PWA (`sw.js` v1.4.3):** cache atualizado para a nova patch release.
 

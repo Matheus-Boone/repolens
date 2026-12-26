@@ -1415,51 +1415,72 @@
       background:radial-gradient(circle,var(--border-strong) .8px,transparent 1px) center/18px 18px;
     }
     #space { flex:1; min-width:0; position:relative; display:flex; flex-direction:column; align-items:center }
-    #map { width:100%; flex:1; min-height:0; touch-action:none; cursor:grab; user-select:none; margin:34px 0 64px }
+    #map { width:100%; flex:1; min-height:0; touch-action:none; cursor:grab; user-select:none; margin:34px 0 64px; position:relative }
+    /* A câmera move o SVG inteiro na GPU; a nitidez é refeita quando o movimento para. */
+    #mapSvg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; transform-origin:50% 50% }
+    #mapSvg:has(> .orbit-moving) { will-change:transform }
     #map:active { cursor:grabbing }
     #scene, #mobileTree svg { fill:var(--text-primary); text-anchor:middle; font-size:18px; font-weight:600 }
-    .tracks { fill:none; stroke:var(--border-strong); stroke-width:1.6 }
-    .core-tracks { fill:none; stroke:var(--text-secondary); stroke-width:1.25; stroke-dasharray:6 8; opacity:var(--orbit-core-opacity, .35); vector-effect:non-scaling-stroke; pointer-events:none; transition:opacity .18s }
-    .core-tracks circle { vector-effect:non-scaling-stroke; animation:coreTrackDrift 45s linear infinite }
-    @keyframes coreTrackDrift { from { stroke-dashoffset:0 } to { stroke-dashoffset:-280 } }
-    .nucleus-vignette { pointer-events:none }
+    #view-orbit { isolation:isolate }
+    #cosmos {
+      position:absolute; inset:0; z-index:-1; overflow:hidden; pointer-events:none;
+      background:
+        radial-gradient(ellipse 60% 50% at 18% 22%, color-mix(in srgb, #6d5cff 15%, transparent), transparent 70%),
+        radial-gradient(ellipse 55% 55% at 84% 74%, color-mix(in srgb, #14b8c8 12%, transparent), transparent 70%),
+        radial-gradient(ellipse 45% 40% at 74% 14%, color-mix(in srgb, #ff5fa8 8%, transparent), transparent 70%),
+        color-mix(in srgb, var(--bg-canvas) 38%, #05060f);
+    }
+    #cosmos canvas { position:absolute; inset:-80px; width:calc(100% + 160px); height:calc(100% + 160px) }
+    #cosmos canvas:last-child { animation:starTwinkle 5s ease-in-out infinite alternate }
+    @keyframes starTwinkle { from { opacity:.45 } to { opacity:1 } }
+    [data-theme-mode="light"] #cosmos { background:radial-gradient(circle at 50% 50%, #fff3df, transparent 45%), linear-gradient(160deg, #eef1fb, #f7f4fb) }
+    [data-theme-mode="light"] #cosmos canvas { filter:invert(1); opacity:.22; animation:none }
+    #view-orbit:has(#flowView:not([hidden])) #cosmos { display:none }
+    .tracks { fill:none; stroke:color-mix(in srgb, var(--text-primary) 13%, transparent); stroke-width:1.2 }
+    #scene .tracks .nebula { stroke:none !important }
+    .trail { fill:none; pointer-events:none }
+    .planet-bands { fill:none; opacity:.1; pointer-events:none }
+    .atmosphere, .halo, .arc { pointer-events:none }
+    .core-tracks { fill:none; pointer-events:none; transition:opacity .18s }
+    .core-tracks ellipse { stroke:var(--text-primary); stroke-width:calc(1.1px / var(--orbit-zoom, 1)); vector-effect:non-scaling-stroke; opacity:calc(var(--orbit-core-opacity, .35) * .65) }
+    .core-tracks .orbit-glint { stroke:#ffd591; stroke-width:calc(4px / var(--orbit-zoom, 1)); stroke-linecap:round; stroke-dasharray:.1 999.9; opacity:.9; animation:coreTrackDrift 40s linear infinite }
+    @keyframes coreTrackDrift { from { stroke-dashoffset:0 } to { stroke-dashoffset:-1000 } }
     .nucleus-aura { pointer-events:none; animation:ambientBreath 6s ease-in-out infinite alternate }
     @keyframes ambientBreath { from { opacity:.35; transform:scale(.98) } to { opacity:.8; transform:scale(1.03) } }
-    .nucleus-ring-cw { fill:none; stroke:var(--border-strong); stroke-width:.75; stroke-dasharray:5 9; pointer-events:none; animation:orbitSpinCW 48s linear infinite }
-    .nucleus-ring-ccw { fill:none; stroke:var(--text-muted); stroke-width:.75; stroke-dasharray:2 10; opacity:.55; pointer-events:none; animation:orbitSpinCCW 64s linear infinite }
+    .nucleus-ring-cw { fill:none; stroke:#ffc36b; stroke-opacity:.55; stroke-width:1.2; stroke-dasharray:5 9; pointer-events:none; animation:orbitSpinCW 48s linear infinite }
     @keyframes orbitSpinCW { from { transform:rotate(0deg) } to { transform:rotate(360deg) } }
-    @keyframes orbitSpinCCW { from { transform:rotate(360deg) } to { transform:rotate(0deg) } }
     .nucleus-sonar { fill:none; stroke:var(--st-done); stroke-width:2; pointer-events:none; animation:nucleusSonar .8s cubic-bezier(.16,1,.3,1) forwards }
     @keyframes nucleusSonar { from { opacity:.75; transform:scale(.92) } to { opacity:0; transform:scale(1.65) } }
     .blocked-radar { fill:none; stroke:var(--st-blocked); stroke-width:1.6; pointer-events:none; animation:blockedRadarPulse 3.4s ease-out infinite }
     @keyframes blockedRadarPulse { 0% { opacity:.65; transform:scale(1) } 70% { opacity:0; transform:scale(1.55) } 100% { opacity:0; transform:scale(1.55) } }
-    #view-orbit.ambient-off :is(.core-tracks circle, .nucleus-aura, .nucleus-ring-cw, .nucleus-ring-ccw, .blocked-radar, .sat.doing, .flow-ring-outer-dash) {
+    #view-orbit.ambient-off :is(.orbit-glint, #cosmos canvas, .nucleus-aura, .nucleus-ring-cw, .blocked-radar, .halo, .flow-ring-outer-dash) {
       animation:none !important;
     }
     #orbitDock.dock-ignite { animation:dockRise .48s cubic-bezier(.22,1,.36,1) both }
     @keyframes dockRise { from { opacity:0; transform:translate(-50%, 16px) } to { opacity:1; transform:translate(-50%, 0) } }
     .wire { stroke-width:calc(2px * var(--orbit-link-width, 1)); opacity:.34 }
-    #scene path.spoke { stroke-width:calc(2px * var(--orbit-link-width, 1)) }
+    #scene path.spoke { stroke-width:calc(1.4px * var(--orbit-link-width, 1)) }
     #scene.hide-tracks .tracks { opacity:0 !important; pointer-events:none }
     #scene.hide-core-tracks .core-tracks { opacity:0 !important; pointer-events:none }
-    #scene.hide-fractions .fraction { display:none }
+    #scene.hide-fractions .fraction { display:none !important }
     #scene .caption { opacity:var(--orbit-label-opacity, 1); transition:opacity .16s ease; pointer-events:none }
-    #scene .caption .fraction { font-size:11.5px; opacity:0; transition:opacity .16s ease }
-    #scene.orbit-detail .caption .fraction, #scene .caption:is(.lit,.chosen) .fraction { opacity:1 }
+    #scene .caption .fraction { font-size:11.5px; display:none }
+    #scene.orbit-detail .caption .fraction, #scene .caption:is(.lit,.chosen) .fraction { display:inline }
+    #scene text { text-rendering:geometricPrecision }
     #scene .moon-more { cursor:pointer }
     #scene .moon-more circle { fill:var(--bg-surface); stroke:var(--st-done); stroke-width:1.6; stroke-dasharray:4 5 }
     #scene .moon-more:is(:hover,:focus-visible) circle { stroke-width:3; stroke-dasharray:none }
-    #scene .micro-backdrop { fill:var(--bg-canvas); opacity:.9; pointer-events:none }
+    #scene .micro-backdrop { fill:url(#micro-space); pointer-events:none }
     #scene .caption.lit, #scene .caption.chosen { opacity:1 !important }
     #scene .sat > circle, #scene .hub > circle { transition:r .15s ease }
-    #scene.orbit-moving :is(.nucleus,.hub,.sat) { filter:none !important; animation:none !important }
+    #scene.orbit-moving :is(.halo,.nucleus-aura,.nucleus-ring-cw,.orbit-glint,.blocked-radar) { animation-play-state:paused !important }
     #scene .pinned > circle:first-child { stroke-dasharray:5 3 }
     #scene .micro-ring { fill:none; stroke:var(--border-strong); stroke-width:1.2; stroke-dasharray:4 4; pointer-events:none }
     #scene .micro-wire { stroke-width:1.3; opacity:.45; pointer-events:none }
     #scene .micro-sat { cursor:pointer; transition:opacity .16s ease }
     #scene .micro-sat:hover > circle:first-child { stroke:var(--text-primary); stroke-width:2.5 }
-    #scene .micro-caption { font-size:12px; font-weight:500; pointer-events:none; fill:var(--text-secondary) }
-    #scene .micro-caption text { paint-order:stroke; stroke:var(--bg-canvas); stroke-width:4px; stroke-linejoin:round }
+    #scene .micro-caption { font-size:12px; font-weight:500; pointer-events:none; fill:#dfe3f5 }
+    #scene .micro-caption text { paint-order:stroke; stroke:rgba(5,6,15,.7); stroke-width:3px; stroke-linejoin:round }
     #scene .tl-hidden { opacity:0 !important; pointer-events:none }
     #scene .tl-pulse > circle:first-child { stroke:var(--accent) !important; stroke-width:3.5 !important }
     #scene .tl-draw { stroke-dasharray:100 100; animation:orbitBeamDraw .55s cubic-bezier(.22,1,.36,1) forwards }
@@ -2112,12 +2133,12 @@
     #scene .lit { opacity:1; stroke-width:3 }
     #scene :is(.lit,.sat:focus-visible,.hub:focus-visible)>circle:first-child { stroke:var(--text-primary); stroke-width:4 }
     .fraction { fill:var(--text-secondary); font-size:16px; font-weight:500 }
-    .hub text { paint-order:stroke; stroke:var(--bg-canvas); stroke-width:4px; stroke-linejoin:round }
-    .nucleus { filter:drop-shadow(0 0 23px #10b98140) }
-    .hub { filter:drop-shadow(0 0 18px color-mix(in srgb,var(--tint) 50%,transparent)) }
-    .sat.blocked { filter:drop-shadow(0 0 16px #ef4444) }
-    .sat.doing { filter:drop-shadow(0 0 10px #f59e0b); animation:amber 3s ease-in-out infinite alternate }
-    @keyframes amber { to { filter:drop-shadow(0 0 22px #f59e0b) } }
+    #scene :is(.hub,.caption) text { fill:#fff; paint-order:stroke; stroke:rgba(5,6,15,.55); stroke-width:3px; stroke-linejoin:round }
+    #scene :is(.hub,.caption) .fraction { fill:rgba(255,255,255,.88) }
+    #scene .hub .fraction { font-size:19px; font-weight:600 }
+    #space .nucleus text { fill:#4a1d00 }
+    .sat.doing .halo { animation:haloBreath 3s ease-in-out infinite alternate }
+    @keyframes haloBreath { from { opacity:.45 } to { opacity:1 } }
     #insights,#selection { width:280px; overflow:auto; padding:18px 16px 16px 0; font-size:13px; color:var(--text-secondary) }
     #selection {
       position:absolute; inset:0 0 0 auto; width:min(332px,100%); padding:14px;
@@ -2721,6 +2742,7 @@
         <div id="loadingOrbit" role="status">Carregando roadmap…</div>
         <div id="dashboardContent" style="display:none">
           <section class="view-panel active" id="view-orbit">
+            <div id="cosmos" aria-hidden="true"><canvas></canvas><canvas></canvas></div>
             <div id="space">
               <div id="orbitToolbar">
                 <div class="orbit-mode-switch" role="tablist" aria-label="Modo de visualização">
@@ -2810,7 +2832,7 @@
                 </div>
               </div>
 
-              <svg id="map" aria-label="Mapa orbital do roadmap"><g id="scene"></g></svg>
+              <div id="map"><svg id="mapSvg" aria-label="Mapa orbital do roadmap"><g id="scene"></g></svg></div>
               <div id="flowView" hidden aria-label="Árvore de fluxo horizontal">
                 <div class="flow-header">
                   <div class="flow-crumb" id="flowCrumb"></div>
@@ -4272,87 +4294,134 @@
     const ORBIT_GROUP_LIMIT = 15;    // acima disso, submódulos concluídos viram um nó "+N"
     const orbitOpenGroups = new Set();
 
-    // Empacota as luas em volta do módulo: primeira camada distribuída por igual,
-    // as demais encaixadas no vão livre mais próximo do centro.
-    function packMoons(hubRadius, moons) {
-      const placed = [];
-      const reach = m => hubRadius + ORBIT_GAP + m.r;
-      const spread = (a, b) => {
-        const p = reach(a), q = reach(b), d = a.r + b.r + ORBIT_GAP;
-        return Math.acos(Math.max(-1, Math.min(1, (p*p + q*q - d*d) / (2*p*q))));
-      };
-      const turn = list => list.length < 2 ? 0 : list.reduce((sum, m, i) => sum + spread(m, list[(i+1) % list.length]), 0);
-      const queue = [...moons].sort((a, b) => b.r - a.r);
-      const shell = [];
-      while (queue.length && turn([...shell, queue[0]]) <= 2 * Math.PI) shell.push(queue.shift());
-      const slack = (2 * Math.PI - turn(shell)) / Math.max(1, shell.length);
-      let angle = -Math.PI / 2;
-      shell.forEach((m, i) => {
-        placed.push(Object.assign(m, { x: reach(m) * Math.cos(angle), y: reach(m) * Math.sin(angle) }));
-        angle += spread(m, shell[(i+1) % shell.length]) + slack;
-      });
-      for (const m of queue) {
-        const disks = [{ x: 0, y: 0, r: hubRadius }, ...placed];
-        let mx = 0, my = 0, area = hubRadius ** 2;
-        for (const d of placed) { mx += d.x * d.r ** 2; my += d.y * d.r ** 2; area += d.r ** 2; }
-        let best = null;
-        for (let a = 0; a < disks.length; a++) for (let b = a + 1; b < disks.length; b++) {
-          const A = disks[a], B = disks[b];
-          const ra = A.r + m.r + ORBIT_GAP, rb = B.r + m.r + ORBIT_GAP;
-          const dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy);
-          if (d > ra + rb || d < Math.abs(ra - rb)) continue;
-          const along = (ra*ra - rb*rb + d*d) / (2*d);
-          const side = Math.sqrt(Math.max(0, ra*ra - along*along));
-          for (const sign of [1, -1]) {
-            const x = A.x + (along*dx - sign*side*dy) / d, y = A.y + (along*dy + sign*side*dx) / d;
-            const dist = Math.hypot(x, y);
-            const score = dist + .6 * (x*mx + y*my) / (area * dist);   // desempata para o lado mais vazio
-            if (best && score >= best.score) continue;
-            if (disks.some(o => Math.hypot(x-o.x, y-o.y) < o.r + m.r + ORBIT_GAP - .01)) continue;
-            best = { x, y, score };
-          }
-        }
-        placed.push(Object.assign(m, { x: best.x, y: best.y }));
-      }
+    // Alterna grandes e pequenos para equilibrar o peso visual em volta do anel.
+    function alternate(items) {
+      const half = Math.ceil(items.length / 2);
+      return items.map((_, i) => items[i % 2 ? half + (i - 1) / 2 : i / 2]);
     }
 
-    // Módulos compactos ocupam as órbitas internas; os maiores, as externas.
-    function placeHubs(hubs) {
-      const margin = 34, step = 40, aspect = 1.6;
-      const placed = [];
-      for (const hub of [...hubs].sort((a, b) => a.reach - b.reach)) {
-        let best = null, limit = Infinity;
-        for (let d = Math.ceil((170 + hub.reach) / step) * step; d <= limit; d += step) {
-          for (let deg = 0; deg < 360; deg += 4) {
-            const x = d * Math.cos(deg * Math.PI / 180), y = d * Math.sin(deg * Math.PI / 180);
-            if (placed.some(o => Math.hypot(x-o.x, y-o.y) < o.reach + hub.reach + margin)) continue;
-            if (limit === Infinity) limit = d + 400;
-            const all = [...placed, { x, y, reach: hub.reach }];
-            const w = Math.max(...all.map(o => Math.abs(o.x) + o.reach)) / aspect;
-            const h = Math.max(...all.map(o => Math.abs(o.y) + o.reach));
-            const mass = all.reduce((sum, o) => sum + o.reach ** 2, 0);
-            const lean = Math.hypot(all.reduce((sum, o) => sum + o.x * o.reach ** 2, 0), all.reduce((sum, o) => sum + o.y * o.reach ** 2, 0)) / mass;
-            // Evita que a linha até o núcleo atravesse um módulo interno.
-            const crossed = placed.filter(o => {
-              const t = (o.x*x + o.y*y) / (d*d);
-              return t > 0 && t < 1 && Math.abs(o.x*y - o.y*x) / d < o.reach;
-            }).length;
-            const score = Math.max(w, h) + .25 * d + .3 * lean + 160 * crossed;
-            if (!best || score < best.score - 1e-6) best = { x, y, score };
-          }
-        }
-        hub.x = best.x;
-        hub.y = best.y;
-        placed.push(hub);
+    // Luas em anéis concêntricos e regulares; devolve o raio de cada anel.
+    function packMoons(hubRadius, moons) {
+      const count = moons.length;
+      if (!count) return [];
+      let rings = 1;
+      while (count > 14 * rings * (rings + 1) / 2) rings++;
+      const queue = [...moons].sort((a, b) => b.r - a.r);
+      const radii = [];
+      let inner = hubRadius + 10;
+      for (let k = 1; k <= rings; k++) {
+        const size = k === rings ? queue.length : Math.round(count * k / (rings * (rings + 1) / 2));
+        const ring = alternate(queue.splice(0, size));
+        const widest = Math.max(...ring.map(m => m.r));
+        const spread = (i, radius) => {
+          const chord = ring[i].r + ring[(i+1) % ring.length].r + ORBIT_GAP;
+          return chord >= 2 * radius ? Infinity : 2 * Math.asin(chord / (2 * radius));
+        };
+        const used = radius => ring.reduce((sum, _, i) => sum + spread(i, radius), 0);
+        let radius = inner + ORBIT_GAP + widest;
+        if (ring.length > 1) while (used(radius) > 2 * Math.PI) radius += 4;
+        const slack = ring.length > 1 ? (2 * Math.PI - used(radius)) / ring.length : 0;
+        let angle = -Math.PI / 2 + (k % 2 ? 0 : Math.PI / ring.length);
+        ring.forEach((m, i) => {
+          m.x = radius * Math.cos(angle);
+          m.y = radius * Math.sin(angle);
+          if (ring.length > 1) angle += spread(i, radius) + slack;
+        });
+        radii.push(radius);
+        inner = radius + widest;
       }
+      return radii;
+    }
+
+    const ORBIT_ASPECT = 1.45;       // órbitas elípticas aproveitam telas largas
+
+    // Distribui os módulos em poucas órbitas elípticas, com espaçamento regular:
+    // os compactos por dentro e os maiores por fora.
+    // As posições só dependem do tamanho dos módulos, então a busca reaproveita o último cálculo.
+    let hubPlacement = { key: '' };
+    function placeHubs(hubs, sunScale) {
+      const key = JSON.stringify(hubs.map(h => [h.id, h.reach]));
+      if (hubPlacement.key !== key) hubPlacement = { key, ...solveHubs(hubs, sunScale) };
+      hubs.forEach((hub, i) => Object.assign(hub, hubPlacement.spots[i]));
+      return hubPlacement.orbits;
+    }
+
+    function solveHubs(hubs, sunScale) {
+      const clearance = 158 * sunScale;
+      const sorted = [...hubs].sort((a, b) => a.reach - b.reach);
+      const splits = [];
+      const divide = (left, parts) => {
+        if (!left) return splits.push(parts);
+        if (parts.length < 4) for (let n = 1; n <= left; n++) divide(left - n, [...parts, n]);
+      };
+      if (sorted.length <= 10) {
+        divide(sorted.length, []);
+        // Com vários módulos, uma órbita só deixaria o centro vazio.
+        if (sorted.length > 4) splits.splice(0, splits.length, ...splits.filter(parts => parts.length > 1 && parts[0] > 1));
+      }
+      else {
+        for (const first of [3, 4, 5, 6]) {
+          const parts = [];
+          for (let left = sorted.length, size = first; left > 0; size += 4) { parts.push(Math.min(size, left)); left -= size; }
+          splits.push(parts);
+        }
+      }
+      let best = null;
+      for (const parts of splits) {
+        const placed = [], orbits = [];
+        let index = 0, b = 0, crossings = 0;
+        for (const size of parts) {
+          const ring = alternate(sorted.slice(index, index += size));
+          const total = ring.reduce((sum, h) => sum + h.reach, 0);
+          b = Math.max(b + 110, (clearance + ring[0].reach) / (ring.length > 2 ? 1 : ORBIT_ASPECT));
+          for (let found = null; !found; b += 20) {
+            for (let step = 0; step < 36; step++) {
+              let t = step * Math.PI / 18, crossed = 0;
+              const spots = ring.map((hub, i) => {
+                const spot = { hub, t, x: b * ORBIT_ASPECT * Math.cos(t), y: b * Math.sin(t) };
+                t += Math.PI * (hub.reach + ring[(i+1) % ring.length].reach) / total;
+                return spot;
+              });
+              const all = [...placed, ...spots];
+              const clash = spots.some((q, i) => Math.hypot(q.x, q.y) < clearance + q.hub.reach ||
+                all.some((o, j) => j < placed.length + i && Math.hypot(q.x-o.x, q.y-o.y) < q.hub.reach + o.hub.reach + 26));
+              if (clash) continue;
+              for (const q of spots) for (const o of placed) {
+                const d = Math.hypot(q.x, q.y), along = (o.x*q.x + o.y*q.y) / d;
+                if (along > 0 && along < d && Math.abs(o.x*q.y - o.y*q.x) / d < o.hub.reach * .8) crossed++;
+              }
+              const extent = Math.max(...all.map(q => Math.max((Math.abs(q.x) + q.hub.reach) / ORBIT_ASPECT, Math.abs(q.y) + q.hub.reach)));
+              const score = extent + 45 * crossed;
+              if (!found || score < found.score - 1e-6) found = { spots, score, extent, crossed };
+            }
+            if (!found) continue;
+            const orbit = { rx: b * ORBIT_ASPECT, ry: b };
+            placed.push(...found.spots.map(q => ({ ...q, orbit })));
+            orbits.push(orbit);
+            crossings += found.crossed;
+            if (index === sorted.length) {
+              const score = found.extent + 45 * crossings + 30 * parts.length;
+              if (!best || score < best.score) best = { placed, orbits, score };
+            }
+            break;
+          }
+          if (best && b > best.score) break;
+        }
+      }
+      if (!best) return { orbits: [], spots: [] };
+      const spots = hubs.map(hub => {
+        const { x, y, t, orbit } = best.placed.find(q => q.hub === hub);
+        return { x, y, phase: t, orbit };
+      });
+      return { orbits: best.orbits, spots };
     }
 
     function orbitalLayout(data, { scale = 1, hideDone = false, group = true } = {}) {
       const hubs = data.modules.map(mod => {
         // Área cresce com o número de tasks; o módulo é sempre maior que suas luas.
-        const r = Math.min(122, 60 + 5 * Math.sqrt(mod.total)) * Math.min(1.2, Math.max(.8, scale));
+        const r = Math.min(150, 74 + 6 * Math.sqrt(mod.total)) * Math.min(1.2, Math.max(.8, scale));
         const nodes = mod.submodules.map(sub => ({ ...sub, x: 0, y: 0, grouped: false,
-          r: Math.min(96, 40 + 5 * Math.sqrt(sub.total)) * scale }));
+          r: Math.min(92, 43 + 4.5 * Math.sqrt(sub.total)) * scale }));
         const isDone = n => n.done === n.total;
         let moons = hideDone ? nodes.filter(n => !isDone(n) || n.id === expandedSubmoduleId) : nodes;
         const finished = moons.filter(isDone);
@@ -4367,15 +4436,16 @@
           }
           moons = [...moons, more];
         }
-        packMoons(r, moons);
+        const radii = packMoons(r, moons);
         if (more && !more.open) finished.forEach(n => { n.x = more.x; n.y = more.y; });
         const reach = Math.max(r, ...moons.map(m => Math.hypot(m.x, m.y) + m.r)) + 12;
-        return { ...mod, r, nodes, more, reach, radii: moons.length ? [reach] : [] };
+        return { ...mod, r, nodes, more, reach, radii };
       });
-      placeHubs(hubs);
+      const sunScale = hubs.length > 4 ? 1.35 : 1;
+      const orbits = placeHubs(hubs, sunScale);
       const width = Math.max(1100, ...hubs.map(h => 2 * (Math.abs(h.x) + h.reach + 24)));
       const height = Math.max(760, ...hubs.map(h => 2 * (Math.abs(h.y) + h.reach + 24)));
-      return {hubs,width,height,
+      return {hubs,orbits,sunScale,width,height,
         hubsById: new Map(hubs.map(h => [h.id,h])),
         nodesById: new Map(hubs.flatMap(h => h.nodes.map(n => [n.id,n])))
       };
@@ -6405,44 +6475,92 @@ color: "#10b981"
       if (!scene) return;
       scene.classList.add('orbit-moving');
       clearTimeout(orbitMovingTimer);
-      orbitMovingTimer = setTimeout(() => scene.classList.remove('orbit-moving'), 150);
+      orbitMovingTimer = setTimeout(() => {
+        scene.classList.remove('orbit-moving');
+        scene.style.setProperty('--orbit-zoom', camera.zoom.toFixed(3));
+      }, 150);
     }
 
-    function ring(item, radius, thickness, individual = false) {
-      const segments = individual && item.total <= 12
-        ? item.tasks.map(t => [t.status,1])
-        : statusOrder.filter(k => item.byStatus[k]).map(k => [k,item.byStatus[k]]);
+    function ring(item, radius, thickness) {
+      const segments = statusOrder.filter(k => item.byStatus[k]).map(k => [k,item.byStatus[k]]);
       let offset = 0;
       return segments.map(([key,n]) => {
         const length = 100*n/item.total;
         const gap = segments.length === 1 ? 0 : Math.min(length*.12, 42/radius);
-        const arc = `<circle r="${radius}" pathLength="100" transform="rotate(-90)" fill="none"
-          stroke="var(--st-${key})" stroke-width="${thickness}" stroke-dasharray="${length-gap} 100"
+        const waiting = key === 'todo' || key === 'backlog';
+        const arc = `<circle class="arc" r="${radius}" pathLength="100" transform="rotate(-90)" fill="none"
+          stroke="var(--st-${key})" stroke-width="${thickness}" stroke-opacity="${waiting ? .3 : 1}" stroke-dasharray="${length-gap} 100"
           stroke-dashoffset="${-offset-gap/2}"/>`;
         offset += length;
         return arc;
       }).join('');
     }
 
-    function nucleus(data) {
+    // O prefixo evita que a árvore móvel dependa de gradientes de um SVG oculto.
+    function nucleus(data, prefix = 'sun', k = 1) {
       return `<g class="nucleus" data-key="${coreKey}" tabindex="0" role="button" aria-label="${accessible(layout.core)}">
-        <circle class="nucleus-aura" r="154" fill="url(#coreVignette)"/>
-        <circle class="nucleus-ring-cw" r="138"/>
-        <circle class="nucleus-ring-ccw" r="146"/>
-        <circle r="130" fill="var(--bg-surface)"/>
-        ${ring(data,117,26)}
-        <text class="nucleus-pct-text" y="-2" font-size="49" font-weight="800">${data.pct}%</text>
-        <text y="26" fill="var(--st-done)" letter-spacing="2" font-size="14">CONCLUÍDO</text>
-        <text y="52" class="fraction">${fraction(data)}</text></g>`;
+        <defs>
+          <radialGradient id="${prefix}-body"><stop offset="0" stop-color="#fffbe8"/><stop offset=".45" stop-color="#ffe08a"/><stop offset=".8" stop-color="#ffb347"/><stop offset="1" stop-color="#ff7a2f"/></radialGradient>
+          <radialGradient id="${prefix}-corona"><stop offset=".2" stop-color="#ffb04a" stop-opacity=".6"/><stop offset=".42" stop-color="#ff8a3d" stop-opacity=".2"/><stop offset=".7" stop-color="#ff6a3d" stop-opacity=".06"/><stop offset="1" stop-color="#ff6a3d" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle r="${102 * k}" fill="url(#${prefix}-body)"/>
+        ${prefix === 'sun' ? `<circle class="nucleus-aura" r="${400 * k}" fill="url(#${prefix}-corona)"/>` : ''}
+        <circle r="${102 * k}" fill="url(#${prefix}-body)" pointer-events="none"/>
+        <circle r="${122 * k}" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="${9 * k}"/>
+        ${ring(data, 122 * k, 9 * k)}
+        <circle class="nucleus-ring-cw" r="${140 * k}"/>
+        <text class="nucleus-pct-text" y="${8 * k}" font-size="${56 * k}" font-weight="800">${data.pct}%</text>
+        <text y="${33 * k}" letter-spacing="2" font-size="${13 * k}" font-weight="700">CONCLUÍDO</text>
+        <text y="${57 * k}" font-size="${15 * k}">${fraction(data)}</text></g>`;
+    }
+
+    // Rastro de luz que acompanha o módulo ao longo da órbita.
+    function orbitTrail(hub, color) {
+      if (!hub.orbit || pinnedOffsets.has(hub.id)) return '';
+      const { rx, ry } = hub.orbit, steps = 18, length = .95;
+      const at = i => { const t = hub.phase - length * (1 - i / steps); return `${(rx * Math.cos(t)).toFixed(1)} ${(ry * Math.sin(t)).toFixed(1)}`; };
+      let segments = '';
+      for (let i = 0; i < steps; i++) {
+        const k = (i + 1) / steps;
+        segments += `<path d="M${at(i)} A${rx} ${ry} 0 0 1 ${at(i + 1)}" stroke-width="${(1 + 5 * k).toFixed(1)}" opacity="${(.7 * k * k).toFixed(3)}"/>`;
+      }
+      return `<g class="trail" data-owner="${escapeAttr(hub.id)}" stroke="${color}">${segments}</g>`;
+    }
+
+    function planetBands(index, radius) {
+      const tilt = [-22, 14, -10, 26, -30, 8][index % 6];
+      const bands = [[-.62, .16], [-.2, .1], [.12, .22], [.55, .12]].map(([y, h], i) =>
+        `<ellipse cy="${(radius * (y - .9)).toFixed(1)}" rx="${(radius * 1.7).toFixed(1)}" ry="${radius.toFixed(1)}" stroke-width="${(radius * h).toFixed(1)}" stroke="${i % 2 ? '#fff' : '#000'}"/>`).join('');
+      return `<clipPath id="planet-clip-${index}"><circle r="${radius}"/></clipPath><g class="planet-bands" clip-path="url(#planet-clip-${index})"><g transform="rotate(${tilt})">${bands}</g></g>`;
     }
 
     function drawMap(data) {
       finishAllExpansions();
+      // Transparente até a borda do disco e brilhante logo depois dela.
+      const glowGradient = (id, color, opacity) => `<radialGradient id="${id}"><stop offset=".6" style="stop-color:${color}" stop-opacity="0"/><stop offset=".645" style="stop-color:${color}" stop-opacity="${opacity}"/><stop offset="1" style="stop-color:${color}" stop-opacity="0"/></radialGradient>`;
+      const mix = (color, share, other) => `color-mix(in srgb, ${color} ${share}%, ${other})`;
+      // Esferas iluminadas a partir do núcleo.
+      const spheres = new Set();
+      const sphere = (hub, hubIdx, kind, color) => {
+        const id = `${kind}-${hubIdx}-${color.replace(/[^\w]/g, '')}`;
+        if (!spheres.has(id)) {
+          spheres.add(id);
+          const d = Math.hypot(hub.x, hub.y) || 1;
+          const stops = kind === 'planet'
+            ? [[0, mix(color, 58, '#fff')], [.2, mix(color, 92, '#fff')], [.55, mix(color, 60, '#0b0c1c')], [1, mix(color, 14, '#05060f')]]
+            : [[0, mix(color, 75, '#fff')], [.16, mix(color, 72, '#12142a')], [.5, mix(color, 36, '#0d0f20')], [1, mix(color, 12, '#070812')]];
+          defs.push(`<radialGradient id="${id}" cx="${(.5 - .42 * hub.x / d).toFixed(3)}" cy="${(.5 - .42 * hub.y / d).toFixed(3)}" r=".92">${stops.map(([o, c]) => `<stop offset="${o}" style="stop-color:${c}"/>`).join('')}</radialGradient>`);
+        }
+        return `url(#${id})`;
+      };
       const defs = [
         '<filter id="orbitPulseGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>',
-        '<radialGradient id="coreVignette" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="var(--st-done)" stop-opacity=".14"/><stop offset="62%" stop-color="var(--accent)" stop-opacity=".04"/><stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/></radialGradient>'
+        // Temas pastel deixariam o alerta apagado; a mistura devolve a saturação.
+        glowGradient('halo-blocked', 'color-mix(in srgb, var(--st-blocked) 45%, #ff2d4f)', .8),
+        glowGradient('halo-doing', 'color-mix(in srgb, var(--st-doing) 35%, #ff9a1f)', .7),
+        '<radialGradient id="micro-space"><stop offset=".6" stop-color="#070812" stop-opacity=".95"/><stop offset="1" stop-color="#070812" stop-opacity="0"/></radialGradient>',
       ];
-      const tracks = [], links = [], hubs = [], disks = [], labels = [], micros = [];
+      const trails = [], tracks = [], links = [], hubs = [], disks = [], labels = [], micros = [];
       layout.hubs.forEach((hub, hubIdx) => {
         const hubPin = pinnedOffsets.get(hub.id) || { dx: 0, dy: 0 };
         const x = hub.x + hubPin.dx, y = hub.y + hubPin.dy;
@@ -6451,23 +6569,24 @@ color: "#10b981"
         const hubColorInfo = orbitPrefs.colorMode === 'health' ? resolveNodeColorInfo(hub, baseHubColor) : { color: baseHubColor };
         const color = hubColorInfo.color;
         const gradId = `grad-spoke-${hubIdx}`;
-        defs.push(`<linearGradient id="${gradId}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${x}" y2="${y}"><stop offset="0%" stop-color="var(--text-muted)" stop-opacity=".35"/><stop offset="100%" stop-color="${color}" stop-opacity=".92"/></linearGradient>`);
+        defs.push(`<linearGradient id="${gradId}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${x}" y2="${y}"><stop offset="0%" stop-color="#ffb04a" stop-opacity=".55"/><stop offset="100%" stop-color="${color}" stop-opacity=".5"/></linearGradient>`);
+        defs.push(glowGradient(`air-${hubIdx}`, color, .6));
+        defs.push(`<radialGradient id="nebula-${hubIdx}"><stop offset="0" stop-color="${color}" stop-opacity=".26"/><stop offset=".6" stop-color="${color}" stop-opacity=".09"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`);
         const owner = `data-owner="${escapeAttr(hub.id)}"`;
         const key = `data-key="${escapeAttr(hub.id)}"`;
         const hubPinnedCls = pinnedOffsets.has(hub.id) ? 'pinned' : '';
         const isActiveSpoke = (hub.byStatus?.doing || 0) > 0 || (hub.pct || 0) > 0;
-        tracks.push(`<g ${owner} class="tracks">${hub.radii.map(r => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`);
-        if (isActiveSpoke) {
-          links.push(`<path ${owner} data-spoke-glow-for="${escapeAttr(hub.id)}" class="spoke-glow" d="M0 0 L${x} ${y}" stroke="${color}" stroke-width="3.2" opacity=".22" filter="url(#orbitPulseGlow)"/>`);
-        }
+        tracks.push(`<g ${owner} class="tracks"><circle class="nebula" cx="${x}" cy="${y}" r="${hub.reach * 1.12}" fill="url(#nebula-${hubIdx})"/>${hub.radii.map(r => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`);
+        trails.push(orbitTrail(hub, color));
         links.push(`<path ${owner} data-spoke-for="${escapeAttr(hub.id)}" data-edge-color="${color}" pathLength="100" class="spoke" d="M0 0 L${x} ${y}" stroke="url(#${gradId})" stroke-width="${isActiveSpoke ? '1.25' : '1'}" opacity="${isActiveSpoke ? '.88' : '.34'}"/>`);
         hubs.push(`<g ${owner} ${key} role="button" tabindex="0" aria-label="${accessible(hub)}"
           class="hub ${hubPinnedCls}" style="--tint:${color};transform:translate(${x}px,${y}px)">
-          <circle r="${hubR}" stroke="var(--border-strong)" stroke-width="1" fill="var(--bg-canvas)"/>
-          <circle r="${hubR-3}" stroke="var(--border)" stroke-width="5" fill="${color}" fill-opacity=".07"/>
-          ${ring(hub, hubR - 3, 5)}
-          <circle r="${Math.max(12, hubR - 10)}" fill="none" stroke="${color}" stroke-width="1.35" opacity=".68"/>
-          ${discLabel(hub.name, hubR - 16, { max:21, min:11, cy:-hubR * .14, weight:700 })}
+          <circle r="${hubR - 12}" fill="${sphere(hub, hubIdx, 'planet', color)}"/>
+          ${planetBands(hubIdx, hubR - 12)}
+          <circle class="atmosphere" r="${(hubR - 12) * 1.55}" fill="url(#air-${hubIdx})"/>
+          <circle r="${hubR - 4}" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="4"/>
+          ${ring(hub, hubR - 4, 4)}
+          ${discLabel(hub.name, hubR - 20, { max:24, min:11, cy:-hubR * .14, weight:700 })}
           <text y="${(hubR * .5).toFixed(1)}" class="fraction">${hub.pct}% · ${fraction(hub)}</text>
           ${hub.more ? moreMoon(hub) : ''}</g>`);
         for (const node of hub.nodes) {
@@ -6491,11 +6610,13 @@ color: "#10b981"
           const isExpanded = expandedSubmoduleId === node.id && node.tasks.length > 0;
           (isExpanded ? micros : disks).push(`<g ${ref} class="sat ${halo} ${pinCls}" style="transform:translate(${nx}px,${ny}px)"
             tabindex="0" role="button" aria-label="${accessible(node)}">
+            <circle r="${nodeR - 6}" fill="${sphere(hub, hubIdx, 'moon', nodeColor)}"/>
+            ${halo ? `<circle class="halo" r="${(nodeR - 1) * 1.55}" fill="url(#halo-${halo})"/>` : ''}
             ${halo === 'blocked' ? `<circle class="blocked-radar" r="${nodeR + 3}"/>` : ''}
-            <circle r="${nodeR}" fill="var(--bg-surface)" stroke="${nodeColor}" stroke-width="2.2"/>
-            ${ring(node,nodeR-5,5,true)}</g>`);
+            <circle r="${nodeR - 2}" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="3"/>
+            ${ring(node,nodeR-2,3)}</g>`);
           (isExpanded ? micros : labels).push(`<g ${ref} class="caption" style="transform:translate(${nx}px,${ny}px)">
-            ${discLabel(node.name, nodeR - 10, { cy:-nodeR * .08 })}
+            ${discLabel(node.name, nodeR - 11, { cy:-nodeR * .08 })}
             <text y="${(nodeR * .66).toFixed(1)}" class="fraction">${fraction(node)}</text></g>`);
 
           // Local Graph (3º nível): Tasks individuais orbitando o submódulo expandido
@@ -6503,7 +6624,7 @@ color: "#10b981"
             const visibleTasks = node.tasks.slice(0, 24);
             const ringR = Math.max(nodeR + 68, 72 + visibleTasks.length * 4.2);
             // O fundo separa as tasks das luas vizinhas e fica atrás do submódulo.
-            micros.unshift(`<circle class="micro-backdrop" cx="${nx}" cy="${ny}" r="${ringR + 46}"/>`);
+            micros.unshift(`<circle class="micro-backdrop" cx="${nx}" cy="${ny}" r="${ringR + 130}"/>`);
             micros.push(`<circle class="micro-ring" cx="${nx}" cy="${ny}" r="${ringR}"/>`);
             visibleTasks.forEach((t, idx) => {
               const ang = -Math.PI / 2 + (idx / visibleTasks.length) * Math.PI * 2;
@@ -6516,24 +6637,21 @@ color: "#10b981"
                 <circle r="11" fill="var(--bg-surface)" stroke="${stColor}" stroke-width="2.2"/>
                 <circle r="4.5" fill="${stColor}"/>
               </g>`);
-              micros.push(`<g class="micro-caption" style="transform:translate(${tx}px,${ty + 22}px)">
-                <text>${escapeHtml(shortTitle)}</text>
+              // Títulos sempre para fora do anel, para não se cruzarem.
+              const side = Math.abs(Math.cos(ang)) < .2 ? 0 : Math.sign(Math.cos(ang));
+              const labelY = side ? 4 : Math.sin(ang) < 0 ? -18 : 26;
+              micros.push(`<g class="micro-caption" style="transform:translate(${tx + side * 18}px,${ty + labelY}px)">
+                <text text-anchor="${side ? (side > 0 ? 'start' : 'end') : 'middle'}">${escapeHtml(shortTitle)}</text>
               </g>`);
             });
           }
         }
       });
-      const coreRadii = [];
-      for (const hub of layout.hubs) {
-        const d = Math.hypot(hub.x, hub.y);
-        if (d > 140 && !coreRadii.some(r => Math.abs(r - d) < 2)) coreRadii.push(Math.round(d));
-      }
-      const coreTracks = coreRadii.length
-        ? `<g class="core-tracks">${coreRadii.map(r => `<circle cx="0" cy="0" r="${r}"/>`).join('')}</g>`
+      const coreTracks = layout.orbits.length
+        ? `<g class="core-tracks">${layout.orbits.map(({ rx, ry }, i) => `<ellipse rx="${rx}" ry="${ry}"/><ellipse class="orbit-glint" rx="${rx}" ry="${ry}" pathLength="1000" style="animation-duration:${38 + i * 14}s"/>`).join('')}</g>`
         : '';
-      const coreVignetteBg = '<circle class="nucleus-vignette" cx="0" cy="0" r="340" fill="url(#coreVignette)" opacity=".65"/>';
-      el('map').setAttribute('viewBox',`${-layout.width/2} ${-layout.height/2} ${layout.width} ${layout.height}`);
-      updateScene([`<defs>${defs.join('')}</defs>`,coreVignetteBg,coreTracks,...tracks,...links,nucleus(data),...hubs,...disks,...labels,...micros].join(''));
+      el('mapSvg').setAttribute('viewBox',`${-layout.width/2} ${-layout.height/2} ${layout.width} ${layout.height}`);
+      updateScene([`<defs>${defs.join('')}</defs>`,coreTracks,...tracks,...trails,...links,nucleus(data, 'sun', layout.sunScale),...hubs,...disks,...labels,...micros].join(''));
     }
 
     function moreMoon({ id, more }) {
@@ -6773,7 +6891,7 @@ color: "#10b981"
 
     function centerModule(hub) {
       const map = el('map');
-      const scale = map.getScreenCTM().a;
+      const scale = getZoomBounds().baseScale;
       const extent = hub.reach + 15;
       const { max } = getZoomBounds();
       const zoom = Math.max(1, Math.min(max, map.clientWidth/(2*extent*scale), map.clientHeight/(2*extent*scale)));
@@ -6835,13 +6953,13 @@ color: "#10b981"
       el('orbitMessage').textContent = tasks.length ? '' : state.tasks.length ? 'Nenhuma task corresponde aos filtros' : 'Nenhuma task encontrada';
       hovered = null;
       el('orbitTip').hidden = true;
-      layout.core = {...data, id:coreKey, name:el('crumbProject').textContent, x:0, y:0, r:130};
+      layout.core = {...data, id:coreKey, name:el('crumbProject').textContent, x:0, y:0, r:130 * layout.sunScale};
       drawMap(data);
       applyOrbitVisualPrefs();
       renderOrbitColorRules();
       renderOrbitColorLegend();
       drawPanels(data,tasks);
-      el('mobileTree').innerHTML = `<svg viewBox="-145 -145 290 290">${nucleus(data)}</svg>` +
+      el('mobileTree').innerHTML = `<svg viewBox="-145 -145 290 290">${nucleus(data, 'sun-mobile')}</svg>` +
         layout.hubs.map(h => `<details open><summary>${escapeHtml(h.name)} · ${h.pct}% · ${fraction(h)}</summary>
         ${h.nodes.map(n => `<button data-key="${escapeAttr(n.id)}" data-owner="${escapeAttr(h.id)}">${escapeHtml(n.name)} <b>${fraction(n)}</b></button>`).join('')}</details>`).join('');
       showTasks(selected);
@@ -6885,7 +7003,7 @@ color: "#10b981"
         const node = key && key !== owner ? findNode(key) : hub;
         if (!node) return;
         const active = hovered ? (key === hovered || (key === owner && hub.nodes.some(n => n.id === hovered)))
-          : expandedSubmoduleId ? (key === expandedSubmoduleId || key === owner)
+          : expandedSubmoduleId ? key === expandedSubmoduleId
           : node.match && (!focusedHub || owner === focusedHub);
         element.classList.toggle('dim', !active);
         element.classList.toggle('lit', !!hovered && active);
@@ -6921,8 +7039,40 @@ color: "#10b981"
       tip.style.top = (rect.top > tip.offsetHeight+12 ? rect.top-tip.offsetHeight-10 : rect.bottom+10)+'px';
     }
 
+    // Estrelas fixas por semente: o céu não muda a cada renderização.
+    function paintCosmos() {
+      const { clientWidth: w, clientHeight: h } = el('cosmos');
+      if (!w || !h) return;
+      const ratio = Math.min(2, devicePixelRatio || 1);
+      el('cosmos').querySelectorAll('canvas').forEach((canvas, layer) => {
+        const cw = w + 160, ch = h + 160;
+        canvas.width = cw * ratio;
+        canvas.height = ch * ratio;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(ratio, ratio);
+        let seed = 41 + layer * 977;
+        const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        for (let i = Math.round(cw * ch / (layer ? 14000 : 3200)); i > 0; i--) {
+          const x = random() * cw, y = random() * ch, size = (layer ? .7 : .3) + random() ** 3 * (layer ? 1.1 : .8);
+          ctx.globalAlpha = .25 + random() * .65;
+          ctx.fillStyle = ['#fff', '#cfe0ff', '#ffe6c7'][Math.floor(random() * 3)];
+          ctx.shadowColor = ctx.fillStyle;
+          ctx.shadowBlur = layer ? size * 5 : 0;
+          ctx.beginPath();
+          ctx.arc(x, y, size, 0, 7);
+          ctx.fill();
+        }
+      });
+    }
+
     function moveMap() {
-      el('scene').style.transform = `translate(${camera.x}px,${camera.y}px) scale(${camera.zoom})`;
+      el('cosmos').querySelectorAll('canvas').forEach((canvas, layer) => {
+        const drift = v => Math.max(-75, Math.min(75, v * (layer ? .05 : .025)));
+        canvas.style.translate = `${drift(camera.x)}px ${drift(camera.y)}px`;
+      });
+      const { baseScale } = getZoomBounds();
+      markOrbitMoving();
+      el('mapSvg').style.transform = `translate(${camera.x * baseScale}px,${camera.y * baseScale}px) scale(${camera.zoom})`;
       updateLabelFade();
     }
     function cancelCameraAnimation() {
@@ -6983,7 +7133,6 @@ color: "#10b981"
       camera.x = x + (camera.x - x) * zoom / camera.zoom;
       camera.y = y + (camera.y - y) * zoom / camera.zoom;
       camera.zoom = zoom;
-      markOrbitMoving();
       moveMap();
     }
 
@@ -7053,6 +7202,7 @@ color: "#10b981"
 
     function stepMotion(now) {
       const {held,reduced} = motion;
+      markOrbitMoving();
       const bodies = [...motion.bodies.values()];
       const dt = Math.min(.024,(now-motion.last)/1000);
       motion.last = now;
@@ -7339,7 +7489,7 @@ color: "#10b981"
         (p, e) => {
           const sc = 0.05 + 0.95 * e;
           ct.style.transform = `scale(${sc.toFixed(3)})`;
-          ct.style.opacity = String((e * (Number(orbitPrefs.coreTrackOpacity ?? 35) / 100)).toFixed(3));
+          ct.style.opacity = e.toFixed(3);
         },
         () => {
           ct.style.transform = '';
@@ -7374,7 +7524,7 @@ color: "#10b981"
       const esc = CSS.escape(hub.id);
       const hubEl = scene.querySelector(`.hub[data-key="${esc}"]`);
       const spokeEl = scene.querySelector(`path.spoke[data-spoke-for="${esc}"]`);
-      const glowEl = scene.querySelector(`path.spoke-glow[data-spoke-glow-for="${esc}"]`);
+      const trailEl = scene.querySelector(`.trail[data-owner="${esc}"]`);
       if (!hubEl) return;
       const { x: hx, y: hy } = getHubFinalPos(hub);
       const color = spokeEl?.dataset.edgeColor || hub.color || 'var(--accent)';
@@ -7391,14 +7541,14 @@ color: "#10b981"
           hubEl.style.opacity = op.toFixed(3);
           const d = `M0 0 L${cx.toFixed(1)} ${cy.toFixed(1)}`;
           if (spokeEl) { spokeEl.setAttribute('d', d); spokeEl.style.opacity = op.toFixed(3); }
-          if (glowEl) { glowEl.setAttribute('d', d); glowEl.style.opacity = (op * 0.22).toFixed(3); }
+          if (trailEl) trailEl.style.opacity = (p * p).toFixed(3);
         },
         cancelled => {
           hubEl.style.transform = `translate(${hx}px,${hy}px)`;
           hubEl.style.opacity = '';
           const finalD = `M0 0 L${hx} ${hy}`;
           if (spokeEl) { spokeEl.setAttribute('d', finalD); spokeEl.style.opacity = ''; }
-          if (glowEl) { glowEl.setAttribute('d', finalD); glowEl.style.opacity = ''; }
+          if (trailEl) trailEl.style.opacity = '';
           if (!cancelled) {
             triggerArrivalPulse(hubEl, color);
             if (expandTracksOnArrive) expandHubTracks(hub.id, hx, hy, Math.round(dur * 0.72), 0);
@@ -7490,7 +7640,7 @@ color: "#10b981"
         });
         const ns = 'http://www.w3.org/2000/svg';
         const sonar = document.createElementNS(ns, 'circle');
-        sonar.setAttribute('r', '132');
+        sonar.setAttribute('r', String(132 * layout.sunScale));
         sonar.setAttribute('class', 'nucleus-sonar');
         nuc.appendChild(sonar);
         ignitionTimers.push(setTimeout(() => sonar.remove(), 840));
@@ -8643,6 +8793,8 @@ color: "#10b981"
 
     function bindOrbit() {
       bindOrbitSettings();
+      new ResizeObserver(paintCosmos).observe(el('cosmos'));
+      new ResizeObserver(() => layout && moveMap()).observe(el('map'));
       const map = el('map');
       let drag, moved;
       map.onwheel = event => {
@@ -8650,8 +8802,8 @@ color: "#10b981"
         tlUserPanned = true;
         cancelCameraAnimation();
         cancelIgnition();
-        const point = new DOMPoint(event.clientX,event.clientY).matrixTransform(map.getScreenCTM().inverse());
-        zoomBy(Math.exp(-event.deltaY*.0015),point.x,point.y);
+        const box = map.getBoundingClientRect(), scale = getZoomBounds().baseScale;
+        zoomBy(Math.exp(-event.deltaY*.0015),(event.clientX-box.left-box.width/2)/scale,(event.clientY-box.top-box.height/2)/scale);
       };
       map.onpointerdown = e => {
         if (e.button !== 0 || !e.isPrimary) return;
@@ -8673,7 +8825,7 @@ color: "#10b981"
           if (drag.key) startMotion(drag.key);
           moved = true;
         }
-        const scale = map.getScreenCTM().a;
+        const scale = getZoomBounds().baseScale;
         drag.x = e.clientX;
         drag.y = e.clientY;
         if (drag.key) {
@@ -8688,7 +8840,6 @@ color: "#10b981"
           if (camAnimFrame) { cancelAnimationFrame(camAnimFrame); camAnimFrame = null; }
           camera.x += dx/scale;
           camera.y += dy/scale;
-          markOrbitMoving();
           moveMap();
         }
       };
