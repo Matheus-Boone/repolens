@@ -1,3 +1,12 @@
+# RepoLens 1.4.3
+
+- **Visão Orbital compacta, inspirada no sistema solar:** submódulos agrupados em volta do módulo e módulos distribuídos em várias órbitas (menores perto do núcleo, maiores por fora). Os nós ocupam bem mais da tela e a posição não muda quando o status de uma task muda.
+- **Nomes dentro dos círculos:** até duas linhas; a fração do submódulo aparece no hover, na seleção ou com zoom.
+- **Tamanho pelo número de tasks:** antes, o tamanho dependia da quantidade de arquivos vinculados.
+- **Brilho dos submódulos só para exceções:** bloqueados e em andamento; concluídos ficam apenas com o anel verde.
+- **Agrupamento de concluídos:** módulos com mais de 15 submódulos reúnem os concluídos em um nó `+N concluídos`, que abre e recolhe com um clique. A busca mostra todos.
+- **PWA (`sw.js` v1.4.3):** cache atualizado para a nova patch release.
+
 # RepoLens 1.4.2
 
 - **Skill Universal de Configuração Global (`skills/repolens-global/SKILL.md`):** nova skill agnóstica de IA que entrega o **Prompt Universal** (PT-BR e EN), mapa de caminhos globais por agente (Antigravity, Claude Code, Codex, Cursor, Windsurf, GitHub Copilot, Cline/Roo Code) e modelos idempotentes de skill + regra global para manter RepoLens e documentação sempre atualizados.
