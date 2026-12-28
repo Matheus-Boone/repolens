@@ -143,9 +143,9 @@ Quando o usuário pedir para **"atualizar o RepoLens"** em um projeto que já po
 4. **Atualizar histórico técnico (opcional):**
    - Execute `python tools/repolens/history.py . --since-roadmap` (ou via `<pasta-repolens>/history.py`).
 
-### Prompt de Atualização de 1 Clique (`v1.4.1`)
+### Prompt de Atualização de 1 Clique (`v1.4.4`)
 ```text
-Atualize o RepoLens para a v1.4.1 neste repositório seguindo a Fase C de skills/repolens/SKILL.md (passos obrigatórios):
+Atualize o RepoLens para a v1.4.4 neste repositório seguindo a Fase C de skills/repolens/SKILL.md (passos obrigatórios):
 1. Atualize o visualizador (`git submodule update --remote tools/repolens`, ou atualize/substitua `repolens.html` pela versão mais recente);
 2. Revise o roadmap existente (`ROADMAP*.md`) — ou crie `docs/ROADMAP.md` se não existir — reconciliando com o estado real do repositório, preservando 100% das tasks, sub-tasks e notas e conferindo frontmatter + tags (`@mod:`, `@sub:`, `@status:`, `@prio:`, `@area:`, `@agent:`);
 3. Crie e aplique o novo padrão de Timeline Lógica de IA (`@tl:`) em TODOS os módulos, submódulos e tasks (atribuindo IDs lógicos fictícios `@tl:01`, `@tl:02`, ... ou `@tl:1.1`, `@tl:1.2` em ordem arquitetural: fundação -> core -> módulos principais -> integrações -> backlog, sem depender do histórico Git pré-RepoLens e garantindo que nenhum nó fique sem `@tl:`);
