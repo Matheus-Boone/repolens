@@ -1,3 +1,9 @@
+# RepoLens 1.4.4
+
+- **Correção no Modo Fluxo para projetos grandes (40+ módulos/grupos):** corrigido o esmagamento vertical dos cards na Coluna 2 (`flex-shrink: 0`), scroll vertical seguro sem cortar o topo nem colidir com o `#orbitDock`, e sincronização em tempo real das curvas Bezier e do flare com o scroll (ocultando curvas de itens fora da área visível).
+- **Prompts de Atualização (`v1.4.4`):** READMEs (EN/PT-BR) e skills atualizados para a nova versão.
+- **PWA (`sw.js` v1.4.4):** cache atualizado para a nova patch release.
+
 # RepoLens 1.4.3
 
 - **Visão Orbital como um sistema solar:** o projeto é o sol, os módulos são planetas iluminados por ele e os submódulos são luas em anéis regulares. Os módulos ocupam órbitas elípticas (menores por dentro, maiores por fora), com rastro de luz, e o fundo traz estrelas e nebulosas com paralaxe, também no tema claro. A posição não muda quando o status de uma task muda.

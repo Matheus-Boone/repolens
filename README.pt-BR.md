@@ -186,7 +186,7 @@ Instale e configure o RepoLens neste repositório seguindo skills/repolens/SKILL
 ### Prompt Pronto de 1 Clique — Atualização (projetos que já têm RepoLens)
 
 ```text
-Atualize o RepoLens para a v1.4.1 neste repositório seguindo skills/repolens/SKILL.md (passos obrigatórios):
+Atualize o RepoLens para a v1.4.4 neste repositório seguindo skills/repolens/SKILL.md (passos obrigatórios):
 1. Atualize o visualizador do RepoLens (`git submodule update --remote tools/repolens`, ou atualize/copie o novo `repolens.html` caso use instalação central/avulsa);
 2. Revise o roadmap existente (`ROADMAP*.md`) — ou crie `docs/ROADMAP.md` se não existir — reconciliando com o estado real do repositório, preservando 100% das tasks, sub-tasks e notas e conferindo o frontmatter YAML + tags (`@mod:`, `@sub:`, `@status:`, `@prio:`, `@area:`, `@agent:`);
 3. Crie e aplique o novo padrão de Timeline Lógica de IA (`@tl:`) em TODOS os módulos, submódulos e tasks, atribuindo IDs lógicos fictícios (`@tl:01`, `@tl:02`, ... ou hierárquicos `@tl:1.1`, `@tl:1.2`) em ordem arquitetural (fundação -> core -> módulos principais -> integrações -> backlog), sem depender do histórico Git pré-RepoLens na animação Orbital/Fluxo e garantindo que nenhum nó fique sem `@tl:`;
