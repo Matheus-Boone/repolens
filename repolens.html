@@ -1840,6 +1840,26 @@
       position:relative; z-index:1; max-height:100%; overflow-y:auto; overflow-x:hidden; min-width:0;
       display:flex; flex-direction:column; gap:7px; padding:10px 14px;
     }
+    #flowColGroups {
+      max-height:min(540px, calc(100vh - 280px));
+      align-self:center;
+      justify-content:flex-start;
+      padding:12px 14px;
+    }
+    #flowColGroups > .flow-group-card:first-child { margin-top:auto }
+    #flowColGroups > .flow-group-card:last-child { margin-bottom:auto }
+    #flowColGroups.is-scrollable {
+      -webkit-mask-image:linear-gradient(180deg, transparent 0%, #000 18px, #000 calc(100% - 18px), transparent 100%);
+      mask-image:linear-gradient(180deg, transparent 0%, #000 18px, #000 calc(100% - 18px), transparent 100%);
+    }
+    #flowColGroups.is-scrollable.at-top {
+      -webkit-mask-image:linear-gradient(180deg, #000 0%, #000 calc(100% - 20px), transparent 100%);
+      mask-image:linear-gradient(180deg, #000 0%, #000 calc(100% - 20px), transparent 100%);
+    }
+    #flowColGroups.is-scrollable.at-bottom {
+      -webkit-mask-image:linear-gradient(180deg, transparent 0%, #000 20px, #000 100%);
+      mask-image:linear-gradient(180deg, transparent 0%, #000 20px, #000 100%);
+    }
     .flow-entering .flow-group-card {
       animation:flowCardEnter .38s cubic-bezier(.22,1,.36,1) both;
       animation-delay:calc(var(--card-idx, 0) * 35ms);
@@ -1919,6 +1939,7 @@
 
     .flow-group-card {
       width:100% !important; max-width:100%; box-sizing:border-box;
+      flex:0 0 auto; flex-shrink:0; min-height:58px;
       display:flex !important; flex-direction:column; align-items:stretch !important;
       gap:4px; padding:8px 11px !important; border-radius:9px !important;
       background:color-mix(in srgb, var(--bg-surface) 72%, transparent) !important;
@@ -8076,7 +8097,7 @@ color: "#10b981"
         const isActive = g.key === activeGroup.key;
         const accent = g.color || 'var(--border-strong)';
         const isModCard = g.kind === 'module';
-        return `<button type="button" class="flow-group-card ${isActive ? 'active' : ''}" style="--mod-accent:${escapeAttr(accent)};--card-idx:${idx}" data-flow-select="${escapeAttr(g.key)}" data-flow-color="${escapeAttr(accent)}" data-flow-weight="${g.tasks.length}" ${isModCard ? `data-flow-hub="${escapeAttr(g.hubId)}"` : ''} title="${escapeAttr(`${g.label} · ${g.summary.pct}% (${g.summary.done}/${g.summary.total})`)}">
+        return `<button type="button" class="flow-group-card ${isActive ? 'active' : ''}" style="--mod-accent:${escapeAttr(accent)};--card-idx:${Math.min(idx, 8)}" data-flow-select="${escapeAttr(g.key)}" data-flow-color="${escapeAttr(accent)}" data-flow-weight="${g.tasks.length}" ${isModCard ? `data-flow-hub="${escapeAttr(g.hubId)}"` : ''} title="${escapeAttr(`${g.label} · ${g.summary.pct}% (${g.summary.done}/${g.summary.total})`)}">
           <div class="flow-group-top">
             <span class="flow-group-count-wrap">
               <span class="flow-group-dot" style="background:${escapeAttr(accent)}"></span>
@@ -8188,14 +8209,36 @@ color: "#10b981"
         </button>`;
       }).join('');
 
-      requestAnimationFrame(() => drawFlowEdges(true));
+      requestAnimationFrame(() => {
+        const colGroups = el('flowColGroups');
+        const activeBtn = colGroups?.querySelector('.flow-group-card.active');
+        if (activeBtn && colGroups && colGroups.scrollHeight > colGroups.clientHeight + 2) {
+          const cRect = colGroups.getBoundingClientRect();
+          const bRect = activeBtn.getBoundingClientRect();
+          if (bRect.top < cRect.top || bRect.bottom > cRect.bottom) {
+            activeBtn.scrollIntoView({ block: 'nearest' });
+          }
+        }
+        syncFlowColGroupsScrollState();
+        drawFlowEdges(true);
+      });
+    }
+
+    function syncFlowColGroupsScrollState() {
+      const col = el('flowColGroups');
+      if (!col) return;
+      const scrollable = col.scrollHeight > col.clientHeight + 2;
+      col.classList.toggle('is-scrollable', scrollable);
+      col.classList.toggle('at-top', scrollable && col.scrollTop <= 2);
+      col.classList.toggle('at-bottom', scrollable && col.scrollTop + col.clientHeight >= col.scrollHeight - 2);
     }
 
     function drawFlowEdges(animate = false) {
       const svg = el('flowEdgesSvg');
       const stage = el('flowStage');
       const rootCard = el('flowRootCard');
-      if (!svg || !stage || !rootCard || orbitMode !== 'flow') return;
+      const colGroups = el('flowColGroups');
+      if (!svg || !stage || !rootCard || !colGroups || orbitMode !== 'flow') return;
       const stageRect = stage.getBoundingClientRect();
       if (!stageRect.width || !stageRect.height) return;
       svg.setAttribute('viewBox', `0 0 ${stageRect.width} ${stageRect.height}`);
@@ -8206,7 +8249,10 @@ color: "#10b981"
       });
 
       const rootRight = relPoint(rootCard.getBoundingClientRect(), 'right');
-      const groupCards = Array.from(el('flowColGroups').querySelectorAll('.flow-group-card'));
+      const colRect = colGroups.getBoundingClientRect();
+      const visTop = colRect.top + 4;
+      const visBottom = colRect.bottom - 4;
+      const groupCards = Array.from(colGroups.querySelectorAll('.flow-group-card'));
       const arcItems = Array.from(el('flowColTasks').querySelectorAll('.flow-arc-item'));
       const edgeDefs = [
         '<filter id="flowDotGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
@@ -8214,23 +8260,30 @@ color: "#10b981"
       const paths = [];
       let activeCardRect = null;
       let activeColor = 'var(--accent)';
+      let activeEdgeFade = 1;
 
       groupCards.forEach((card, idx) => {
         const rect = card.getBoundingClientRect();
-        if (rect.bottom < stageRect.top || rect.top > stageRect.bottom) return;
+        const midY = rect.top + rect.height / 2;
+        if (midY < visTop || midY > visBottom) return;
+        const edgeDist = Math.min(midY - colRect.top, colRect.bottom - midY);
+        const edgeFade = Math.max(0.15, Math.min(1, edgeDist / 26));
         const dst = relPoint(rect, 'left');
         const isActive = card.classList.contains('active');
         const color = card.dataset.flowColor || 'var(--border-strong)';
         if (isActive) {
           activeCardRect = rect;
           activeColor = color;
+          activeEdgeFade = edgeFade;
         }
         const gradId = `fgrad-g-${idx}`;
-        edgeDefs.push(`<linearGradient id="${gradId}" gradientUnits="userSpaceOnUse" x1="${rootRight.x.toFixed(1)}" y1="${rootRight.y.toFixed(1)}" x2="${dst.x.toFixed(1)}" y2="${dst.y.toFixed(1)}"><stop offset="0%" stop-color="var(--text-muted)" stop-opacity="${isActive ? '.55' : '.22'}"/><stop offset="100%" stop-color="${color}" stop-opacity="${isActive ? '.98' : '.42'}"/></linearGradient>`);
+        const op0 = ((isActive ? 0.55 : 0.22) * edgeFade).toFixed(2);
+        const op1 = ((isActive ? 0.98 : 0.42) * edgeFade).toFixed(2);
+        edgeDefs.push(`<linearGradient id="${gradId}" gradientUnits="userSpaceOnUse" x1="${rootRight.x.toFixed(1)}" y1="${rootRight.y.toFixed(1)}" x2="${dst.x.toFixed(1)}" y2="${dst.y.toFixed(1)}"><stop offset="0%" stop-color="var(--text-muted)" stop-opacity="${op0}"/><stop offset="100%" stop-color="${color}" stop-opacity="${op1}"/></linearGradient>`);
         const dx = Math.max(24, (dst.x - rootRight.x) * 0.5);
         const d = `M ${rootRight.x.toFixed(1)} ${rootRight.y.toFixed(1)} C ${(rootRight.x + dx).toFixed(1)} ${rootRight.y.toFixed(1)}, ${(dst.x - dx).toFixed(1)} ${dst.y.toFixed(1)}, ${dst.x.toFixed(1)} ${dst.y.toFixed(1)}`;
         if (isActive) {
-          paths.push(`<path class="flow-edge edge-glow" stroke="${color}" filter="url(#flowDotGlow)" d="${d}"/>`);
+          paths.push(`<path class="flow-edge edge-glow" style="opacity:${(0.26 * edgeFade).toFixed(2)}" stroke="${color}" filter="url(#flowDotGlow)" d="${d}"/>`);
         }
         paths.push(`<path id="fedge-g-${idx}" data-edge-color="${escapeAttr(color)}" pathLength="100" class="flow-edge ${isActive ? 'active' : ''} ${animate ? 'draw' : ''}" stroke="url(#${gradId})" d="${d}"/>`);
       });
@@ -8249,7 +8302,7 @@ color: "#10b981"
           };
           const color = item.dataset.flowColor || activeColor;
           const gradId = `fgrad-t-${idx}`;
-          edgeDefs.push(`<linearGradient id="${gradId}" gradientUnits="userSpaceOnUse" x1="${src.x.toFixed(1)}" y1="${src.y.toFixed(1)}" x2="${dst.x.toFixed(1)}" y2="${dst.y.toFixed(1)}"><stop offset="0%" stop-color="${activeColor}" stop-opacity=".95"/><stop offset="50%" stop-color="${color}" stop-opacity=".48"/><stop offset="100%" stop-color="${color}" stop-opacity=".98"/></linearGradient>`);
+          edgeDefs.push(`<linearGradient id="${gradId}" gradientUnits="userSpaceOnUse" x1="${src.x.toFixed(1)}" y1="${src.y.toFixed(1)}" x2="${dst.x.toFixed(1)}" y2="${dst.y.toFixed(1)}"><stop offset="0%" stop-color="${activeColor}" stop-opacity="${(0.95 * activeEdgeFade).toFixed(2)}"/><stop offset="50%" stop-color="${color}" stop-opacity="${(0.48 * activeEdgeFade).toFixed(2)}"/><stop offset="100%" stop-color="${color}" stop-opacity="${(0.98 * activeEdgeFade).toFixed(2)}"/></linearGradient>`);
           const spanX = Math.max(40, dst.x - src.x);
           const cp1x = src.x + spanX * 0.44;
           const cp2x = dst.x - spanX * 0.38;
@@ -8257,12 +8310,12 @@ color: "#10b981"
           const delayMs = Math.round(Math.abs(idx - centerIdx) * 16);
           const isMid = Math.abs(idx - centerIdx) <= 2.5;
           if (isMid) {
-            paths.push(`<path data-arc-edge="${idx}" class="flow-edge fan-glow" stroke="${color}" filter="url(#flowDotGlow)" d="${d}"/>`);
+            paths.push(`<path data-arc-edge="${idx}" class="flow-edge fan-glow" style="opacity:${(0.18 * activeEdgeFade).toFixed(2)}" stroke="${color}" filter="url(#flowDotGlow)" d="${d}"/>`);
           }
           paths.push(`<path id="fedge-t-${idx}" data-arc-edge="${idx}" data-edge-color="${escapeAttr(color)}" pathLength="100" class="flow-edge fan-edge ${animate ? 'draw' : ''}" stroke="url(#${gradId})" style="--edge-delay:${delayMs}ms" d="${d}"/>`);
         });
         // 3-layer radiant exit flare rendered directly in SVG (zero horizontal overflow on Col 2!)
-        paths.push(`<g class="flow-svg-flare" pointer-events="none">
+        paths.push(`<g class="flow-svg-flare" pointer-events="none" opacity="${activeEdgeFade.toFixed(2)}">
           <ellipse cx="${(src.x + 22).toFixed(1)}" cy="${src.y.toFixed(1)}" rx="34" ry="18" fill="url(#flowFlareMist)"/>
           <circle cx="${src.x.toFixed(1)}" cy="${src.y.toFixed(1)}" r="13" fill="url(#flowFlareHalo)"/>
           <circle cx="${src.x.toFixed(1)}" cy="${src.y.toFixed(1)}" r="4" fill="#ffffff" fill-opacity=".92" stroke="${activeColor}" stroke-width="1.5" filter="url(#flowDotGlow)"/>
@@ -8774,7 +8827,7 @@ color: "#10b981"
           }
           flowSelectedGroupKey = grpCard.dataset.flowSelect;
           flowArcOffset = 0;
-          renderFlowView(true);
+          renderFlowView(false);
           return;
         }
         const taskCard = e.target.closest('[data-flow-task]');
@@ -8803,8 +8856,16 @@ color: "#10b981"
         renderFlowView(false);
       }, { passive: false });
 
-      // Keep Flow Bezier edges anchored on scroll/resize
-      el('flowColGroups')?.addEventListener('scroll', () => drawFlowEdges(false), { passive: true });
+      // Keep Flow Bezier edges & scroll fade anchored in real time via rAF
+      let flowScrollRaf = null;
+      el('flowColGroups')?.addEventListener('scroll', () => {
+        if (flowScrollRaf) return;
+        flowScrollRaf = requestAnimationFrame(() => {
+          flowScrollRaf = null;
+          syncFlowColGroupsScrollState();
+          drawFlowEdges(false);
+        });
+      }, { passive: true });
       if (typeof ResizeObserver !== 'undefined' && el('flowStage')) {
         flowResizeObserver = new ResizeObserver(() => {
           if (orbitMode === 'flow') renderFlowView(false);
