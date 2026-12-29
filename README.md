@@ -13,7 +13,7 @@
 
 <br />
 
-![RepoLens — Orbital View](assets/screenshots/01-orbital.png)
+![Atlas in Orbital view with six modules, 14 of 36 tasks complete and two blockers](assets/screenshots/01-orbital.png)
 
 </div>
 
@@ -30,6 +30,16 @@ External boards (Jira, Trello, Asana, Notion) create a **second database disconn
 - **Single source of truth in Git:** your `ROADMAP*.md` files live and evolve right next to your code.
 - **Zero backend, zero build, zero `node_modules`:** the entire application ships as a **single self-contained HTML file (`repolens.html`)**.
 - **Bidirectional read & write on disk:** in Chrome/Edge (via the *File System Access API*), connect your `docs/` folder — dragging cards in Kanban or creating new tasks (`C`) writes straight back to your `.md` file, with automatic 3-second sync.
+
+---
+
+## What's coming in v2
+
+As projects grow, agents need a way to find and update one task without reading dozens of files. We plan to store tasks in a Git-tracked JSONL file, with a CLI for agents and a local SQLite index that can be rebuilt from Git.
+
+**Migration will be opt-in for each project.** Version 1.4.4 still uses `ROADMAP*.md`, and v2 will continue to support those files.
+
+[Technical plan (PT-BR)](docs/PLANO-V2.md) · [Roadmap (PT-BR)](docs/ROADMAP.md)
 
 ---
 
@@ -88,32 +98,36 @@ Project (frontmatter: project)
 
 ---
 
-## Visual Tour (Dual Dashboard & Synchronized Views)
+## Visual tour of v1.4.4
 
-### 0. Dual Dashboard (`Orbital` + `Flow`), Big Bang Motion & AI Logical Timeline (`@tl:`)
-- **Orbital Radial Constellation:** physics-driven **Big Bang** radial expansion from the project core on first load, **`Replay`** button, and Timeline steps, paired with smooth cubic ease-out **camera zoom** (`animateViewTo`) and subtle **Ambient Living System** motion loops (automatically paused on inactive tabs, toggleable in `Graph` settings, and compliant with `prefers-reduced-motion`).
-- **Solar System Scene:** the project is the sun, modules are planets lit by it, and submodules are moons in even rings, over a parallax starfield. Modules spread over elliptical orbits (smaller ones near the sun). Circle size follows task count, names sit inside the circles, and modules with more than 15 submodules collapse finished ones into a clickable `+N` node.
-- **Horizontal Flow Tree (`[Orbital | Flow]`):** centered 3-column cinematic stage (**Modules | Submodules | Phases | Status**, defaulting to **Modules** at Project level) featuring a 4-layer **Orb** with an 80-ray radial waveform, spotlight active cards with a dual-beam & 3-layer radiant flare, and a deep **Semi-Circular Arc** fan-out with dual-ring nodes, 3-dot status meters, and smooth pagination.
-- **Apple Dock Magnification (Wave Hover):** GPU-only Gaussian proximity wave across the Flow Arc & cards, KPI Dock, Toolbar, Vertical Timeline Ruler, Sidebar, `#selection` drawer (including the 15 gradient bars), Immediate Attention, Recent Changes, Kanban, and Table (respects `prefers-reduced-motion`).
-- **AI Logical Timeline (`@tl:`):** vertical milestone ruler anchored to the left edge (`2×` default speed, `1×`/`2×`/`4×`, Play/Pause, scrubber) driven by logical `@tl:01`, `@tl:02`, `@tl:1.1` IDs (with deterministic `tl-auto-01` fallback) — completely decoupled from pre-RepoLens Git commit history.
-- **Floating KPI Dock + Immediate Attention (`Atenção Imediata`) & `#selection` Drawer:** live `tabular-nums` KPI dock with an expandable blocker/critical alert panel, plus a hairline glass right drawer featuring a **gradient bar micro-chart (up to 15 bars)**, `2×2` KPI grid, and quick **View in Flow / Kanban** actions.
+These screenshots show **Atlas**, a fictional project with 36 tasks across six modules. In the Orbital view at the top of the page, each planet represents a module and each moon a submodule.
 
-### 1. Overview & Analytics
-Fixed sidebar with a collapsible **Modules & Submodules** tree, continuous metric strip, stacked progress per phase, and proportional status distribution.
+### Trace a blocker
 
-![RepoLens — Overview](assets/screenshots/02-overview.png)
+In **Flow** (`Fluxo`), select a module to explore its submodules. Here, the team has completed two of the six tasks in Plataforma. The red indicator on Equipes shows where to investigate the blocker. Use the timeline to step through tasks in `@tl:` order.
 
-### 2. AI Agent / Model Traceability (`@agent:`)
-Toggle the breakdown chart across **Submodules | Agents | Areas** to instantly see completed vs. pending deliveries per AI model (`Gemini 4 Neon`, `Claude Opus 4.5`, `Claude Sonnet 4.5`, `GPT-5`) alongside per-module health.
+![Flow view linking Plataforma to Acesso, Sessões and Equipes](assets/screenshots/05-flow.png)
 
-![RepoLens — AI Agents Chart](assets/screenshots/03-agents.png)
+### Track progress by phase
 
-### 3. Bidirectional Kanban with Top Scrollbar & Quick Create
-6 status columns with a **top-aligned horizontal scrollbar**, drag-and-drop that writes directly to `.md`, color-coded AI model family badges, sub-task progress bars, and an inline **`+ Add`** button per column (or keyboard shortcut `C`).
+The **Overview** (`Visão Geral`) brings together progress, status and priorities. Atlas has 14 tasks complete and six in progress. Filter the dashboard by phase, area or assignee to narrow the view.
 
-![RepoLens — Interactive Kanban](assets/screenshots/04-kanban.png)
+![Atlas overview showing phase progress, status distribution and open tasks by priority](assets/screenshots/02-overview.png)
 
-### 4. Pending Table, Phases Roadmap & Multi-Project PWA
+### Compare assignments by agent
+
+Select **Agents** (`Agentes`) in the delivery chart to compare completed and open tasks grouped by the `@agent:` tag. The counts reflect sample assignments only.
+
+![Completed and open tasks grouped by agent in the sample project](assets/screenshots/03-agents.png)
+
+### Update Markdown from Kanban
+
+Cards in the **Blocked** (`Bloqueado`) column show what is holding up delivery. With a local folder connected in Chrome or Edge, drag a card to update Markdown or press `C` to create a task. Use the top scrollbar to reach all six columns.
+
+![Atlas Kanban board with subtask progress and blockers on team permissions and shipping estimates](assets/screenshots/04-kanban.png)
+
+### Pending tasks, phases and projects
+
 - **Pending Table:** 1-click **`Pending Only`** toggle, sortable columns, and **CSV / JSON** export.
 - **Phases Roadmap:** executive phase-by-phase breakdown with objectives, completion criteria, and progress bars.
 - **Multi-Project Library, Themes & Offline PWA:** connect multiple repositories from one local installation with **Dark / Light / Catppuccin Mocha** themes and **Theme Studio** custom themes.

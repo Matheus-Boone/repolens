@@ -1,3 +1,8 @@
+# Em preparação
+
+- **Tour visual** — Novas capturas da v1.4.4 nos READMEs em inglês e português, incluindo o modo Fluxo e uma seção sobre a futura v2.
+- **Documentação** — [Plano técnico da v2](docs/PLANO-V2.md) e [roadmap](docs/ROADMAP.md) para revisão. A versão atual continua usando Markdown.
+
 # RepoLens 1.4.4
 
 - **Correção no Modo Fluxo para projetos grandes (40+ módulos/grupos):** corrigido o esmagamento vertical dos cards na Coluna 2 (`flex-shrink: 0`), scroll vertical seguro sem cortar o topo nem colidir com o `#orbitDock`, e sincronização em tempo real das curvas Bezier e do flare com o scroll (ocultando curvas de itens fora da área visível).

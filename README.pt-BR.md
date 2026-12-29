@@ -13,7 +13,7 @@
 
 <br />
 
-![RepoLens — Visão Orbital](assets/screenshots/01-orbital.png)
+![Visão Orbital do Atlas com seis módulos, 14 de 36 tarefas concluídas e dois bloqueios](assets/screenshots/01-orbital.png)
 
 </div>
 
@@ -30,6 +30,16 @@ O **RepoLens** inverte essa lógica com a arquitetura **Docs-as-a-Database**:
 - **Fonte única da verdade no Git:** seus arquivos `ROADMAP*.md` continuam versionados ao lado do código.
 - **Zero backend, zero build, zero `node_modules`:** toda a aplicação vive em **um único arquivo (`repolens.html`)**.
 - **Leitura e escrita bidirecional no disco:** no Chrome/Edge (via *File System Access API*), basta conectar a pasta `docs/` — arrastar cards no Kanban ou criar novas tarefas (`C`) grava direto no arquivo `.md`, com auto-sync a cada 3 segundos.
+
+---
+
+## O que vem na v2
+
+À medida que os projetos crescem, os agentes precisam localizar e atualizar uma tarefa sem reler dezenas de arquivos. Para a v2, planejamos reunir as tarefas em JSONL versionado no Git, com uma CLI para os agentes e um índice SQLite local que pode ser reconstruído.
+
+**A migração será opcional, projeto por projeto.** A v1.4.4 continua usando `ROADMAP*.md`. A v2 manterá a compatibilidade com esses arquivos.
+
+[Plano técnico](docs/PLANO-V2.md) · [Roadmap](docs/ROADMAP.md)
 
 ---
 
@@ -88,32 +98,36 @@ Projeto (frontmatter: project)
 
 ---
 
-## Tour Visual (Dual Dashboard & Visualizações Sincronizadas)
+## Tour visual da v1.4.4
 
-### 0. Dual Dashboard (`Orbital` + `Fluxo`), Expansão Big Bang & Timeline Lógica (`@tl:`)
-- **Constelação Orbital Radial:** expansão física real estilo **Big Bang** a partir do núcleo na 1ª carga, no botão **`Replay`** e nos passos da Timeline, com **zoom suave de câmera** (`animateViewTo`) e **Ambient Living System** (loops sutis que pausam automaticamente em aba inativa, com toggle `Animação em loop` em `Grafo` e suporte a `prefers-reduced-motion`).
-- **Cena de Sistema Solar:** o projeto é o sol, os módulos são planetas iluminados por ele e os submódulos são luas em anéis regulares, sobre um céu estrelado com paralaxe. Os módulos ocupam órbitas elípticas (menores perto do sol). O tamanho segue o número de tasks, os nomes ficam dentro dos círculos e módulos com mais de 15 submódulos reúnem os concluídos em um nó clicável `+N`.
-- **Árvore de Fluxo Horizontal (`[Orbital | Fluxo]`):** palco cinematográfico centralizado em 3 colunas (**Módulos | Submódulos | Fases | Status**, padrão **Módulos** no nível Projeto) com **Orbe 4 camadas** e espectrograma radial de 80 raios, contraste de palco com feixe duplo e flare radiante em 3 camadas, e **Arco Semi-Circular profundo** com nós em anel duplo, micro-medidor de 3 pontos e paginação suave.
-- **Efeito Apple Dock Magnification (Wave Hover):** onda fluida de aproximação (curva gaussiana GPU-only, 60fps, respeitando `prefers-reduced-motion`) no Arco e Cards do Modo Fluxo, Dock de KPIs, Toolbar, Régua Vertical da Timeline, Sidebar, Drawer `#selection` (incluindo as 15 barras degradê), `Atenção Imediata`, `Últimos Ajustes`, Kanban e Tabela.
-- **Timeline Lógica de IA (`@tl:`):** régua vertical ancorada na lateral esquerda (velocidade padrão `2×`, `1×`/`2×`/`4×`, Play/Pause, scrubber) orientada por IDs lógicos `@tl:01`, `@tl:02`, `@tl:1.1` (com fallback determinístico `tl-auto-01`) — 100% desacoplada do histórico Git anterior ao RepoLens.
-- **Dock Flutuante de KPIs + Atenção Imediata & Drawer `#selection`:** dock com contadores `tabular-nums` ao vivo, painel expansível de bloqueios/críticas e drawer direito em vidro hairline com **gráfico de no máximo 15 barras em degradê**, grid `2×2` de KPIs e ações rápidas **Ver em Fluxo / Kanban**.
+As capturas mostram o **Atlas**, um projeto fictício com 36 tarefas em seis módulos. Na Visão Orbital no topo da página, cada planeta representa um módulo e cada lua representa um submódulo.
 
-### 1. Visão Geral & Analytics
-Sidebar fixa com árvore colapsável de **Módulos & Submódulos**, faixa contínua de métricas, progresso empilhado por fase e distribuição proporcional por status.
+### Do projeto ao bloqueio
 
-![RepoLens — Visão Geral](assets/screenshots/02-overview.png)
+No modo **Fluxo**, selecione um módulo para ver seus submódulos. No exemplo, a equipe concluiu duas das seis tarefas de Plataforma. O indicador vermelho em Equipes aponta onde investigar o bloqueio. Use a timeline para percorrer as tarefas na ordem de `@tl:`.
 
-### 2. Rastreabilidade por Agente / Modelo de IA (`@agent:`)
-Alterne o gráfico entre **Submódulos | Agentes | Áreas** para enxergar imediatamente o volume de entregas concluídas e pendentes por modelo de IA (`Gemini 4 Neon`, `Claude Opus 4.5`, `Claude Sonnet 4.5`, `GPT-5`) e a saúde consolidada de cada módulo.
+![Fluxo do módulo Plataforma com os submódulos Acesso, Sessões e Equipes](assets/screenshots/05-flow.png)
 
-![RepoLens — Gráfico por Agentes IA](assets/screenshots/03-agents.png)
+### Progresso por fase
 
-### 3. Kanban Interativo com Scroll Superior & Criação Direta
-6 colunas com **barra de rolagem horizontal alinhada ao topo**, drag-and-drop bidirecional, badges coloridos por família de modelo de IA, barra de progresso das sub-tasks e botão **`+ Adicionar`** em cada coluna (ou atalho de teclado `C`).
+A **Visão Geral** reúne progresso, status e prioridades. No Atlas, 14 tarefas estão concluídas e seis estão em andamento. Os filtros permitem examinar uma fase, área ou pessoa responsável.
 
-![RepoLens — Kanban Interativo](assets/screenshots/04-kanban.png)
+![Painel do Atlas com progresso por fase, distribuição por status e pendências por prioridade](assets/screenshots/02-overview.png)
 
-### 4. Tabela de Pendências & Roadmap por Fases
+### Entregas por agente
+
+Selecione **Agentes** no gráfico de entregas para comparar tarefas concluídas e pendentes agrupadas pela tag `@agent:`. As contagens refletem apenas os dados de demonstração.
+
+![Gráfico de tarefas concluídas e pendentes por agente no projeto fictício](assets/screenshots/03-agents.png)
+
+### Kanban com edição em Markdown
+
+Na coluna **Bloqueado**, os cartões mostram o que impede a entrega. Com uma pasta local conectada no Chrome ou Edge, arraste um cartão para atualizar o Markdown ou pressione `C` para criar uma tarefa. Use a barra superior para percorrer as seis colunas.
+
+![Kanban do Atlas com subtarefas e bloqueios em Permissões por equipe e Cálculo de frete](assets/screenshots/04-kanban.png)
+
+### Pendências, fases e projetos
+
 - **Pendências:** toggle de 1 clique **`Apenas Pendentes`**, ordenação por qualquer coluna e exportação **CSV / JSON**.
 - **Fases:** visão executiva sequencial com objetivo, critério de conclusão e percentual de entrega por etapa.
 - **Multi-Projeto, Temas & PWA:** gerencie múltiplos repositórios em um único painel, com temas **Dark / Light / Catppuccin Mocha** e **Theme Studio** personalizado.
